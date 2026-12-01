@@ -20,7 +20,7 @@
     "build:apk": "eas build --platform android --profile preview --local"
   },
   "dependencies": {
-    "expo": "~58.0.23",
+    "expo": "~58.1.0",
     "expo-constants": "~58.0.15",
     "expo-linking": "~58.0.16",
     "expo-print": "~58.0.8",
