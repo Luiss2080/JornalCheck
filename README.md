@@ -12,6 +12,16 @@
 
 ---
 
+## 💡 Propuesta
+
+Asistencia con foto y ubicación, adelantos firmados y planilla semanal.
+
+**Para:** Contratistas y agroempresas · **Estado:** propuesta, aún sin construir
+
+📋 [Especificación](docs/SPEC.md) · 🗺️ [Plan de trabajo](docs/PLAN.md)
+
+> La especificación y el plan amplían las características y el roadmap de abajo. Las funciones compartidas entre varios dispositivos necesitarán un servidor.
+
 ## 🚀 Características
 
 - Obras y trabajadores con jornal diario.
