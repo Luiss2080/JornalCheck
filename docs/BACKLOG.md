@@ -1,18 +1,17 @@
 # Backlog de issues — JornalCheck
 
-> Lista lista para pasar a GitHub Issues, con milestones, etiquetas, estimaciones y trazabilidad a las historias. Se puede crear todo de una vez con [crear-issues.sh](crear-issues.sh).
+> Lista para pasar a GitHub Issues. Se crea de una vez con [crear-issues.sh](crear-issues.sh).
 
 ## 1. Milestones
 
-| Milestone | Fase | Días | Tareas | Horas est. |
-|---|---|---|---|---|
-| Fase 1 — Estructura base y navegación | 1 | 2 | 6 | 12 |
-| Fase 2 — Obras y trabajadores | 2 | 3 | 8 | 20 |
-| Fase 3 — Asistencia diaria | 3 | 4 | 8 | 24 |
-| Fase 4 — Adelantos y planilla semanal | 4 | 4 | 8 | 24 |
-| Fase 5 — PDF y exportación CSV | 5 | 3 | 7 | 17.5 |
+| Milestone | Días | Tareas | Horas |
+|---|---|---|---|
+| Fase 1 — Completar la base | 4 | 7 | 24 |
+| Fase 2 — Núcleo de la propuesta | 9 | 15 | 54.5 |
+| Fase 3 — Diferenciador | 6 | 10 | 37 |
+| Fase 4 — Piloto y lanzamiento | 12 | 8 | 72 |
 
-Total: **37 tareas**, ~98 horas (16 días a 6 horas efectivas).
+Total: **40 tareas**, ~187.5 horas.
 
 ## 2. Etiquetas
 
@@ -20,91 +19,81 @@ Total: **37 tareas**, ~98 horas (16 días a 6 horas efectivas).
 |---|---|
 | ui | Pantallas y componentes |
 | datos | Tablas, consultas y migraciones |
-| lógica | Reglas de negocio y cálculos |
+| lógica | Reglas y cálculos |
 | pruebas | Pruebas automáticas y manuales |
-| integración | Cámara, notificaciones, PDF, compartir |
+| integración | Servidor, cámara, PDF, compartir |
 | tarea | Otras tareas |
 | bug | Errores |
-| mejora | Ideas para v1.1+ |
+| mejora | Ideas para 1.1 |
 
-## 3. Issues del MVP
+## 3. Issues
 
-### Fase 1 — Estructura base y navegación
+### Fase 1 — Completar la base
 
-| ID | Título | Historias | Etiquetas | Prioridad | Horas |
+| ID | Título | Historia | Etiqueta | Prioridad | Horas |
 |---|---|---|---|---|---|
-| `F1-T1` | Instalar dependencias y abrir la app en Expo Go | — | tarea | Alta | 2 |
-| `F1-T2` | Verificar creación y migración de la base | — | datos | Alta | 2 |
-| `F1-T3` | Definir la navegación principal | — | ui | Alta | 2 |
-| `F1-T4` | Aplicar tema y componente Pantalla | — | ui | Alta | 2 |
-| `F1-T5` | Pantalla de inicio con accesos | — | ui | Alta | 2 |
-| `F1-T6` | Confirmar CI en verde | — | tarea | Alta | 2 |
+| `F1-T1` | Instalar dependencias (npm install) y abrir la app en Expo Go | — | tarea | Alta | 1 |
+| `F1-T2` | Probar alta, lista y detalle en modo avión y anotar fallas | — | pruebas | Alta | 2 |
+| `F1-T3` | Revisar que la base se cree y migre sola en una instalación limpia | — | datos | Alta | 3 |
+| `F1-T4` | Editar registros reutilizando el formulario, con validación | — | ui | Alta | 7 |
+| `F1-T5` | Borrar registros con confirmación y borrado de sus datos relacionados | — | datos | Alta | 5 |
+| `F1-T6` | Pruebas de las funciones de edición y borrado | — | pruebas | Media | 4 |
+| `F1-T7` | Actualizar ESTADO.md y CHANGELOG | — | tarea | Baja | 2 |
 
-### Fase 2 — Obras y trabajadores
+### Fase 2 — Núcleo de la propuesta
 
-| ID | Título | Historias | Etiquetas | Prioridad | Horas |
+| ID | Título | Historia | Etiqueta | Prioridad | Horas |
 |---|---|---|---|---|---|
-| `F2-T1` | Consultas de obras y trabajadores con tipos. | HU-01 | datos | Alta | 2.5 |
-| `F2-T2` | Pantallas Obras y Trabajadores con estado vacío. | HU-01 | ui | Alta | 2.5 |
-| `F2-T3` | Formularios con validación de jornal y nombre. | HU-01 | ui, lógica | Alta | 2.5 |
-| `F2-T4` | Baja lógica de trabajadores para no perder el historial. | HU-01 | lógica | Alta | 2.5 |
-| `F2-T5` | Pruebas de validación. | HU-01 | lógica, pruebas | Alta | 2.5 |
-| `F2-T6` | Validaciones, estados vacíos y mensajes en español | HU-01 | lógica | Alta | 2.5 |
-| `F2-T7` | Pruebas automáticas y verificación manual de criterios | HU-01 | pruebas | Alta | 2.5 |
-| `F2-T8` | Prueba en teléfono real en modo avión; actualizar ROADMAP y CHANGELOG | HU-01 | pruebas | Alta | 2.5 |
+| `F2-T1` | Trabajadores y cuadrillas: datos (cuadrillas(nombre), trabajadores(cuadrilla_id, jornal)) con migración y consultas | HU-01 | datos | Alta | 3.5 |
+| `F2-T2` | Trabajadores y cuadrillas: reglas en src/lib/ con pruebas, incluido el caso «No se marca dos veces el mismo día» | HU-01 | lógica | Alta | 4.5 |
+| `F2-T3` | Trabajadores y cuadrillas: pantalla (Lista de la cuadrilla) | HU-01 | ui | Alta | 6.5 |
+| `F2-T4` | Trabajadores y cuadrillas: estados vacíos, carga y errores con mensajes en español | HU-01 | ui | Media | 2 |
+| `F2-T5` | Trabajadores y cuadrillas: verificación manual de HU-01 en un teléfono y CHANGELOG | HU-01 | pruebas | Media | 2 |
+| `F2-T6` | Asistencia con foto y ubicación: datos (asistencias(foto_uri, lat, lon, hora)) con migración y consultas | HU-02 | datos | Alta | 5 |
+| `F2-T7` | Asistencia con foto y ubicación: reglas en src/lib/ con pruebas, incluido el caso «Sin permiso se marca indicando que no hay ubicación» | HU-02 | lógica | Alta | 6 |
+| `F2-T8` | Asistencia con foto y ubicación: pantalla (Marcado con cámara) | HU-02 | ui | Alta | 8.5 |
+| `F2-T9` | Asistencia con foto y ubicación: estados vacíos, carga y errores con mensajes en español | HU-02 | ui | Media | 2.5 |
+| `F2-T10` | Asistencia con foto y ubicación: verificación manual de HU-02 en un teléfono y CHANGELOG | HU-02 | pruebas | Media | 2.5 |
+| `F2-T11` | Horas extra: datos (extras(asistencia_id, horas, tarifa)) con migración y consultas | HU-03 | datos | Alta | 2.5 |
+| `F2-T12` | Horas extra: reglas en src/lib/ con pruebas, incluido el caso «Cambiar la tarifa no altera semanas cerradas» | HU-03 | lógica | Alta | 3 |
+| `F2-T13` | Horas extra: pantalla (Ajuste de tarifa y carga) | HU-03 | ui | Alta | 4 |
+| `F2-T14` | Horas extra: estados vacíos, carga y errores con mensajes en español | HU-03 | ui | Media | 1 |
+| `F2-T15` | Horas extra: verificación manual de HU-03 en un teléfono y CHANGELOG | HU-03 | pruebas | Media | 1 |
 
-### Fase 3 — Asistencia diaria
+### Fase 3 — Diferenciador
 
-| ID | Título | Historias | Etiquetas | Prioridad | Horas |
+| ID | Título | Historia | Etiqueta | Prioridad | Horas |
 |---|---|---|---|---|---|
-| `F3-T1` | Tabla asistencias con clave única (trabajador, fecha) y reemplazo al volver a marcar. | HU-02 | datos | Alta | 3 |
-| `F3-T2` | Pantalla de asistencia con «marcar todos presentes» y cambio por toque. | HU-02 | ui | Alta | 3 |
-| `F3-T3` | Selector de fecha con acceso rápido a ayer y hoy. | HU-02 | tarea | Alta | 3 |
-| `F3-T4` | Campo de horas extra por persona. | HU-02 | tarea | Alta | 3 |
-| `F3-T5` | Función pura que convierte estado + horas en días pagados, con pruebas. | HU-02 | lógica, pruebas | Alta | 3 |
-| `F3-T6` | Validaciones, estados vacíos y mensajes en español | HU-02 | lógica | Alta | 3 |
-| `F3-T7` | Pruebas automáticas y verificación manual de criterios | HU-02 | pruebas | Alta | 3 |
-| `F3-T8` | Prueba en teléfono real en modo avión; actualizar ROADMAP y CHANGELOG | HU-02 | pruebas | Alta | 3 |
+| `F3-T1` | Adelantos con firma: datos (adelantos(trabajador_id, monto, firma_uri)) con migración y consultas | HU-04 | datos | Alta | 3.5 |
+| `F3-T2` | Adelantos con firma: reglas en src/lib/ con pruebas, incluido el caso «Sin firma no se guarda el adelanto» | HU-04 | lógica | Alta | 4.5 |
+| `F3-T3` | Adelantos con firma: pantalla (Firma y lista de adelantos) | HU-04 | ui | Alta | 6.5 |
+| `F3-T4` | Adelantos con firma: estados vacíos, carga y errores con mensajes en español | HU-04 | ui | Media | 2 |
+| `F3-T5` | Adelantos con firma: verificación manual de HU-04 en un teléfono y CHANGELOG | HU-04 | pruebas | Media | 2 |
+| `F3-T6` | Planilla semanal: datos (planillas(desde, hasta, cerrada_en)) con migración y consultas | HU-05 | datos | Alta | 3.5 |
+| `F3-T7` | Planilla semanal: reglas en src/lib/ con pruebas, incluido el caso «Una semana cerrada no se edita» | HU-05 | lógica | Alta | 4.5 |
+| `F3-T8` | Planilla semanal: pantalla (Planilla y PDF) | HU-05 | ui | Alta | 6.5 |
+| `F3-T9` | Planilla semanal: estados vacíos, carga y errores con mensajes en español | HU-05 | ui | Media | 2 |
+| `F3-T10` | Planilla semanal: verificación manual de HU-05 en un teléfono y CHANGELOG | HU-05 | pruebas | Media | 2 |
 
-### Fase 4 — Adelantos y planilla semanal
+### Fase 4 — Piloto y lanzamiento
 
-| ID | Título | Historias | Etiquetas | Prioridad | Horas |
+| ID | Título | Historia | Etiqueta | Prioridad | Horas |
 |---|---|---|---|---|---|
-| `F4-T1` | Pantalla Adelantos con alta de adelanto o descuento y nota. | HU-03, HU-04 | ui | Media | 3 |
-| `F4-T2` | Función pura de planilla: días, extras, adelantos, neto y arrastre de saldo, con pruebas. | HU-03, HU-04 | lógica, pruebas | Media | 3 |
-| `F4-T3` | Pantalla Planilla semanal con selector de semana (lunes a domingo). | HU-03, HU-04 | ui | Media | 3 |
-| `F4-T4` | Cierre de planilla que la vuelve de solo lectura. | HU-03, HU-04 | tarea | Media | 3 |
-| `F4-T5` | Ajustes: factor de horas extra y día de inicio de semana. | HU-03, HU-04 | tarea | Media | 3 |
-| `F4-T6` | Validaciones, estados vacíos y mensajes en español | HU-03, HU-04 | lógica | Media | 3 |
-| `F4-T7` | Pruebas automáticas y verificación manual de criterios | HU-03, HU-04 | pruebas | Media | 3 |
-| `F4-T8` | Prueba en teléfono real en modo avión; actualizar ROADMAP y CHANGELOG | HU-03, HU-04 | pruebas | Media | 3 |
+| `F4-T1` | Preparar datos de ejemplo y guía de uso de una página | — | tarea | Media | 4 |
+| `F4-T2` | Respaldo y restauración de la base antes de entregar la app a un cliente | — | datos | Alta | 8 |
+| `F4-T3` | Generar el APK (configurar EAS o compilación local) | — | tarea | Alta | 6 |
+| `F4-T4` | Instalar en 1 a 3 clientes piloto y explicar el uso | — | tarea | Alta | 8 |
+| `F4-T5` | Seguimiento semanal durante dos semanas y registro de problemas | — | pruebas | Alta | 20 |
+| `F4-T6` | Corregir los errores del piloto | — | tarea | Alta | 18 |
+| `F4-T7` | Íconos, nombre, textos y capturas para el README | — | ui | Media | 5 |
+| `F4-T8` | Publicar el release v1.0.0 y anotar precio acordado | — | tarea | Alta | 3 |
 
-### Fase 5 — PDF y exportación CSV
+## 4. Trazabilidad
 
-| ID | Título | Historias | Etiquetas | Prioridad | Horas |
-|---|---|---|---|---|---|
-| `F5-T1` | Plantilla HTML de la planilla para expo-print. | HU-05 | tarea | Media | 2.5 |
-| `F5-T2` | Compartir con expo-sharing. | HU-05 | integración | Media | 2.5 |
-| `F5-T3` | Exportación CSV con separador compatible con Excel en español (;) y BOM UTF-8. | HU-05 | integración | Media | 2.5 |
-| `F5-T4` | Pruebas del generador CSV (comillas, comas, acentos). | HU-05 | pruebas, integración | Media | 2.5 |
-| `F5-T5` | Validaciones, estados vacíos y mensajes en español | HU-05 | lógica | Media | 2.5 |
-| `F5-T6` | Pruebas automáticas y verificación manual de criterios | HU-05 | pruebas | Media | 2.5 |
-| `F5-T7` | Prueba en teléfono real en modo avión; actualizar ROADMAP y CHANGELOG | HU-05 | pruebas | Media | 2.5 |
-
-## 4. Orden recomendado de ataque
-
-1. Terminá cada fase completa antes de abrir la siguiente; dentro de la fase, de arriba hacia abajo.
-2. Las tareas `lógica` y `datos` van antes que las `ui` que las usan.
-3. Cada issue se cierra con un commit o PR que lo mencione (`Cierra #N`).
-4. Nada de abrir issues de v1.1 hasta tener el APK de la v1.0.0.
-
-## 5. Ideas para después del MVP
-
-| Idea | Esfuerzo | Valor |
+| Historia | Función | Tareas |
 |---|---|---|
-| Modo oscuro | Bajo | Medio |
-| Búsqueda y filtros avanzados | Medio | Alto |
-| Estadísticas y gráficos simples en inicio | Medio | Medio |
-| Respaldo y restauración de la base | Medio | Alto |
-| Publicación en Google Play | Bajo | Alto |
-| Sincronización opcional entre dispositivos | Alto | Depende de demanda |
+| HU-01 | Trabajadores y cuadrillas | F2-T1, F2-T2, F2-T3, F2-T4, F2-T5 |
+| HU-02 | Asistencia con foto y ubicación | F2-T6, F2-T7, F2-T8, F2-T9, F2-T10 |
+| HU-03 | Horas extra | F2-T11, F2-T12, F2-T13, F2-T14, F2-T15 |
+| HU-04 | Adelantos con firma | F3-T1, F3-T2, F3-T3, F3-T4, F3-T5 |
+| HU-05 | Planilla semanal | F3-T6, F3-T7, F3-T8, F3-T9, F3-T10 |

@@ -1,256 +1,180 @@
-# Pantallas y flujos — JornalCheck
+# Pantallas — JornalCheck
 
-> Guía de interfaz para construir cada pantalla: ruta, contenido, estados y bosquejo. Complementa la sección 5 de [SPEC.md](SPEC.md).
+## Mapa de navegación
+```
+app/index.tsx  (Lista principal)
+├── app/nuevo.tsx  (Alta)
+├── app/detalle/[id].tsx  (Detalle)
+├── app/trabajadores-y-cuadrillas.tsx  (HU-01, propuesta)
+├── app/asistencia-foto-y-ubicacion.tsx  (HU-02, propuesta)
+├── app/horas-extra.tsx  (HU-03, propuesta)
+├── app/adelantos-firma.tsx  (HU-04, propuesta)
+└── app/planilla-semanal.tsx  (HU-05, propuesta)
+```
+Las rutas marcadas como propuesta son sugeridas; algunas pueden quedar como sección del detalle.
 
-## 1. Mapa de rutas
+## Elementos comunes
+- Encabezado con título y botón volver.
+- Botón principal abajo, visible con el teclado cerrado.
+- Estado **cargando**, estado **vacío** con la acción para empezar y estado **error** con «Reintentar».
+- Confirmación antes de borrar o anular.
 
-| Pantalla | Archivo (Expo Router) | Tipo |
-|---|---|---|
-| Inicio | `app/index.tsx` | Inicio |
-| Obras | `app/obras.tsx` | Lista / vista |
-| Trabajadores | `app/trabajadores.tsx` | Lista / vista |
-| Asistencia diaria | `app/asistencia-diaria.tsx` | Lista / vista |
-| Adelantos | `app/adelantos.tsx` | Lista / vista |
-| Planilla semanal | `app/planilla-semanal.tsx` | Lista / vista |
+## Pantallas ya programadas
 
-**Convenciones de interfaz**
+### Lista principal — `app/index.tsx`
+- **Objetivo:** Ver registros y abrir uno.
+- **Estado vacío:** «Todavía no hay registros».
+- **Pendiente:** editar, borrar y buscar.
 
-- Una acción principal por pantalla, en un botón grande abajo o en un botón flotante.
-- Los formularios se abren como pantalla completa, validan al enviar y muestran el error junto al campo.
-- Toda lista tiene estado vacío con una frase y un botón que lleva a la acción.
-- Las acciones que borran piden confirmación explícita con el nombre del registro.
-- El botón atrás nunca pierde datos sin avisar: si el formulario tiene cambios, se pregunta antes de salir.
-- Textos en español de Bolivia (voseo opcional, siempre claros); montos como `Bs 1.250,00`.
+### Alta — `app/nuevo.tsx`
+- **Objetivo:** Cargar un registro nuevo con validación.
+- **Estado vacío:** «Todavía no hay registros».
+- **Pendiente:** editar, borrar y buscar.
 
-## 2. Detalle por pantalla
+### Detalle — `app/detalle/[id].tsx`
+- **Objetivo:** Ver el registro, sus movimientos y el total.
+- **Estado vacío:** «Todavía no hay registros».
+- **Pendiente:** editar, borrar y buscar.
 
-### 2.1 Inicio
+## Pantallas de la propuesta
 
-- **Archivo:** `app/index.tsx`
-- **Qué muestra:** Obras activas, trabajadores presentes hoy y total adelantado de la semana
-- **Acciones:** Marcar asistencia de hoy, abrir planilla
+### HU-01 Trabajadores y cuadrillas — `app/trabajadores-y-cuadrillas.tsx`
 
-**Bosquejo**
+**Qué muestra:** Lista de la cuadrilla.
+
+**Objetivo:** marcar por grupo.
 
 ```
 ┌──────────────────────────────┐
-│ JornalCheck                  │
+│ ← Trabajadores y cuadrillas  │
 ├──────────────────────────────┤
-│ [ Resumen y alertas ]        │
-│                              │
-│  ▸ Obras                    │
-│  ▸ Trabajadores             │
-│  ▸ Asistencia diaria        │
-│  ▸ Adelantos                │
-│                              │
+│ Resumen o búsqueda           │
+│ Lista / formulario           │
+│ Avisos de validación         │
+├──────────────────────────────┤
+│      [ Acción principal ]    │
 └──────────────────────────────┘
 ```
 
-**Estados**
+**Flujo:** marco la asistencia de una cuadrilla → queda un registro por trabajador.
 
-| Estado | Qué ve el usuario |
+| Estado | Qué se ve |
 |---|---|
-| Cargando | Indicador breve; la base es local, rara vez se nota |
-| Vacío | Todavía no hay información para mostrar. |
-| Con datos | Obras activas, trabajadores presentes hoy y total adelantado de la semana |
-| Error | Mensaje «No se pudo guardar/cargar. Intentá de nuevo» con botón de reintento; el error técnico va a la consola |
-| Sin cambios (formularios) | El botón guardar queda deshabilitado hasta que haya cambios válidos |
+| Cargando | Indicador sin bloquear el botón volver |
+| Vacío | Explicación corta y botón para empezar |
+| Éxito | «Guardado correctamente.» |
+| Error | «No se pudo guardar. Intentá de nuevo.» |
+| Regla incumplida | «No se marca dos veces el mismo día.» |
 
-**Accesibilidad:** cada botón con `accessibilityLabel`, áreas táctiles de 48 px o más, no depender solo del color para indicar estado.
+### HU-02 Asistencia con foto y ubicación — `app/asistencia-foto-y-ubicacion.tsx`
 
-### 2.2 Obras
+**Qué muestra:** Marcado con cámara.
 
-- **Archivo:** `app/obras.tsx`
-- **Qué muestra:** Lista de obras con cantidad de trabajadores
-- **Acciones:** Crear, editar, archivar
-- **Historias relacionadas:** HU-01, HU-03 (sugerido por coincidencia de temas; confirmar al construir).
-
-**Bosquejo**
+**Objetivo:** evitar asistencias falsas.
 
 ```
 ┌──────────────────────────────┐
-│ ←  Obras                       │
+│ ← Asistencia con foto y ubic │
 ├──────────────────────────────┤
-│ nombre · fecha               │
-│ nombre · fecha               │
-│ nombre · fecha               │
-│                              │
-│                         (+)  │
+│ Resumen o búsqueda           │
+│ Lista / formulario           │
+│ Avisos de validación         │
+├──────────────────────────────┤
+│      [ Acción principal ]    │
 └──────────────────────────────┘
 ```
 
-**Estados**
+**Flujo:** marco con foto y permiso de ubicación → se guardan foto, hora y coordenadas.
 
-| Estado | Qué ve el usuario |
+| Estado | Qué se ve |
 |---|---|
-| Cargando | Indicador breve; la base es local, rara vez se nota |
-| Vacío | Todavía no hay obras. Tocá «Crear» para empezar. |
-| Con datos | Lista de obras con cantidad de trabajadores |
-| Error | Mensaje «No se pudo guardar/cargar. Intentá de nuevo» con botón de reintento; el error técnico va a la consola |
-| Sin cambios (formularios) | El botón guardar queda deshabilitado hasta que haya cambios válidos |
+| Cargando | Indicador sin bloquear el botón volver |
+| Vacío | Explicación corta y botón para empezar |
+| Éxito | «Guardado correctamente.» |
+| Error | «No se pudo guardar. Intentá de nuevo.» |
+| Regla incumplida | «Sin permiso se marca indicando que no hay ubicación.» |
 
-**Accesibilidad:** cada botón con `accessibilityLabel`, áreas táctiles de 48 px o más, no depender solo del color para indicar estado.
+### HU-03 Horas extra — `app/horas-extra.tsx`
 
-### 2.3 Trabajadores
+**Qué muestra:** Ajuste de tarifa y carga.
 
-- **Archivo:** `app/trabajadores.tsx`
-- **Qué muestra:** Lista con jornal y obra asignada
-- **Acciones:** Crear, editar, dar de baja
-- **Historias relacionadas:** HU-01, HU-03 (sugerido por coincidencia de temas; confirmar al construir).
-
-**Bosquejo**
+**Objetivo:** pagar lo trabajado.
 
 ```
 ┌──────────────────────────────┐
-│ ←  Trabajadores                │
+│ ← Horas extra                │
 ├──────────────────────────────┤
-│ nombre · jornal_diario       │
-│ nombre · jornal_diario       │
-│ nombre · jornal_diario       │
-│                              │
-│                         (+)  │
+│ Resumen o búsqueda           │
+│ Lista / formulario           │
+│ Avisos de validación         │
+├──────────────────────────────┤
+│      [ Acción principal ]    │
 └──────────────────────────────┘
 ```
 
-**Estados**
+**Flujo:** cargo horas extra → se calculan con la tarifa configurada.
 
-| Estado | Qué ve el usuario |
+| Estado | Qué se ve |
 |---|---|
-| Cargando | Indicador breve; la base es local, rara vez se nota |
-| Vacío | Todavía no hay trabajadores. Tocá «Crear» para empezar. |
-| Con datos | Lista con jornal y obra asignada |
-| Error | Mensaje «No se pudo guardar/cargar. Intentá de nuevo» con botón de reintento; el error técnico va a la consola |
-| Sin cambios (formularios) | El botón guardar queda deshabilitado hasta que haya cambios válidos |
+| Cargando | Indicador sin bloquear el botón volver |
+| Vacío | Explicación corta y botón para empezar |
+| Éxito | «Guardado correctamente.» |
+| Error | «No se pudo guardar. Intentá de nuevo.» |
+| Regla incumplida | «Cambiar la tarifa no altera semanas cerradas.» |
 
-**Accesibilidad:** cada botón con `accessibilityLabel`, áreas táctiles de 48 px o más, no depender solo del color para indicar estado.
+### HU-04 Adelantos con firma — `app/adelantos-firma.tsx`
 
-### 2.4 Asistencia diaria
+**Qué muestra:** Firma y lista de adelantos.
 
-- **Archivo:** `app/asistencia-diaria.tsx`
-- **Qué muestra:** Lista de la obra con selector de estado por persona y horas extra
-- **Acciones:** Cambiar fecha, marcar todos presentes, guardar
-- **Historias relacionadas:** HU-01, HU-02, HU-04 (sugerido por coincidencia de temas; confirmar al construir).
-
-**Bosquejo**
+**Objetivo:** dejar constancia del dinero.
 
 ```
 ┌──────────────────────────────┐
-│ ←  Asistencia diaria           │
+│ ← Adelantos con firma        │
 ├──────────────────────────────┤
-│ fecha · trabajador_id        │
-│ fecha · trabajador_id        │
-│ fecha · trabajador_id        │
-│                              │
-│                         (+)  │
+│ Resumen o búsqueda           │
+│ Lista / formulario           │
+│ Avisos de validación         │
+├──────────────────────────────┤
+│      [ Acción principal ]    │
 └──────────────────────────────┘
 ```
 
-**Estados**
+**Flujo:** el trabajador firma en pantalla → el adelanto se descuenta del saldo.
 
-| Estado | Qué ve el usuario |
+| Estado | Qué se ve |
 |---|---|
-| Cargando | Indicador breve; la base es local, rara vez se nota |
-| Vacío | Todavía no hay asistencias. Tocá «Cambiar fecha» para empezar. |
-| Con datos | Lista de la obra con selector de estado por persona y horas extra |
-| Error | Mensaje «No se pudo guardar/cargar. Intentá de nuevo» con botón de reintento; el error técnico va a la consola |
-| Sin cambios (formularios) | El botón guardar queda deshabilitado hasta que haya cambios válidos |
+| Cargando | Indicador sin bloquear el botón volver |
+| Vacío | Explicación corta y botón para empezar |
+| Éxito | «Guardado correctamente.» |
+| Error | «No se pudo guardar. Intentá de nuevo.» |
+| Regla incumplida | «Sin firma no se guarda el adelanto.» |
 
-**Accesibilidad:** cada botón con `accessibilityLabel`, áreas táctiles de 48 px o más, no depender solo del color para indicar estado.
+### HU-05 Planilla semanal — `app/planilla-semanal.tsx`
 
-### 2.5 Adelantos
+**Qué muestra:** Planilla y PDF.
 
-- **Archivo:** `app/adelantos.tsx`
-- **Qué muestra:** Historial por trabajador con monto, fecha y nota
-- **Acciones:** Agregar adelanto o descuento
-- **Historias relacionadas:** HU-01, HU-03 (sugerido por coincidencia de temas; confirmar al construir).
-
-**Bosquejo**
+**Objetivo:** pagar el sábado sin errores.
 
 ```
 ┌──────────────────────────────┐
-│ ←  Adelantos                   │
+│ ← Planilla semanal           │
 ├──────────────────────────────┤
-│ fecha · trabajador_id        │
-│ fecha · trabajador_id        │
-│ fecha · trabajador_id        │
-│                              │
-│                         (+)  │
+│ Resumen o búsqueda           │
+│ Lista / formulario           │
+│ Avisos de validación         │
+├──────────────────────────────┤
+│      [ Acción principal ]    │
 └──────────────────────────────┘
 ```
 
-**Estados**
+**Flujo:** cierro la semana → total es jornales más extras menos adelantos.
 
-| Estado | Qué ve el usuario |
+| Estado | Qué se ve |
 |---|---|
-| Cargando | Indicador breve; la base es local, rara vez se nota |
-| Vacío | Todavía no hay adelantos. Tocá «Agregar adelanto o descuento» para empezar. |
-| Con datos | Historial por trabajador con monto, fecha y nota |
-| Error | Mensaje «No se pudo guardar/cargar. Intentá de nuevo» con botón de reintento; el error técnico va a la consola |
-| Sin cambios (formularios) | El botón guardar queda deshabilitado hasta que haya cambios válidos |
+| Cargando | Indicador sin bloquear el botón volver |
+| Vacío | Explicación corta y botón para empezar |
+| Éxito | «Guardado correctamente.» |
+| Error | «No se pudo guardar. Intentá de nuevo.» |
+| Regla incumplida | «Una semana cerrada no se edita.» |
 
-**Accesibilidad:** cada botón con `accessibilityLabel`, áreas táctiles de 48 px o más, no depender solo del color para indicar estado.
-
-### 2.6 Planilla semanal
-
-- **Archivo:** `app/planilla-semanal.tsx`
-- **Qué muestra:** Tabla por trabajador: días, extras, adelantos, neto; total general
-- **Acciones:** Cerrar planilla, compartir PDF, exportar CSV
-- **Historias relacionadas:** HU-01, HU-02, HU-03, HU-04, HU-05 (sugerido por coincidencia de temas; confirmar al construir).
-
-**Bosquejo**
-
-```
-┌──────────────────────────────┐
-│ ←  Planilla semanal            │
-├──────────────────────────────┤
-│ desde · total                │
-│ desde · total                │
-│ desde · total                │
-│                              │
-│                         (+)  │
-└──────────────────────────────┘
-```
-
-**Estados**
-
-| Estado | Qué ve el usuario |
-|---|---|
-| Cargando | Indicador breve; la base es local, rara vez se nota |
-| Vacío | Todavía no hay planillas. Tocá «Cerrar planilla» para empezar. |
-| Con datos | Tabla por trabajador: días, extras, adelantos, neto; total general |
-| Error | Mensaje «No se pudo guardar/cargar. Intentá de nuevo» con botón de reintento; el error técnico va a la consola |
-| Sin cambios (formularios) | El botón guardar queda deshabilitado hasta que haya cambios válidos |
-
-**Accesibilidad:** cada botón con `accessibilityLabel`, áreas táctiles de 48 px o más, no depender solo del color para indicar estado.
-
-## 3. Flujos principales
-
-**HU-01 — Registrar obras y trabajadores**
-
-```
-abro la sección Trabajadores  →  veo un estado vacío con «Agregar trabajador»
-```
-
-**HU-02 — Marcar asistencia diaria**
-
-```
-abro la asistencia de hoy  →  veo a los 10 con «presente» sugerido que puedo cambiar con un toque
-```
-
-**HU-03 — Registrar adelantos y descuentos**
-
-```
-registro un adelanto de 100 Bs  →  aparece en su historial con la fecha y se resta de su pago semanal
-```
-
-**HU-04 — Planilla semanal**
-
-```
-abro la planilla  →  veo por trabajador: días, extras, adelantos y neto
-```
-
-**HU-05 — Exportar la planilla**
-
-```
-toco «Compartir PDF»  →  se genera un PDF con el detalle y se abre el menú de compartir
-```
