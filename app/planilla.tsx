@@ -1,14 +1,17 @@
 import { Ionicons } from '@expo/vector-icons';
 import { File, Paths } from 'expo-file-system';
 import * as Print from 'expo-print';
-import { router, Stack, useFocusEffect } from 'expo-router';
+import { LinearGradient } from 'expo-linear-gradient';
+import { router, useFocusEffect } from 'expo-router';
 import * as Sharing from 'expo-sharing';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { BotonDegradado } from '../src/components/BotonDegradado';
+import { Marco } from '../src/components/Marco';
 import { NavegadorFecha } from '../src/components/NavegadorFecha';
+import { Tarjeta } from '../src/components/Tarjeta';
 import { Vacio } from '../src/components/Vacio';
 import {
   calcularPlanilla,
@@ -21,7 +24,7 @@ import { csvPlanilla, htmlPlanilla, totalNeto } from '../src/lib/exportar';
 import { fechaCorta, rangoSemana, sumarDias } from '../src/lib/fechas';
 import { formatearMonto, hoyISO } from '../src/lib/format';
 import { formatearDias } from '../src/lib/pago';
-import { colores, radios, sombra } from '../src/theme';
+import { colores, degradadoMarca, radios } from '../src/theme';
 
 export default function Planilla() {
   const db = useSQLiteContext();
@@ -113,66 +116,60 @@ export default function Planilla() {
   }
 
   return (
-    <View style={{ flex: 1 }}>
-      <Stack.Screen options={{ title: 'Planilla semanal' }} />
-      <ScrollView contentContainerStyle={estilos.contenido}>
-        <NavegadorFecha
-          titulo={`${fechaCorta(desde)} al ${fechaCorta(hasta)}`}
-          subtitulo={cerrada ? 'Planilla cerrada' : 'Borrador (sin cerrar)'}
-          onAnterior={() => setReferencia((r) => sumarDias(r, -7))}
-          onSiguiente={() => setReferencia((r) => sumarDias(r, 7))}
+    <Marco titulo="Planilla semanal" subtitulo={cerrada ? 'Planilla cerrada' : 'Borrador (sin cerrar)'} activa="planilla">
+      <NavegadorFecha
+        titulo={`${fechaCorta(desde)} al ${fechaCorta(hasta)}`}
+        onAnterior={() => setReferencia((r) => sumarDias(r, -7))}
+        onSiguiente={() => setReferencia((r) => sumarDias(r, 7))}
+      />
+
+      {cargado && filas.length === 0 ? (
+        <Vacio
+          imagen={require('../assets/images/vacio-planilla.png')}
+          titulo="Sin movimientos esta semana"
+          texto="Marcá la asistencia de tu cuadrilla y la planilla se arma sola."
+          accion={{ titulo: 'Marcar asistencia', onPress: () => router.push('/asistencia') }}
         />
-
-        {cargado && filas.length === 0 ? (
-          <Vacio
-            imagen={require('../assets/images/vacio-planilla.png')}
-            titulo="Sin movimientos esta semana"
-            texto="Marcá la asistencia de tu cuadrilla y la planilla se arma sola."
-            accion={{ titulo: 'Marcar asistencia', onPress: () => router.push('/asistencia') }}
-          />
-        ) : (
-          <>
-            <View style={[estilos.total, sombra]}>
-              <Text style={estilos.totalEtiqueta}>Total a pagar</Text>
-              <Text style={estilos.totalMonto}>{formatearMonto(total)}</Text>
-              {cerrada ? (
-                <View style={estilos.sello}>
-                  <Ionicons name="lock-closed" size={14} color={colores.blanco} />
-                  <Text style={estilos.selloTexto}>Cerrada</Text>
-                </View>
-              ) : null}
-            </View>
-
-            {filas.map((f) => (
-              <View key={f.trabajador_id} style={[estilos.fila, sombra]}>
-                <View style={estilos.cabeza}>
-                  <Text style={estilos.nombre}>{f.nombre}</Text>
-                  <Text style={estilos.neto}>{formatearMonto(f.neto)}</Text>
-                </View>
-                <View style={estilos.detalle}>
-                  <Dato etiqueta="Días" valor={formatearDias(f.dias)} />
-                  <Dato etiqueta="H. extra" valor={String(f.horasExtra).replace('.', ',')} />
-                  <Dato etiqueta="Ganado" valor={formatearMonto(f.ganado)} />
-                  <Dato etiqueta="Adelantos" valor={formatearMonto(f.adelantos)} negativo />
-                </View>
-                {f.arrastre > 0 ? <Text style={estilos.nota}>Arrastra {formatearMonto(f.arrastre)} de la semana anterior</Text> : null}
-                {f.saldo > 0 ? <Text style={estilos.nota}>Queda a favor de la obra {formatearMonto(f.saldo)} para la semana siguiente</Text> : null}
+      ) : (
+        <>
+          <LinearGradient colors={degradadoMarca} start={{ x: 0, y: 1 }} end={{ x: 1, y: 0 }} style={estilos.total}>
+            <Text style={estilos.totalEtiqueta}>Total a pagar</Text>
+            <Text style={estilos.totalMonto}>{formatearMonto(total)}</Text>
+            {cerrada ? (
+              <View style={estilos.sello}>
+                <Ionicons name="lock-closed" size={14} color={colores.blanco} />
+                <Text style={estilos.selloTexto}>Cerrada</Text>
               </View>
-            ))}
-          </>
-        )}
-      </ScrollView>
+            ) : null}
+          </LinearGradient>
 
-      {filas.length > 0 ? (
-        <View style={estilos.pie}>
-          <View style={estilos.exportar}>
-            <Boton icono="document" titulo="Compartir PDF" onPress={compartirPDF} deshabilitado={trabajando} />
-            <Boton icono="grid" titulo="Exportar CSV" onPress={exportarCSV} deshabilitado={trabajando} />
-          </View>
-          {!cerrada ? <BotonDegradado titulo="Cerrar planilla" icono="lock-closed" onPress={confirmarCierre} /> : null}
-        </View>
-      ) : null}
-    </View>
+          {filas.length > 0 ? (
+            <View style={estilos.exportar}>
+              <Boton icono="document" titulo="Compartir PDF" onPress={compartirPDF} deshabilitado={trabajando} />
+              <Boton icono="grid" titulo="Exportar CSV" onPress={exportarCSV} deshabilitado={trabajando} />
+            </View>
+          ) : null}
+          {!cerrada && filas.length > 0 ? <BotonDegradado titulo="Cerrar planilla" icono="lock-closed" onPress={confirmarCierre} /> : null}
+
+          {filas.map((f) => (
+            <Tarjeta key={f.trabajador_id} estilo={estilos.fila}>
+              <View style={estilos.cabeza}>
+                <Text style={estilos.nombre}>{f.nombre}</Text>
+                <Text style={estilos.neto}>{formatearMonto(f.neto)}</Text>
+              </View>
+              <View style={estilos.detalle}>
+                <Dato etiqueta="Días" valor={formatearDias(f.dias)} />
+                <Dato etiqueta="H. extra" valor={String(f.horasExtra).replace('.', ',')} />
+                <Dato etiqueta="Ganado" valor={formatearMonto(f.ganado)} />
+                <Dato etiqueta="Adelantos" valor={formatearMonto(f.adelantos)} negativo />
+              </View>
+              {f.arrastre > 0 ? <Text style={estilos.nota}>Arrastra {formatearMonto(f.arrastre)} de la semana anterior</Text> : null}
+              {f.saldo > 0 ? <Text style={estilos.nota}>Queda a favor de la obra {formatearMonto(f.saldo)} para la semana siguiente</Text> : null}
+            </Tarjeta>
+          ))}
+        </>
+      )}
+    </Marco>
   );
 }
 
@@ -204,13 +201,12 @@ function Boton({ icono, titulo, onPress, deshabilitado }: { icono: keyof typeof 
 }
 
 const estilos = StyleSheet.create({
-  contenido: { padding: 16, gap: 12, paddingBottom: 190 },
-  total: { backgroundColor: colores.secundario, borderRadius: radios.tarjeta, padding: 18, gap: 2 },
+  total: { borderRadius: radios.tarjeta, padding: 18, gap: 2 },
   totalEtiqueta: { color: colores.claro, fontWeight: '600' },
   totalMonto: { color: colores.blanco, fontSize: 34, fontWeight: '800' },
   sello: { flexDirection: 'row', gap: 4, alignItems: 'center', alignSelf: 'flex-start', backgroundColor: 'rgba(255,255,255,0.2)', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4, marginTop: 6 },
   selloTexto: { color: colores.blanco, fontWeight: '700', fontSize: 12 },
-  fila: { backgroundColor: colores.superficie, borderRadius: radios.tarjeta, padding: 14, gap: 10 },
+  fila: { padding: 14, gap: 10 },
   cabeza: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
   nombre: { flex: 1, fontSize: 16, fontWeight: '700', color: colores.texto },
   neto: { fontSize: 18, fontWeight: '800', color: colores.exito },
@@ -218,7 +214,6 @@ const estilos = StyleSheet.create({
   datoEtiqueta: { fontSize: 11, color: colores.textoSuave },
   datoValor: { fontSize: 13, fontWeight: '700', color: colores.texto },
   nota: { fontSize: 12, color: colores.secundario, backgroundColor: colores.crema, borderRadius: 8, padding: 8 },
-  pie: { position: 'absolute', left: 0, right: 0, bottom: 0, padding: 16, gap: 10, backgroundColor: colores.fondo, borderTopWidth: 1, borderTopColor: colores.borde },
   exportar: { flexDirection: 'row', gap: 10 },
   boton: { flex: 1, flexDirection: 'row', gap: 8, minHeight: 52, borderRadius: radios.boton, backgroundColor: colores.crema, alignItems: 'center', justifyContent: 'center' },
   botonTexto: { color: colores.secundario, fontWeight: '800' },
