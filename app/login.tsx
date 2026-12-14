@@ -4,7 +4,6 @@ import { useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
-  Image,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -18,6 +17,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CLAVE_MIN, useSesion } from '../src/auth';
 import { BotonDegradado } from '../src/components/BotonDegradado';
 import { Campo } from '../src/components/Campo';
+import { Hero } from '../src/components/Hero';
 import { Logo } from '../src/components/Logo';
 import { Redes } from '../src/components/Redes';
 import { ESLOGAN, colores, radios, sombra } from '../src/theme';
@@ -89,8 +89,8 @@ export default function Login() {
   return (
     <KeyboardAvoidingView style={estilos.raiz} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={estilos.scroll} bounces={false} showsVerticalScrollIndicator={false}>
-        <View style={{ height: ALTO_HERO + insets.top }}>
-          <Image source={HERO} style={estilos.hero} resizeMode="cover" accessibilityIgnoresInvertColors />
+        <View style={{ height: ALTO_HERO + insets.top, overflow: 'hidden' }}>
+          <Hero fuente={HERO} proporcion={1080 / 900} />
           <View style={[estilos.marca, { top: insets.top + 14 }]}>
             <Logo tamano={76} />
             <Text style={estilos.nombre}>
@@ -212,7 +212,6 @@ const estilos = StyleSheet.create({
   raiz: { flex: 1, backgroundColor: colores.fondo },
   centro: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colores.fondo },
   scroll: { flexGrow: 1, paddingBottom: 20 },
-  hero: { position: 'absolute', top: 0, left: 0, width: '100%', aspectRatio: 1080 / 900 },
   marca: { position: 'absolute', left: 22, gap: 2, alignItems: 'flex-start' },
   nombre: { fontSize: 32, fontWeight: '800', color: colores.oscuro, letterSpacing: -0.5, marginTop: 6 },
   nombreAcento: { color: colores.secundario },

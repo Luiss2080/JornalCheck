@@ -1,11 +1,12 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { colores } from '../theme';
 import { BarraInferior } from './BarraInferior';
+import { Hero } from './Hero';
 
 const HERO = require('../../assets/images/home-hero.png');
 const ALTO_HERO = 150;
@@ -47,8 +48,8 @@ export function Marco({ titulo, subtitulo, atras, activa, acciones, pie, childre
   return (
     <View style={estilos.raiz}>
       <ScrollView contentContainerStyle={{ paddingBottom: reservado }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-        <View style={{ height: ALTO_HERO + insets.top }}>
-          <Image source={HERO} style={estilos.hero} resizeMode="cover" accessibilityIgnoresInvertColors />
+        <View style={{ height: ALTO_HERO + insets.top, overflow: 'hidden' }}>
+          <Hero fuente={HERO} proporcion={1080 / 620} />
           <View style={[estilos.titulos, { top: insets.top + 10 }]}>
             {conAtras ? <BotonCabecera icono="chevron-back" etiqueta="Volver" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} /> : null}
             <View style={{ flex: 1 }}>
@@ -79,7 +80,6 @@ export function Marco({ titulo, subtitulo, atras, activa, acciones, pie, childre
 
 const estilos = StyleSheet.create({
   raiz: { flex: 1, backgroundColor: colores.fondo },
-  hero: { position: 'absolute', top: 0, left: 0, width: '100%', aspectRatio: 1080 / 620 },
   titulos: { position: 'absolute', left: 16, right: 16, flexDirection: 'row', alignItems: 'center', gap: 10 },
   titulo: { fontSize: 24, fontWeight: '800', color: colores.oscuro },
   subtitulo: { fontSize: 13, fontWeight: '600', color: colores.oscuro, opacity: 0.8 },
