@@ -33,6 +33,9 @@
     "experiments": {
       "typedRoutes": true
     },
-    "icon": "./assets/images/icon.png"
+    "icon": "./assets/images/icon.png",
+    "web": {
+      "bundler": "metro"
+    }
   }
 }
