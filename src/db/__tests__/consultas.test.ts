@@ -13,8 +13,8 @@ import {
 } from '../consultas';
 import { MIGRACIONES } from '../schema';
 
-// eslint-disable-next-line @typescript-eslint/no-require-imports
 type Sentencia = { all: (...p: never[]) => unknown[]; get: (...p: never[]) => unknown; run: (...p: never[]) => { changes: number | bigint; lastInsertRowid: number | bigint } };
+// eslint-disable-next-line @typescript-eslint/no-require-imports
 const { DatabaseSync } = require('node:sqlite') as {
   DatabaseSync: new (ruta: string) => { exec: (sql: string) => void; prepare: (sql: string) => Sentencia };
 };
