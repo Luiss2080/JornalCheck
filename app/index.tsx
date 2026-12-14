@@ -8,20 +8,32 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useSesion } from '../src/auth';
 import { BarraInferior } from '../src/components/BarraInferior';
-import { BotonDegradado } from '../src/components/BotonDegradado';
 import { BotonCabecera } from '../src/components/Marco';
 import { Tarjeta } from '../src/components/Tarjeta';
-import { fechaCorta, rangoSemana, saludo } from '../src/lib/fechas';
+import { calcularPlanilla, planillaCerrada } from '../src/db/consultas';
+import { fechaCorta, rangoSemana, saludo, sumarDias } from '../src/lib/fechas';
 import { formatearMonto, hoyISO } from '../src/lib/format';
-import { colores, degradadoMarca, radios, NOMBRE } from '../src/theme';
+import { formatearDias } from '../src/lib/pago';
+import { NOMBRE, colores, degradadoMarca, radios } from '../src/theme';
 
 const HERO = require('../assets/images/home-hero.png');
 const ICONO = require('../assets/images/icon.png');
 
 type Ultima = { id: number; nombre: string; fecha: string; estado: string };
-type Resumen = { obras: number; trabajadores: number; presentes: number; adelantos: number; ultimas: Ultima[] };
+type Resumen = {
+  obras: number;
+  trabajadores: number;
+  presentes: number;
+  adelantos: number;
+  dias: number;
+  jornalProm: number;
+  aPagar: number;
+  porDia: number[];
+  ultimas: Ultima[];
+};
 
-const VACIO: Resumen = { obras: 0, trabajadores: 0, presentes: 0, adelantos: 0, ultimas: [] };
+const VACIO: Resumen = { obras: 0, trabajadores: 0, presentes: 0, adelantos: 0, dias: 0, jornalProm: 0, aPagar: 0, porDia: [0, 0, 0, 0, 0, 0, 0], ultimas: [] };
+const INICIALES = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
 
 const ESTADOS: Record<string, { texto: string; color: string }> = {
   presente: { texto: 'Presente', color: colores.exito },
@@ -44,20 +56,29 @@ export default function Inicio() {
     setError(false);
     try {
       const { desde, hasta } = rangoSemana();
-      const contar = async (sql: string, ...params: string[]) =>
-        (await db.getFirstAsync<{ n: number }>(sql, ...params))?.n ?? 0;
-      const [obras, trabajadores, presentes, adelantos, ultimas] = await Promise.all([
-        contar('SELECT COUNT(*) AS n FROM obras'),
-        contar('SELECT COUNT(*) AS n FROM trabajadores WHERE activo = 1'),
-        contar("SELECT COUNT(*) AS n FROM asistencias WHERE fecha = ? AND estado IN ('presente','medio_dia')", hoyISO()),
-        contar('SELECT COALESCE(SUM(monto), 0) AS n FROM adelantos WHERE fecha BETWEEN ? AND ?', desde, hasta),
+      const numero = async (sql: string, ...params: string[]) => (await db.getFirstAsync<{ n: number }>(sql, ...params))?.n ?? 0;
+      const [obras, trabajadores, presentes, adelantos, dias, jornalProm, cerrada, filasDia, ultimas] = await Promise.all([
+        numero('SELECT COUNT(*) AS n FROM obras'),
+        numero('SELECT COUNT(*) AS n FROM trabajadores WHERE activo = 1'),
+        numero("SELECT COUNT(*) AS n FROM asistencias WHERE fecha = ? AND estado IN ('presente','medio_dia')", hoyISO()),
+        numero('SELECT COALESCE(SUM(monto), 0) AS n FROM adelantos WHERE fecha BETWEEN ? AND ?', desde, hasta),
+        numero("SELECT COALESCE(SUM(CASE estado WHEN 'presente' THEN 1 WHEN 'medio_dia' THEN 0.5 ELSE 0 END), 0) AS n FROM asistencias WHERE fecha BETWEEN ? AND ?", desde, hasta),
+        numero('SELECT COALESCE(AVG(jornal_diario), 0) AS n FROM trabajadores WHERE activo = 1'),
+        planillaCerrada(db, desde),
+        db.getAllAsync<{ fecha: string; n: number }>(
+          "SELECT fecha, COUNT(*) AS n FROM asistencias WHERE fecha BETWEEN ? AND ? AND estado IN ('presente','medio_dia') GROUP BY fecha",
+          desde,
+          hasta,
+        ),
         db.getAllAsync<Ultima>(
           `SELECT a.id, t.nombre, a.fecha, a.estado FROM asistencias a
            JOIN trabajadores t ON t.id = a.trabajador_id
            ORDER BY a.fecha DESC, a.id DESC LIMIT 4`,
         ),
       ]);
-      setDatos({ obras, trabajadores, presentes, adelantos, ultimas });
+      const aPagar = cerrada ? cerrada.planilla.total : (await calcularPlanilla(db, desde, hasta)).reduce((s, f) => s + f.neto, 0);
+      const porDia = INICIALES.map((_, i) => filasDia.find((f) => f.fecha === sumarDias(desde, i))?.n ?? 0);
+      setDatos({ obras, trabajadores, presentes, adelantos, dias, jornalProm, aPagar: Math.round(aPagar * 100) / 100, porDia, ultimas });
     } catch (e) {
       console.error(e);
       setError(true);
@@ -77,6 +98,8 @@ export default function Inicio() {
 
   const semana = rangoSemana();
   const inicial = usuario.trim().charAt(0).toUpperCase() || '?';
+  const maximo = Math.max(1, ...datos.porDia);
+  const hoyIndice = (new Date().getDay() + 6) % 7;
 
   function confirmarSalida() {
     Alert.alert('Cerrar sesión', '¿Querés salir de JornalCheck? Tus datos quedan guardados en el teléfono.', [
@@ -87,7 +110,7 @@ export default function Inicio() {
 
   return (
     <View style={estilos.raiz}>
-      <ScrollView contentContainerStyle={{ paddingBottom: 96 + Math.max(insets.bottom, 10) }} showsVerticalScrollIndicator={false}>
+      <ScrollView contentContainerStyle={{ paddingBottom: 110 + Math.max(insets.bottom, 10) }} showsVerticalScrollIndicator={false}>
         {/* Cabecera con la ilustración */}
         <View style={estilos.cabecera}>
           <Image source={HERO} style={estilos.hero} resizeMode="cover" accessibilityIgnoresInvertColors />
@@ -96,7 +119,9 @@ export default function Inicio() {
               <Text style={estilos.avatarTexto}>{inicial}</Text>
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={estilos.saludo}>{saludo()} · @{usuario.toLowerCase().replace(/\s+/g, '')}</Text>
+              <Text style={estilos.saludo}>
+                {saludo()} · @{usuario.toLowerCase().replace(/\s+/g, '')}
+              </Text>
               <View style={estilos.nombreFila}>
                 <Text style={estilos.usuario} numberOfLines={1}>
                   {usuario}
@@ -110,13 +135,13 @@ export default function Inicio() {
         </View>
 
         <View style={estilos.cuerpo}>
-          {/* Resumen del día */}
+          {/* A pagar esta semana */}
           <Tarjeta estilo={estilos.resumen}>
             <View style={estilos.resumenTop}>
               <Image source={ICONO} style={estilos.logo} accessibilityIgnoresInvertColors />
               <View style={{ flex: 1 }}>
                 <Text style={estilos.marca}>{NOMBRE}</Text>
-                <Text style={estilos.marcaSub}>Resumen de hoy · {fechaCorta(hoyISO())}</Text>
+                <Text style={estilos.marcaSub}>A pagar esta semana</Text>
               </View>
             </View>
 
@@ -132,14 +157,13 @@ export default function Inicio() {
             ) : (
               <>
                 <View style={estilos.grandeFila}>
-                  <Text style={estilos.grande} accessibilityLabel={`${datos.presentes} presentes hoy`}>
-                    {datos.presentes}
-                    <Text style={estilos.grandeUnidad}>  presentes hoy</Text>
+                  <Text style={estilos.grande} accessibilityLabel={`A pagar esta semana ${formatearMonto(datos.aPagar)}`} adjustsFontSizeToFit numberOfLines={1}>
+                    {formatearMonto(datos.aPagar)}
                   </Text>
-                  <Ionicons name="people-circle" size={40} color={colores.claro} />
+                  <Ionicons name="cash" size={34} color={colores.claro} />
                 </View>
                 <View style={estilos.chips}>
-                  <Chip icono="wallet" etiqueta="Adelantos de la semana" valor={formatearMonto(datos.adelantos)} />
+                  <Chip icono="people" etiqueta="Presentes hoy" valor={`${datos.presentes} de ${datos.trabajadores}`} />
                   <Chip icono="calendar" etiqueta="Semana" valor={`${corto(semana.desde)} al ${corto(semana.hasta)}`} />
                 </View>
               </>
@@ -148,10 +172,67 @@ export default function Inicio() {
 
           {/* Accesos rápidos */}
           <View style={estilos.accesos}>
+            <Acceso icono="business" titulo="Obras" sub={`${datos.obras} ${datos.obras === 1 ? 'activa' : 'activas'}`} onPress={() => router.push('/obras')} />
             <Acceso icono="people" titulo="Personal" sub={`${datos.trabajadores} trabajadores`} onPress={() => router.push('/trabajadores')} />
-            <Acceso icono="checkbox" titulo="Asistencia" sub="de hoy" onPress={() => router.push('/asistencia')} />
             <Acceso icono="cash" titulo="Adelantos" sub="y descuentos" onPress={() => router.push('/adelantos')} />
           </View>
+
+          {/* Tu actividad */}
+          <View style={estilos.seccion}>
+            <LinearGradient colors={degradadoMarca} start={{ x: 0, y: 1 }} end={{ x: 1, y: 0 }} style={estilos.seccionIcono}>
+              <Ionicons name="pulse" size={22} color={colores.blanco} />
+            </LinearGradient>
+            <View style={{ flex: 1 }}>
+              <Text style={estilos.seccionTitulo}>Tu actividad</Text>
+              <Text style={estilos.seccionSub}>Cómo va tu cuadrilla</Text>
+            </View>
+            <View style={estilos.pildora}>
+              <Text style={estilos.pildoraTexto}>Jornal prom. {formatearMonto(datos.jornalProm)}</Text>
+            </View>
+          </View>
+
+          <Tarjeta estilo={estilos.estadisticas}>
+            <View style={estilos.fila2}>
+              <Estadistica icono="calendar" valor={formatearDias(datos.dias)} etiqueta="días trabajados" />
+              <Estadistica icono="today" valor={String(datos.presentes)} etiqueta="presentes hoy" oscuro />
+            </View>
+            <View style={estilos.separador} />
+            <View style={estilos.fila2}>
+              <Estadistica icono="people" valor={String(datos.trabajadores)} etiqueta="trabajadores" />
+              <Estadistica icono="cash" valor={formatearMonto(datos.adelantos)} etiqueta="adelantado" oscuro />
+            </View>
+          </Tarjeta>
+
+          {/* Actividad de la semana */}
+          <View style={estilos.seccion}>
+            <LinearGradient colors={degradadoMarca} start={{ x: 0, y: 1 }} end={{ x: 1, y: 0 }} style={estilos.seccionIcono}>
+              <Ionicons name="bar-chart" size={22} color={colores.blanco} />
+            </LinearGradient>
+            <View style={{ flex: 1 }}>
+              <Text style={estilos.seccionTitulo}>Actividad de la semana</Text>
+              <Text style={estilos.seccionSub}>Presentes por día</Text>
+            </View>
+            <Pressable accessibilityRole="button" onPress={() => router.push('/planilla')} hitSlop={10} style={estilos.verTodas}>
+              <Text style={estilos.verTodasTexto}>Planilla ›</Text>
+            </Pressable>
+          </View>
+
+          <Tarjeta estilo={estilos.grafico}>
+            <View style={estilos.barras}>
+              {datos.porDia.map((n, i) => (
+                <View key={i} style={estilos.barraCol} accessibilityLabel={`${INICIALES[i]}: ${n} presentes`}>
+                  <Text style={estilos.barraValor}>{n > 0 ? n : ''}</Text>
+                  <View style={estilos.barraPista}>
+                    <LinearGradient
+                      colors={i === hoyIndice ? degradadoMarca : [colores.claro, colores.crema]}
+                      style={[estilos.barra, { height: Math.max(6, (n / maximo) * 64) }]}
+                    />
+                  </View>
+                  <Text style={[estilos.barraDia, i === hoyIndice && estilos.barraDiaHoy]}>{INICIALES[i]}</Text>
+                </View>
+              ))}
+            </View>
+          </Tarjeta>
 
           {/* Planilla de la semana */}
           <Pressable accessibilityRole="button" accessibilityLabel="Planilla de esta semana" onPress={() => router.push('/planilla')}>
@@ -162,19 +243,17 @@ export default function Inicio() {
               <View style={{ flex: 1 }}>
                 <Text style={estilos.filaTitulo}>Planilla de esta semana</Text>
                 <Text style={estilos.filaSub}>
-                  {datos.obras} {datos.obras === 1 ? 'obra' : 'obras'} · {fechaCorta(semana.desde)} al {fechaCorta(semana.hasta)}
+                  {fechaCorta(semana.desde)} al {fechaCorta(semana.hasta)}
                 </Text>
               </View>
               <Ionicons name="chevron-forward" size={22} color={colores.textoSuave} />
             </Tarjeta>
           </Pressable>
 
-          <BotonDegradado titulo="Marcar asistencia de hoy" icono="checkmark-done" onPress={() => router.push('/asistencia')} />
-
           {/* Últimas asistencias */}
-          <View style={estilos.seccionTitulo}>
-            <Ionicons name="time-outline" size={22} color={colores.texto} />
-            <Text style={estilos.seccionTexto}>Últimas asistencias</Text>
+          <View style={estilos.seccion}>
+            <Ionicons name="time-outline" size={24} color={colores.texto} />
+            <Text style={[estilos.seccionTitulo, { flex: 1 }]}>Últimas asistencias</Text>
             <Pressable accessibilityRole="button" onPress={() => router.push('/asistencia')} hitSlop={10} style={estilos.verTodas}>
               <Text style={estilos.verTodasTexto}>Ver todos ›</Text>
             </Pressable>
@@ -184,7 +263,7 @@ export default function Inicio() {
             {datos.ultimas.length === 0 ? (
               <View style={estilos.vacio}>
                 <Ionicons name="clipboard-outline" size={36} color={colores.claro} />
-                <Text style={estilos.vacioTexto}>Todavía no hay nada acá. Marcá la asistencia para empezar</Text>
+                <Text style={estilos.vacioTexto}>Todavía no hay nada acá. Tocá «Asistencia» para empezar</Text>
               </View>
             ) : (
               datos.ultimas.map((fila, i) => {
@@ -222,6 +301,24 @@ function Chip({ icono, etiqueta, valor }: { icono: keyof typeof Ionicons.glyphMa
         </Text>
         <Text style={estilos.chipValor} numberOfLines={1} adjustsFontSizeToFit>
           {valor}
+        </Text>
+      </View>
+    </View>
+  );
+}
+
+function Estadistica({ icono, valor, etiqueta, oscuro }: { icono: keyof typeof Ionicons.glyphMap; valor: string; etiqueta: string; oscuro?: boolean }) {
+  return (
+    <View style={estilos.estadistica}>
+      <View style={[estilos.estadisticaIcono, { backgroundColor: oscuro ? colores.oscuro : colores.secundario }]}>
+        <Ionicons name={icono} size={20} color={colores.blanco} />
+      </View>
+      <View style={{ flexShrink: 1 }}>
+        <Text style={estilos.estadisticaValor} numberOfLines={1} adjustsFontSizeToFit>
+          {valor}
+        </Text>
+        <Text style={estilos.estadisticaEtiqueta} numberOfLines={1}>
+          {etiqueta}
         </Text>
       </View>
     </View>
@@ -274,9 +371,8 @@ const estilos = StyleSheet.create({
   logo: { width: 44, height: 44, borderRadius: 12 },
   marca: { fontSize: 18, fontWeight: '800', color: colores.texto },
   marcaSub: { fontSize: 12, color: colores.textoSuave },
-  grandeFila: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  grande: { fontSize: 42, fontWeight: '800', color: colores.texto },
-  grandeUnidad: { fontSize: 15, fontWeight: '600', color: colores.textoSuave },
+  grandeFila: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  grande: { flexShrink: 1, fontSize: 40, fontWeight: '800', color: colores.texto },
   chips: { flexDirection: 'row', gap: 8 },
   chip: {
     flex: 1,
@@ -299,12 +395,31 @@ const estilos = StyleSheet.create({
   accesoIcono: { width: 52, height: 52, borderRadius: 16, alignItems: 'center', justifyContent: 'center', marginBottom: 6 },
   accesoTitulo: { fontSize: 15, fontWeight: '700', color: colores.texto },
   accesoSub: { fontSize: 11, color: colores.textoSuave },
+  seccion: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 6 },
+  seccionIcono: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  seccionTitulo: { fontSize: 18, fontWeight: '800', color: colores.texto },
+  seccionSub: { fontSize: 12, color: colores.textoSuave },
+  pildora: { backgroundColor: colores.crema, borderColor: colores.primario, borderWidth: 1, borderRadius: radios.pill, paddingHorizontal: 10, paddingVertical: 5 },
+  pildoraTexto: { fontSize: 11, fontWeight: '700', color: colores.secundario },
+  estadisticas: { paddingHorizontal: 16, paddingVertical: 8 },
+  fila2: { flexDirection: 'row', gap: 12, paddingVertical: 10 },
+  separador: { height: 1, backgroundColor: colores.borde },
+  estadistica: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10 },
+  estadisticaIcono: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  estadisticaValor: { fontSize: 18, fontWeight: '800', color: colores.texto },
+  estadisticaEtiqueta: { fontSize: 12, color: colores.textoSuave },
+  grafico: { padding: 16 },
+  barras: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: 6 },
+  barraCol: { flex: 1, alignItems: 'center', gap: 4 },
+  barraValor: { fontSize: 11, fontWeight: '700', color: colores.secundario, height: 14 },
+  barraPista: { height: 64, justifyContent: 'flex-end', alignSelf: 'stretch', alignItems: 'center' },
+  barra: { width: '70%', borderRadius: 8 },
+  barraDia: { fontSize: 12, color: colores.textoSuave, fontWeight: '600' },
+  barraDiaHoy: { color: colores.secundario, fontWeight: '800' },
   fila: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, minHeight: 68 },
   filaIcono: { width: 46, height: 46, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   filaTitulo: { fontSize: 15, fontWeight: '700', color: colores.texto },
   filaSub: { fontSize: 12, color: colores.textoSuave },
-  seccionTitulo: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 4 },
-  seccionTexto: { flex: 1, fontSize: 18, fontWeight: '800', color: colores.texto },
   verTodas: { minHeight: 44, justifyContent: 'center' },
   verTodasTexto: { color: colores.secundario, fontWeight: '800', fontSize: 13 },
   vacio: { alignItems: 'center', gap: 6, padding: 20 },
@@ -315,5 +430,5 @@ const estilos = StyleSheet.create({
   itemNombre: { fontSize: 15, fontWeight: '600', color: colores.texto },
   itemFecha: { fontSize: 12, color: colores.textoSuave },
   itemEstado: { fontSize: 13, fontWeight: '700' },
-  barraPos: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingTop: 6 },
+  barraPos: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingTop: 0 },
 });
