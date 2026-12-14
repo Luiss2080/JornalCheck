@@ -160,7 +160,7 @@ const estilos = StyleSheet.create({
   centro: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colores.fondo },
   scroll: { flexGrow: 1, paddingBottom: 24 },
   cabecera: { width: '100%', aspectRatio: 1.2 },
-  hero: { ...StyleSheet.absoluteFillObject, width: '100%', height: '100%' },
+  hero: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
   marca: { position: 'absolute', left: 24, gap: 6, alignItems: 'flex-start' },
   nombre: { fontSize: 34, fontWeight: '800', color: colores.oscuro, letterSpacing: -0.5 },
   nombreAcento: { color: colores.secundario },

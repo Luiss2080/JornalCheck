@@ -244,7 +244,7 @@ function Acceso({ icono, titulo, sub, onPress }: { icono: keyof typeof Ionicons.
 const estilos = StyleSheet.create({
   raiz: { flex: 1, backgroundColor: colores.fondo },
   cabecera: { width: '100%', aspectRatio: 1080 / 620 },
-  hero: { ...StyleSheet.absoluteFillObject, width: '100%', height: '100%' },
+  hero: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
   saludoFila: { position: 'absolute', left: 16, right: 16, flexDirection: 'row', alignItems: 'center', gap: 10 },
   avatar: {
     width: 52,
