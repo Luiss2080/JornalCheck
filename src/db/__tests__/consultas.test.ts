@@ -14,7 +14,10 @@ import {
 import { MIGRACIONES } from '../schema';
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
-const { DatabaseSync } = require('node:sqlite') as typeof import('node:sqlite');
+type Sentencia = { all: (...p: never[]) => unknown[]; get: (...p: never[]) => unknown; run: (...p: never[]) => { changes: number | bigint; lastInsertRowid: number | bigint } };
+const { DatabaseSync } = require('node:sqlite') as {
+  DatabaseSync: new (ruta: string) => { exec: (sql: string) => void; prepare: (sql: string) => Sentencia };
+};
 
 function crearBase(): SQLiteDatabase {
   const sqlite = new DatabaseSync(':memory:');
