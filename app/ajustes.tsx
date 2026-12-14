@@ -1,17 +1,20 @@
 import { Ionicons } from '@expo/vector-icons';
 import Constants from 'expo-constants';
-import { Stack, useFocusEffect } from 'expo-router';
+import { useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
-import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, StyleSheet, Text, View } from 'react-native';
 
 import { useSesion } from '../src/auth';
 import { BotonDegradado } from '../src/components/BotonDegradado';
 import { Campo } from '../src/components/Campo';
+import { Marco } from '../src/components/Marco';
+import { Redes } from '../src/components/Redes';
+import { Tarjeta } from '../src/components/Tarjeta';
 import { guardarAjuste } from '../src/db/ajustes';
 import { factorExtra } from '../src/db/consultas';
 import { FACTOR_EXTRA } from '../src/lib/pago';
-import { colores, radios, sombra } from '../src/theme';
+import { colores } from '../src/theme';
 
 export default function Ajustes() {
   const db = useSQLiteContext();
@@ -68,33 +71,31 @@ export default function Ajustes() {
   const horaExtra = Number(factor.replace(',', '.'));
 
   return (
-    <ScrollView contentContainerStyle={estilos.contenido} keyboardShouldPersistTaps="handled">
-      <Stack.Screen options={{ title: 'Ajustes' }} />
-
-      <View style={[estilos.tarjeta, sombra]}>
+    <Marco titulo="Ajustes" subtitulo={`Sesión de ${usuario}`} activa="ajustes">
+      <Tarjeta estilo={estilos.tarjeta}>
         <Titulo icono="time" texto="Horas extra" />
         <Text style={estilos.ayuda}>Cada hora sobre las 8 se paga a (jornal ÷ 8) × este factor. Por defecto 1,5.</Text>
         <Campo etiqueta="Factor de horas extra" icono="flash" keyboardType="decimal-pad" value={factor} onChangeText={setFactor} error={errorFactor} />
         {Number.isFinite(horaExtra) && horaExtra > 0 ? <Text style={estilos.ayuda}>Ejemplo: jornal de Bs 100 → cada hora extra paga Bs {((100 / 8) * horaExtra).toFixed(2).replace('.', ',')}.</Text> : null}
         <BotonDegradado titulo="Guardar factor" icono="save" onPress={guardarFactor} />
-      </View>
+      </Tarjeta>
 
-      <View style={[estilos.tarjeta, sombra]}>
+      <Tarjeta estilo={estilos.tarjeta}>
         <Titulo icono="lock-closed" texto="Contraseña" />
-        <Text style={estilos.ayuda}>Usuario: {usuario}</Text>
         <Campo etiqueta="Contraseña actual" icono="lock-closed" secreto value={actual} onChangeText={setActual} />
         <Campo etiqueta="Contraseña nueva" icono="key" secreto value={nueva} onChangeText={setNueva} error={errorClave} />
         <BotonDegradado titulo="Cambiar contraseña" icono="shield-checkmark" onPress={guardarClave} cargando={guardandoClave} />
-      </View>
+      </Tarjeta>
 
-      <View style={[estilos.tarjeta, sombra]}>
+      <Tarjeta estilo={estilos.tarjeta}>
         <Titulo icono="information-circle" texto="Acerca de" />
         <Text style={estilos.ayuda}>JornalCheck {Constants.expoConfig?.version ?? ''}</Text>
         <Text style={estilos.ayuda}>Funciona sin internet: tus datos viven solo en este teléfono y no se envían a ningún servidor. Para guardar una copia, exportá la planilla en CSV cada semana.</Text>
-      </View>
+        <Redes />
+      </Tarjeta>
 
       <BotonDegradado titulo="Cerrar sesión" icono="log-out-outline" onPress={confirmarSalida} />
-    </ScrollView>
+    </Marco>
   );
 }
 
@@ -108,8 +109,7 @@ function Titulo({ icono, texto }: { icono: keyof typeof Ionicons.glyphMap; texto
 }
 
 const estilos = StyleSheet.create({
-  contenido: { padding: 16, gap: 14, paddingBottom: 40 },
-  tarjeta: { backgroundColor: colores.superficie, borderRadius: radios.tarjeta, padding: 16, gap: 12 },
+  tarjeta: { padding: 16, gap: 12 },
   titulo: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   tituloTexto: { fontSize: 18, fontWeight: '800', color: colores.texto },
   ayuda: { color: colores.textoSuave, fontSize: 13 },
