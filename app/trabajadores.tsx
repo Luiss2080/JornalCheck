@@ -1,4 +1,4 @@
-import { router, useFocusEffect } from 'expo-router';
+import { router, Stack, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
 import { Text } from 'react-native';
@@ -11,7 +11,7 @@ import { listar } from '../src/db/repositorio';
 import type { Fila } from '../src/lib/modelo';
 import { colores } from '../src/theme';
 
-export default function Inicio() {
+export default function Trabajadores() {
   const db = useSQLiteContext();
   const [filas, setFilas] = useState<Fila[]>([]);
 
@@ -23,6 +23,7 @@ export default function Inicio() {
 
   return (
     <Pantalla>
+      <Stack.Screen options={{ title: "Trabajadores" }} />
       <Boton titulo={`Registrar ${config.uno}`} onPress={() => router.push('/nuevo')} />
       {filas.length === 0 && <Text style={{ color: colores.textoSuave }}>Todavía no hay registros.</Text>}
       {filas.map((fila) => (

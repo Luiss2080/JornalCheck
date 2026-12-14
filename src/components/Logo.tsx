@@ -1,28 +1,22 @@
-import { Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
-import { StyleSheet } from 'react-native';
+import { Image, StyleSheet } from 'react-native';
 
-import { colores, degradadoMarca } from '../theme';
+import { colores } from '../theme';
 
-/** Logo provisional dibujado en código (casco + check). Se puede cambiar por assets/images/icon.png. */
+const ICONO = require('../../assets/images/icon.png');
+
+/** Logo de la app (casco con check) con esquinas redondeadas y borde blanco. */
 export function Logo({ tamano = 72 }: { tamano?: number }) {
   return (
-    <LinearGradient
-      colors={degradadoMarca}
-      start={{ x: 0, y: 1 }}
-      end={{ x: 1, y: 0 }}
-      style={[estilos.caja, { width: tamano, height: tamano, borderRadius: tamano * 0.28 }]}
+    <Image
+      source={ICONO}
       accessibilityLabel="Logo de JornalCheck"
-    >
-      <Ionicons name="construct" size={tamano * 0.5} color={colores.blanco} />
-    </LinearGradient>
+      style={[estilos.imagen, { width: tamano, height: tamano, borderRadius: tamano * 0.26 }]}
+    />
   );
 }
 
 const estilos = StyleSheet.create({
-  caja: {
-    alignItems: 'center',
-    justifyContent: 'center',
+  imagen: {
     borderWidth: 3,
     borderColor: colores.blanco,
     shadowColor: colores.secundario,

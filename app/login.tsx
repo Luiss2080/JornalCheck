@@ -12,6 +12,7 @@ import {
   Text,
   View,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CLAVE_MIN, useSesion } from '../src/auth';
 import { BotonDegradado } from '../src/components/BotonDegradado';
@@ -22,6 +23,7 @@ import { ESLOGAN, NOMBRE, colores, radios, sombra } from '../src/theme';
 const HERO = require('../assets/images/login-hero.png');
 
 export default function Login() {
+  const insets = useSafeAreaInsets();
   const { cargando, usuario, usuarioRegistrado, crearCuenta, entrar } = useSesion();
   const [nombre, setNombre] = useState('');
   const [clave, setClave] = useState('');
@@ -61,7 +63,7 @@ export default function Login() {
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={estilos.scroll} bounces={false}>
         <View style={estilos.cabecera}>
           <Image source={HERO} style={estilos.hero} resizeMode="cover" accessibilityIgnoresInvertColors />
-          <View style={estilos.marca}>
+          <View style={[estilos.marca, { top: insets.top + 20 }]}>
             <Logo tamano={84} />
             <Text style={estilos.nombre}>
               Jornal<Text style={estilos.nombreAcento}>Check</Text>
@@ -157,11 +159,11 @@ const estilos = StyleSheet.create({
   raiz: { flex: 1, backgroundColor: colores.fondo },
   centro: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colores.fondo },
   scroll: { flexGrow: 1, paddingBottom: 24 },
-  cabecera: { height: 330, justifyContent: 'flex-end' },
+  cabecera: { width: '100%', aspectRatio: 1.2 },
   hero: { ...StyleSheet.absoluteFillObject, width: '100%', height: '100%' },
-  marca: { alignItems: 'center', gap: 6, paddingBottom: 56 },
+  marca: { position: 'absolute', left: 24, gap: 6, alignItems: 'flex-start' },
   nombre: { fontSize: 34, fontWeight: '800', color: colores.oscuro, letterSpacing: -0.5 },
-  nombreAcento: { color: colores.blanco },
+  nombreAcento: { color: colores.secundario },
   eslogan: { color: colores.oscuro, fontSize: 14, fontWeight: '600' },
   tarjeta: {
     marginHorizontal: 20,

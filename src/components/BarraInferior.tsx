@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
+import { router } from 'expo-router';
 import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { colores, degradadoBarra } from '../theme';
@@ -11,12 +12,14 @@ type Item = {
   iconoActivo: keyof typeof Ionicons.glyphMap;
   /** Fase del roadmap en la que se construye la sección. */
   fase?: number;
+  /** Ruta ya construida a la que navega. */
+  ruta?: '/trabajadores';
 };
 
 const ITEMS: Item[] = [
   { clave: 'inicio', titulo: 'Inicio', icono: 'home-outline', iconoActivo: 'home' },
   { clave: 'obras', titulo: 'Obras', icono: 'business-outline', iconoActivo: 'business', fase: 2 },
-  { clave: 'trabajadores', titulo: 'Personal', icono: 'people-outline', iconoActivo: 'people', fase: 2 },
+  { clave: 'trabajadores', titulo: 'Personal', icono: 'people-outline', iconoActivo: 'people', ruta: '/trabajadores' },
   { clave: 'planilla', titulo: 'Planilla', icono: 'document-text-outline', iconoActivo: 'document-text', fase: 4 },
 ];
 
@@ -36,7 +39,11 @@ export function BarraInferior({ activa }: { activa: string }) {
             accessibilityRole="tab"
             accessibilityLabel={item.titulo}
             accessibilityState={{ selected: esActiva }}
-            onPress={() => item.fase && avisoProximamente(item.titulo, item.fase)}
+            onPress={() => {
+              if (esActiva) return;
+              if (item.ruta) router.push(item.ruta);
+              else if (item.fase) avisoProximamente(item.titulo, item.fase);
+            }}
             style={estilos.item}
           >
             <Ionicons
