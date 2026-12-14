@@ -1,7 +1,7 @@
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
-import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, View } from 'react-native';
 
 import { BotonDegradado } from '../src/components/BotonDegradado';
 import { Campo } from '../src/components/Campo';
@@ -9,6 +9,7 @@ import { Marco } from '../src/components/Marco';
 import { Tarjeta } from '../src/components/Tarjeta';
 import { borrarFicha, cambiarActivo, guardarFicha, obtenerFicha, type TrabajadorFicha } from '../src/db/consultas';
 import { colores } from '../src/theme';
+import { Text } from '../src/components/Texto';
 
 /** Alta y edición de un trabajador. Sin `id` crea; con `id` edita, da de baja o borra. */
 /** Vuelve a la pantalla anterior; si se abrió directo, va a la lista. */
@@ -119,5 +120,5 @@ const estilos = StyleSheet.create({
   ayuda: { color: colores.textoSuave, fontSize: 13 },
   acciones: { flexDirection: 'row', justifyContent: 'center', gap: 16 },
   accion: { minHeight: 48, paddingHorizontal: 16, alignItems: 'center', justifyContent: 'center' },
-  accionTexto: { color: colores.secundario, fontWeight: '800' },
+  accionTexto: { color: colores.secundario, fontFamily: 'Nunito_800ExtraBold' },
 });

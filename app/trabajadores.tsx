@@ -3,7 +3,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { BotonDegradado } from '../src/components/BotonDegradado';
 import { BotonCabecera, Marco } from '../src/components/Marco';
@@ -12,6 +12,7 @@ import { Vacio } from '../src/components/Vacio';
 import { listarFichas, type TrabajadorFicha } from '../src/db/consultas';
 import { formatearMonto } from '../src/lib/format';
 import { colores, degradadoMarca } from '../src/theme';
+import { Text } from '../src/components/Texto';
 
 export default function Trabajadores() {
   const db = useSQLiteContext();
@@ -79,8 +80,8 @@ const estilos = StyleSheet.create({
   fila: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, minHeight: 72 },
   baja: { opacity: 0.65 },
   avatar: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
-  inicial: { color: colores.blanco, fontSize: 20, fontWeight: '800' },
-  nombre: { fontSize: 16, fontWeight: '700', color: colores.texto },
+  inicial: { color: colores.blanco, fontSize: 20, fontFamily: 'Nunito_800ExtraBold' },
+  nombre: { fontSize: 16, fontFamily: 'Nunito_700Bold', color: colores.texto },
   sub: { fontSize: 13, color: colores.textoSuave },
-  etiquetaBaja: { fontSize: 12, fontWeight: '700', color: colores.textoSuave, backgroundColor: colores.superficieSuave, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 4, overflow: 'hidden' },
+  etiquetaBaja: { fontSize: 12, fontFamily: 'Nunito_700Bold', color: colores.textoSuave, backgroundColor: colores.superficieSuave, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 4, overflow: 'hidden' },
 });

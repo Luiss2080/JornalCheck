@@ -1,17 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Redirect } from 'expo-router';
 import { useState } from 'react';
-import {
-  ActivityIndicator,
-  Alert,
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CLAVE_MIN, useSesion } from '../src/auth';
@@ -21,6 +11,7 @@ import { Hero } from '../src/components/Hero';
 import { Logo } from '../src/components/Logo';
 import { Redes } from '../src/components/Redes';
 import { ESLOGAN, colores, radios, sombra } from '../src/theme';
+import { Text } from '../src/components/Texto';
 
 const HERO = require('../assets/images/login-hero.png');
 const ALTO_HERO = 262;
@@ -215,9 +206,9 @@ const estilos = StyleSheet.create({
   centro: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colores.fondo },
   scroll: { flexGrow: 1, paddingBottom: 20 },
   marca: { position: 'absolute', left: 22, gap: 2, alignItems: 'flex-start' },
-  nombre: { fontSize: 32, fontWeight: '800', color: colores.oscuro, letterSpacing: -0.5, marginTop: 6, ...halo },
+  nombre: { fontSize: 32, fontFamily: 'Nunito_800ExtraBold', color: colores.oscuro, letterSpacing: -0.5, marginTop: 6, ...halo },
   nombreAcento: { color: colores.secundario },
-  eslogan: { color: colores.oscuro, fontSize: 13, fontWeight: '700', ...halo },
+  eslogan: { color: colores.oscuro, fontSize: 13, fontFamily: 'Nunito_700Bold', ...halo },
   tarjeta: {
     marginHorizontal: 16,
     marginTop: -26,
@@ -228,7 +219,7 @@ const estilos = StyleSheet.create({
   },
   encabezado: { flexDirection: 'row', gap: 12, alignItems: 'center' },
   barraTitulo: { width: 4, alignSelf: 'stretch', borderRadius: 2, backgroundColor: colores.primario },
-  titulo: { fontSize: 22, fontWeight: '800', color: colores.texto },
+  titulo: { fontSize: 22, fontFamily: 'Nunito_800ExtraBold', color: colores.texto },
   subtitulo: { fontSize: 13, color: colores.textoSuave },
   opciones: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 40 },
   recordar: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 40 },
@@ -236,12 +227,12 @@ const estilos = StyleSheet.create({
   casillaActiva: { backgroundColor: colores.primario },
   recordarTexto: { color: colores.texto, fontSize: 13 },
   recuperar: { minHeight: 40, justifyContent: 'center' },
-  recuperarTexto: { color: colores.secundario, fontSize: 12, fontWeight: '800' },
+  recuperarTexto: { color: colores.secundario, fontSize: 12, fontFamily: 'Nunito_800ExtraBold' },
   alerta: { flexDirection: 'row', gap: 8, alignItems: 'center', backgroundColor: '#fef2f2', borderRadius: 12, padding: 10 },
   alertaTexto: { color: colores.peligro, flex: 1, fontSize: 13 },
   divisor: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   linea: { flex: 1, height: 1, backgroundColor: colores.borde },
-  divisorTexto: { fontSize: 11, fontWeight: '700', color: colores.textoSuave, letterSpacing: 0.8 },
+  divisorTexto: { fontSize: 11, fontFamily: 'Nunito_700Bold', color: colores.textoSuave, letterSpacing: 0.8 },
   sociales: { flexDirection: 'row', gap: 10 },
   social: {
     flex: 1,
@@ -255,7 +246,7 @@ const estilos = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  socialTexto: { fontSize: 15, fontWeight: '700', color: colores.texto },
+  socialTexto: { fontSize: 15, fontFamily: 'Nunito_700Bold', color: colores.texto },
   pie: { flexDirection: 'row', gap: 6, alignItems: 'center', justifyContent: 'center', marginTop: 14 },
   pieTexto: { color: colores.textoSuave, fontSize: 12 },
 });

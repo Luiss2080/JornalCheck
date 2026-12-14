@@ -1,7 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Alert, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, Linking, Pressable, StyleSheet, View } from 'react-native';
 
 import { REDES, colores } from '../theme';
+import { Text } from './Texto';
 
 /** Fila «Síguenos en redes» con íconos redondos. Abre el perfil si está configurado en el tema. */
 export function Redes() {
@@ -36,7 +37,7 @@ export function Redes() {
 
 const estilos = StyleSheet.create({
   caja: { alignItems: 'center', gap: 8 },
-  titulo: { fontSize: 11, fontWeight: '700', color: colores.textoSuave, letterSpacing: 0.8 },
+  titulo: { fontSize: 11, fontFamily: 'Nunito_700Bold', color: colores.textoSuave, letterSpacing: 0.8 },
   fila: { flexDirection: 'row', gap: 12 },
   boton: {
     width: 44,

@@ -1,9 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { colores, degradadoBarra, degradadoMarca } from '../theme';
+import { Text } from './Texto';
 
 type Ruta = '/trabajadores' | '/planilla' | '/ajustes';
 
@@ -99,7 +100,7 @@ const estilos = StyleSheet.create({
     shadowOffset: { width: 0, height: 4 },
     elevation: 12,
   },
-  titulo: { fontSize: 12, fontWeight: '600', color: '#cbd5e1' },
+  titulo: { fontSize: 12, fontFamily: 'Nunito_600SemiBold', color: '#cbd5e1' },
   tituloActivo: { color: colores.primario },
   punto: { width: 22, height: 3, borderRadius: 2, backgroundColor: 'transparent' },
   puntoActivo: { backgroundColor: colores.primario },

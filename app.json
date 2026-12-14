@@ -27,7 +27,8 @@
           "resizeMode": "cover",
           "backgroundColor": "#e8780f"
         }
-      ]
+      ],
+      "expo-font"
     ],
     "experiments": {
       "typedRoutes": true

@@ -3,7 +3,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, Alert, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useSesion } from '../src/auth';
@@ -15,6 +15,7 @@ import { fechaCorta, rangoSemana, saludo, sumarDias } from '../src/lib/fechas';
 import { formatearMonto, hoyISO } from '../src/lib/format';
 import { formatearDias } from '../src/lib/pago';
 import { NOMBRE, colores, degradadoMarca, radios } from '../src/theme';
+import { Text } from '../src/components/Texto';
 
 const HERO = require('../assets/images/home-hero.png');
 const ICONO = require('../assets/images/icon.png');
@@ -361,18 +362,18 @@ const estilos = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  avatarTexto: { color: colores.blanco, fontSize: 21, fontWeight: '800' },
-  saludo: { color: colores.oscuro, fontSize: 13, fontWeight: '600' },
+  avatarTexto: { color: colores.blanco, fontSize: 21, fontFamily: 'Nunito_800ExtraBold' },
+  saludo: { color: colores.oscuro, fontSize: 13, fontFamily: 'Nunito_600SemiBold' },
   nombreFila: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  usuario: { color: colores.oscuro, fontSize: 24, fontWeight: '800', flexShrink: 1 },
+  usuario: { color: colores.oscuro, fontSize: 24, fontFamily: 'Nunito_800ExtraBold', flexShrink: 1 },
   cuerpo: { marginTop: -26, paddingHorizontal: 16, gap: 12 },
   resumen: { padding: 16, gap: 10 },
   resumenTop: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   logo: { width: 44, height: 44, borderRadius: 12 },
-  marca: { fontSize: 18, fontWeight: '800', color: colores.texto },
+  marca: { fontSize: 18, fontFamily: 'Nunito_800ExtraBold', color: colores.texto },
   marcaSub: { fontSize: 12, color: colores.textoSuave },
   grandeFila: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
-  grande: { flexShrink: 1, fontSize: 40, fontWeight: '800', color: colores.texto },
+  grande: { flexShrink: 1, fontSize: 40, fontFamily: 'Nunito_800ExtraBold', color: colores.texto },
   chips: { flexDirection: 'row', gap: 8 },
   chip: {
     flex: 1,
@@ -385,50 +386,50 @@ const estilos = StyleSheet.create({
     paddingHorizontal: 10,
   },
   chipEtiqueta: { fontSize: 10, color: colores.textoSuave },
-  chipValor: { fontSize: 13, fontWeight: '700', color: colores.texto },
+  chipValor: { fontSize: 13, fontFamily: 'Nunito_700Bold', color: colores.texto },
   errorCaja: { alignItems: 'center', gap: 8, paddingVertical: 8 },
   errorTexto: { color: colores.peligro },
   reintentar: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 16 },
-  reintentarTexto: { color: colores.secundario, fontWeight: '700' },
+  reintentarTexto: { color: colores.secundario, fontFamily: 'Nunito_700Bold' },
   accesos: { flexDirection: 'row', gap: 10 },
   acceso: { paddingVertical: 14, paddingHorizontal: 6, alignItems: 'center', gap: 2 },
   accesoIcono: { width: 52, height: 52, borderRadius: 16, alignItems: 'center', justifyContent: 'center', marginBottom: 6 },
-  accesoTitulo: { fontSize: 15, fontWeight: '700', color: colores.texto },
+  accesoTitulo: { fontSize: 15, fontFamily: 'Nunito_700Bold', color: colores.texto },
   accesoSub: { fontSize: 11, color: colores.textoSuave },
   seccion: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 6 },
   seccionIcono: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  seccionTitulo: { fontSize: 18, fontWeight: '800', color: colores.texto },
+  seccionTitulo: { fontSize: 18, fontFamily: 'Nunito_800ExtraBold', color: colores.texto },
   seccionSub: { fontSize: 12, color: colores.textoSuave },
   pildora: { backgroundColor: colores.crema, borderColor: colores.primario, borderWidth: 1, borderRadius: radios.pill, paddingHorizontal: 10, paddingVertical: 5 },
-  pildoraTexto: { fontSize: 11, fontWeight: '700', color: colores.secundario },
+  pildoraTexto: { fontSize: 11, fontFamily: 'Nunito_700Bold', color: colores.secundario },
   estadisticas: { paddingHorizontal: 16, paddingVertical: 8 },
   fila2: { flexDirection: 'row', gap: 12, paddingVertical: 10 },
   separador: { height: 1, backgroundColor: colores.borde },
   estadistica: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10 },
   estadisticaIcono: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  estadisticaValor: { fontSize: 18, fontWeight: '800', color: colores.texto },
+  estadisticaValor: { fontSize: 18, fontFamily: 'Nunito_800ExtraBold', color: colores.texto },
   estadisticaEtiqueta: { fontSize: 12, color: colores.textoSuave },
   grafico: { padding: 16 },
   barras: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: 6 },
   barraCol: { flex: 1, alignItems: 'center', gap: 4 },
-  barraValor: { fontSize: 11, fontWeight: '700', color: colores.secundario, height: 14 },
+  barraValor: { fontSize: 11, fontFamily: 'Nunito_700Bold', color: colores.secundario, height: 14 },
   barraPista: { height: 64, justifyContent: 'flex-end', alignSelf: 'stretch', alignItems: 'center' },
   barra: { width: '70%', borderRadius: 8 },
-  barraDia: { fontSize: 12, color: colores.textoSuave, fontWeight: '600' },
-  barraDiaHoy: { color: colores.secundario, fontWeight: '800' },
+  barraDia: { fontSize: 12, color: colores.textoSuave, fontFamily: 'Nunito_600SemiBold' },
+  barraDiaHoy: { color: colores.secundario, fontFamily: 'Nunito_800ExtraBold' },
   fila: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, minHeight: 68 },
   filaIcono: { width: 46, height: 46, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
-  filaTitulo: { fontSize: 15, fontWeight: '700', color: colores.texto },
+  filaTitulo: { fontSize: 15, fontFamily: 'Nunito_700Bold', color: colores.texto },
   filaSub: { fontSize: 12, color: colores.textoSuave },
   verTodas: { minHeight: 44, justifyContent: 'center' },
-  verTodasTexto: { color: colores.secundario, fontWeight: '800', fontSize: 13 },
+  verTodasTexto: { color: colores.secundario, fontFamily: 'Nunito_800ExtraBold', fontSize: 13 },
   vacio: { alignItems: 'center', gap: 6, padding: 20 },
   vacioTexto: { color: colores.textoSuave, textAlign: 'center' },
   item: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, minHeight: 56 },
   itemBorde: { borderTopWidth: 1, borderTopColor: colores.borde },
   punto: { width: 10, height: 10, borderRadius: radios.pill },
-  itemNombre: { fontSize: 15, fontWeight: '600', color: colores.texto },
+  itemNombre: { fontSize: 15, fontFamily: 'Nunito_600SemiBold', color: colores.texto },
   itemFecha: { fontSize: 12, color: colores.textoSuave },
-  itemEstado: { fontSize: 13, fontWeight: '700' },
+  itemEstado: { fontSize: 13, fontFamily: 'Nunito_700Bold' },
   barraPos: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingTop: 0 },
 });

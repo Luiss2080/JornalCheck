@@ -1,8 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { colores, degradadoMarca, radios, sombra } from '../theme';
+import { Text } from './Texto';
 
 type Props = {
   titulo: string;
@@ -49,7 +50,7 @@ const estilos = StyleSheet.create({
   contenedor: { borderRadius: radios.boton, overflow: 'hidden', shadowColor: colores.secundario, shadowOpacity: 0.3 },
   degradado: { minHeight: 56, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20 },
   fila: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  texto: { color: colores.blanco, fontSize: 18, fontWeight: '700' },
+  texto: { color: colores.blanco, fontSize: 18, fontFamily: 'Nunito_700Bold' },
   presionado: { opacity: 0.9, transform: [{ scale: 0.99 }] },
   inactivo: { opacity: 0.55 },
 });

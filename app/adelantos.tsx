@@ -1,7 +1,7 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
-import { Alert, StyleSheet, Text, View } from 'react-native';
+import { Alert, StyleSheet, View } from 'react-native';
 
 import { BotonDegradado } from '../src/components/BotonDegradado';
 import { Campo } from '../src/components/Campo';
@@ -20,6 +20,7 @@ import {
 import { fechaCorta } from '../src/lib/fechas';
 import { formatearMonto, hoyISO } from '../src/lib/format';
 import { colores, radios } from '../src/theme';
+import { Text } from '../src/components/Texto';
 
 type Tipo = 'adelanto' | 'descuento';
 
@@ -134,12 +135,12 @@ export default function Adelantos() {
 
 const estilos = StyleSheet.create({
   tarjeta: { padding: 16, gap: 12 },
-  titulo: { fontSize: 18, fontWeight: '800', color: colores.texto },
-  etiqueta: { color: colores.textoSuave, fontWeight: '600', marginTop: 4 },
+  titulo: { fontSize: 18, fontFamily: 'Nunito_800ExtraBold', color: colores.texto },
+  etiqueta: { color: colores.textoSuave, fontFamily: 'Nunito_600SemiBold', marginTop: 4 },
   error: { color: colores.peligro, fontSize: 13 },
-  seccion: { fontSize: 18, fontWeight: '800', color: colores.texto, marginTop: 8 },
+  seccion: { fontSize: 18, fontFamily: 'Nunito_800ExtraBold', color: colores.texto, marginTop: 8 },
   fila: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, minHeight: 64, borderRadius: radios.campo },
-  nombre: { fontSize: 15, fontWeight: '700', color: colores.texto },
+  nombre: { fontSize: 15, fontFamily: 'Nunito_700Bold', color: colores.texto },
   sub: { fontSize: 12, color: colores.textoSuave },
-  monto: { fontSize: 15, fontWeight: '800', color: colores.peligro },
+  monto: { fontSize: 15, fontFamily: 'Nunito_800ExtraBold', color: colores.peligro },
 });

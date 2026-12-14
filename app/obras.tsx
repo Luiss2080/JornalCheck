@@ -3,7 +3,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
-import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, View } from 'react-native';
 
 import { BotonDegradado } from '../src/components/BotonDegradado';
 import { Campo } from '../src/components/Campo';
@@ -13,6 +13,7 @@ import { Vacio } from '../src/components/Vacio';
 import { borrarObra, crearObra, listarObras, type Obra } from '../src/db/consultas';
 import { hoyISO } from '../src/lib/format';
 import { colores, degradadoMarca } from '../src/theme';
+import { Text } from '../src/components/Texto';
 
 export default function Obras() {
   const db = useSQLiteContext();
@@ -108,11 +109,11 @@ export default function Obras() {
 
 const estilos = StyleSheet.create({
   form: { padding: 16, gap: 12 },
-  titulo: { fontSize: 18, fontWeight: '800', color: colores.texto },
+  titulo: { fontSize: 18, fontFamily: 'Nunito_800ExtraBold', color: colores.texto },
   fila: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, minHeight: 76 },
   icono: { width: 48, height: 48, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
-  nombre: { fontSize: 16, fontWeight: '700', color: colores.texto },
+  nombre: { fontSize: 16, fontFamily: 'Nunito_700Bold', color: colores.texto },
   sub: { fontSize: 13, color: colores.textoSuave },
-  presentes: { fontSize: 12, color: colores.exito, fontWeight: '700', marginTop: 2 },
+  presentes: { fontSize: 12, color: colores.exito, fontFamily: 'Nunito_700Bold', marginTop: 2 },
   borrar: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
 });

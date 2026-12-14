@@ -1,7 +1,8 @@
-import { Image, StyleSheet, Text, View, type ImageSourcePropType } from 'react-native';
+import { Image, StyleSheet, View, type ImageSourcePropType } from 'react-native';
 
 import { colores } from '../theme';
 import { BotonDegradado } from './BotonDegradado';
+import { Text } from './Texto';
 
 type Props = {
   imagen: ImageSourcePropType;
@@ -29,7 +30,7 @@ export function Vacio({ imagen, titulo, texto, accion }: Props) {
 const estilos = StyleSheet.create({
   caja: { alignItems: 'center', gap: 6, paddingVertical: 16 },
   imagen: { width: 220, height: 220 },
-  titulo: { fontSize: 18, fontWeight: '800', color: colores.texto, textAlign: 'center' },
+  titulo: { fontSize: 18, fontFamily: 'Nunito_800ExtraBold', color: colores.texto, textAlign: 'center' },
   texto: { color: colores.textoSuave, textAlign: 'center', paddingHorizontal: 24 },
   boton: { alignSelf: 'stretch', marginTop: 12 },
 });

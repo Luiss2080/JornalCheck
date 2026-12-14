@@ -1,8 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
+import { Pressable, StyleSheet, View, type TextInputProps } from 'react-native';
 
 import { colores, radios } from '../theme';
+import { Text, TextInput } from './Texto';
 
 type Props = Omit<TextInputProps, 'style'> & {
   etiqueta: string;

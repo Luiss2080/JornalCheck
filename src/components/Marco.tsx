@@ -1,12 +1,13 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { colores } from '../theme';
 import { BarraInferior } from './BarraInferior';
 import { Hero } from './Hero';
+import { Text } from './Texto';
 
 const HERO = require('../../assets/images/home-hero.png');
 const ALTO_HERO = 150;
@@ -81,8 +82,8 @@ export function Marco({ titulo, subtitulo, atras, activa, acciones, pie, childre
 const estilos = StyleSheet.create({
   raiz: { flex: 1, backgroundColor: colores.fondo },
   titulos: { position: 'absolute', left: 16, right: 16, flexDirection: 'row', alignItems: 'center', gap: 10 },
-  titulo: { fontSize: 24, fontWeight: '800', color: colores.oscuro },
-  subtitulo: { fontSize: 13, fontWeight: '600', color: colores.oscuro, opacity: 0.8 },
+  titulo: { fontSize: 24, fontFamily: 'Nunito_800ExtraBold', color: colores.oscuro },
+  subtitulo: { fontSize: 13, fontFamily: 'Nunito_600SemiBold', color: colores.oscuro, opacity: 0.8 },
   boton: { width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(15,23,42,0.8)', alignItems: 'center', justifyContent: 'center' },
   hoja: {
     marginTop: -SOLAPE,

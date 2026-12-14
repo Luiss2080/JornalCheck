@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
-import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, View } from 'react-native';
 
 import { BotonDegradado } from '../src/components/BotonDegradado';
 import { Chips } from '../src/components/Chips';
@@ -24,6 +24,7 @@ import { fechaLarga, sumarDias } from '../src/lib/fechas';
 import { hoyISO } from '../src/lib/format';
 import { HORAS_JORNADA } from '../src/lib/pago';
 import { colores } from '../src/theme';
+import { Text } from '../src/components/Texto';
 
 type Marcas = Record<number, { estado: string; horas: number }>;
 
@@ -217,12 +218,12 @@ export default function Asistencia() {
 
 const estilos = StyleSheet.create({
   aviso: { flexDirection: 'row', gap: 8, alignItems: 'center', backgroundColor: colores.crema, borderRadius: 12, padding: 12 },
-  avisoTexto: { flex: 1, color: colores.secundario, fontWeight: '600' },
+  avisoTexto: { flex: 1, color: colores.secundario, fontFamily: 'Nunito_600SemiBold' },
   todos: { flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center', minHeight: 48 },
-  todosTexto: { color: colores.secundario, fontWeight: '800', fontSize: 15 },
+  todosTexto: { color: colores.secundario, fontFamily: 'Nunito_800ExtraBold', fontSize: 15 },
   fila: { padding: 14, gap: 10 },
   cabeza: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  nombre: { fontSize: 16, fontWeight: '700', color: colores.texto, flex: 1 },
+  nombre: { fontSize: 16, fontFamily: 'Nunito_700Bold', color: colores.texto, flex: 1 },
   jornal: { fontSize: 13, color: colores.textoSuave },
   estados: { flexDirection: 'row', gap: 8 },
   estado: {
@@ -235,7 +236,7 @@ const estilos = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  estadoTexto: { fontWeight: '700', color: colores.textoSuave, fontSize: 13 },
+  estadoTexto: { fontFamily: 'Nunito_700Bold', color: colores.textoSuave, fontSize: 13 },
   horas: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   horasTexto: { color: colores.textoSuave, fontSize: 13 },
   paso: { flexDirection: 'row', gap: 8 },

@@ -1,6 +1,7 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { colores, radios } from '../theme';
+import { Text } from './Texto';
 
 type Opcion<T> = { valor: T; etiqueta: string };
 
@@ -48,6 +49,6 @@ const estilos = StyleSheet.create({
     justifyContent: 'center',
   },
   activa: { backgroundColor: colores.crema, borderColor: colores.primario },
-  texto: { color: colores.textoSuave, fontWeight: '600' },
-  textoActivo: { color: colores.secundario, fontWeight: '800' },
+  texto: { color: colores.textoSuave, fontFamily: 'Nunito_600SemiBold' },
+  textoActivo: { color: colores.secundario, fontFamily: 'Nunito_800ExtraBold' },
 });

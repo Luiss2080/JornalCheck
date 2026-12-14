@@ -1,7 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { colores, radios } from '../theme';
+import { Text } from './Texto';
 
 /** Barra con flechas para pasar al período anterior o siguiente. */
 export function NavegadorFecha({
@@ -43,6 +44,6 @@ const estilos = StyleSheet.create({
   },
   flecha: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
   centro: { flex: 1, alignItems: 'center' },
-  titulo: { fontSize: 16, fontWeight: '800', color: colores.texto },
+  titulo: { fontSize: 16, fontFamily: 'Nunito_800ExtraBold', color: colores.texto },
   sub: { fontSize: 12, color: colores.textoSuave },
 });

@@ -1,3 +1,10 @@
+import {
+  Nunito_400Regular,
+  Nunito_600SemiBold,
+  Nunito_700Bold,
+  Nunito_800ExtraBold,
+  useFonts,
+} from '@expo-google-fonts/nunito';
 import { Stack, useRouter, useSegments } from 'expo-router';
 import { SQLiteProvider } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
@@ -24,6 +31,10 @@ function Navegacion() {
 }
 
 export default function RootLayout() {
+  const [fuentesListas, errorFuentes] = useFonts({ Nunito_400Regular, Nunito_600SemiBold, Nunito_700Bold, Nunito_800ExtraBold });
+  // Si las fuentes fallan, se sigue con la del sistema en vez de bloquear la app.
+  if (!fuentesListas && !errorFuentes) return null;
+
   return (
     <SQLiteProvider databaseName={DB_NAME} onInit={migrarBaseDeDatos}>
       <SesionProvider>

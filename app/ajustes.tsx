@@ -3,7 +3,7 @@ import Constants from 'expo-constants';
 import { useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
-import { Alert, StyleSheet, Text, View } from 'react-native';
+import { Alert, StyleSheet, View } from 'react-native';
 
 import { useSesion } from '../src/auth';
 import { BotonDegradado } from '../src/components/BotonDegradado';
@@ -15,6 +15,7 @@ import { guardarAjuste } from '../src/db/ajustes';
 import { factorExtra } from '../src/db/consultas';
 import { FACTOR_EXTRA } from '../src/lib/pago';
 import { colores } from '../src/theme';
+import { Text } from '../src/components/Texto';
 
 export default function Ajustes() {
   const db = useSQLiteContext();
@@ -111,6 +112,6 @@ function Titulo({ icono, texto }: { icono: keyof typeof Ionicons.glyphMap; texto
 const estilos = StyleSheet.create({
   tarjeta: { padding: 16, gap: 12 },
   titulo: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  tituloTexto: { fontSize: 18, fontWeight: '800', color: colores.texto },
+  tituloTexto: { fontSize: 18, fontFamily: 'Nunito_800ExtraBold', color: colores.texto },
   ayuda: { color: colores.textoSuave, fontSize: 13 },
 });

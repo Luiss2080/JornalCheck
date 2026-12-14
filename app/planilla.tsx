@@ -6,7 +6,7 @@ import { router, useFocusEffect } from 'expo-router';
 import * as Sharing from 'expo-sharing';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
-import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, View } from 'react-native';
 
 import { BotonDegradado } from '../src/components/BotonDegradado';
 import { Marco } from '../src/components/Marco';
@@ -25,6 +25,7 @@ import { fechaCorta, rangoSemana, sumarDias } from '../src/lib/fechas';
 import { formatearMonto, hoyISO } from '../src/lib/format';
 import { formatearDias } from '../src/lib/pago';
 import { colores, degradadoMarca, radios } from '../src/theme';
+import { Text } from '../src/components/Texto';
 
 export default function Planilla() {
   const db = useSQLiteContext();
@@ -202,19 +203,19 @@ function Boton({ icono, titulo, onPress, deshabilitado }: { icono: keyof typeof 
 
 const estilos = StyleSheet.create({
   total: { borderRadius: radios.tarjeta, padding: 18, gap: 2 },
-  totalEtiqueta: { color: colores.claro, fontWeight: '600' },
-  totalMonto: { color: colores.blanco, fontSize: 34, fontWeight: '800' },
+  totalEtiqueta: { color: colores.claro, fontFamily: 'Nunito_600SemiBold' },
+  totalMonto: { color: colores.blanco, fontSize: 34, fontFamily: 'Nunito_800ExtraBold' },
   sello: { flexDirection: 'row', gap: 4, alignItems: 'center', alignSelf: 'flex-start', backgroundColor: 'rgba(255,255,255,0.2)', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4, marginTop: 6 },
-  selloTexto: { color: colores.blanco, fontWeight: '700', fontSize: 12 },
+  selloTexto: { color: colores.blanco, fontFamily: 'Nunito_700Bold', fontSize: 12 },
   fila: { padding: 14, gap: 10 },
   cabeza: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
-  nombre: { flex: 1, fontSize: 16, fontWeight: '700', color: colores.texto },
-  neto: { fontSize: 18, fontWeight: '800', color: colores.exito },
+  nombre: { flex: 1, fontSize: 16, fontFamily: 'Nunito_700Bold', color: colores.texto },
+  neto: { fontSize: 18, fontFamily: 'Nunito_800ExtraBold', color: colores.exito },
   detalle: { flexDirection: 'row', gap: 8 },
   datoEtiqueta: { fontSize: 11, color: colores.textoSuave },
-  datoValor: { fontSize: 13, fontWeight: '700', color: colores.texto },
+  datoValor: { fontSize: 13, fontFamily: 'Nunito_700Bold', color: colores.texto },
   nota: { fontSize: 12, color: colores.secundario, backgroundColor: colores.crema, borderRadius: 8, padding: 8 },
   exportar: { flexDirection: 'row', gap: 10 },
   boton: { flex: 1, flexDirection: 'row', gap: 8, minHeight: 52, borderRadius: radios.boton, backgroundColor: colores.crema, alignItems: 'center', justifyContent: 'center' },
-  botonTexto: { color: colores.secundario, fontWeight: '800' },
+  botonTexto: { color: colores.secundario, fontFamily: 'Nunito_800ExtraBold' },
 });
