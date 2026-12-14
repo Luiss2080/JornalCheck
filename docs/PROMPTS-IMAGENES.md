@@ -114,7 +114,7 @@ Ilustración de estado vacío para una app móvil, estilo plano moderno con degr
 
 ## Checklist al recibir las imágenes
 
-- [ ] Los colores coinciden con la paleta (ámbar y azul pizarra, sin verdes).
-- [ ] No hay texto, logos ni marcas de agua dentro de las imágenes.
-- [ ] Los tamaños respetan lo indicado y pesan menos de 500 KB cada una (optimizar si hace falta).
-- [ ] El espacio libre para logo o saludo está despejado.
+- [x] Los colores coinciden con la paleta (ámbar y azul pizarra, sin verdes).
+- [x] No hay texto, logos ni marcas de agua dentro de las imágenes.
+- [x] Los tamaños respetan lo indicado y pesan menos de 500 KB cada una (optimizar si hace falta).
+- [x] El espacio libre para logo o saludo está despejado.
