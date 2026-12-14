@@ -16,6 +16,7 @@ type Sesion = {
   crearCuenta: (usuario: string, clave: string, recordar: boolean) => Promise<Resultado>;
   entrar: (usuario: string, clave: string, recordar: boolean) => Promise<Resultado>;
   salir: () => Promise<void>;
+  cambiarClave: (actual: string, nueva: string) => Promise<Resultado>;
 };
 
 const Contexto = createContext<Sesion | null>(null);
@@ -94,9 +95,28 @@ export function SesionProvider({ children }: { children: ReactNode }) {
     setUsuario(null);
   }, [db]);
 
+  const cambiarClave = useCallback<Sesion['cambiarClave']>(
+    async (actual, nueva) => {
+      if (nueva.length < CLAVE_MIN) return { ok: false, error: `Usá al menos ${CLAVE_MIN} caracteres` };
+      try {
+        const sal = await leerAjuste(db, 'sal');
+        const guardado = await leerAjuste(db, 'clave_hash');
+        if (!sal || !guardado || hashClave(actual, sal) !== guardado) return { ok: false, error: 'La contraseña actual no es correcta' };
+        const salNueva = generarSal();
+        await guardarAjuste(db, 'sal', salNueva);
+        await guardarAjuste(db, 'clave_hash', hashClave(nueva, salNueva));
+        return { ok: true };
+      } catch (e) {
+        console.error(e);
+        return { ok: false, error: 'No se pudo guardar. Intentá de nuevo' };
+      }
+    },
+    [db],
+  );
+
   const valor = useMemo(
-    () => ({ cargando, usuario, usuarioRegistrado, crearCuenta, entrar, salir }),
-    [cargando, usuario, usuarioRegistrado, crearCuenta, entrar, salir],
+    () => ({ cargando, usuario, usuarioRegistrado, crearCuenta, entrar, salir, cambiarClave }),
+    [cargando, usuario, usuarioRegistrado, crearCuenta, entrar, salir, cambiarClave],
   );
 
   return <Contexto.Provider value={valor}>{children}</Contexto.Provider>;

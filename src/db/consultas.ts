@@ -5,6 +5,7 @@ import { calcularSemana, FACTOR_EXTRA, type LineaPlanilla } from '../lib/pago';
 
 export type Obra = { id: number; nombre: string; direccion: string | null; presentes: number };
 export type Trabajador = { id: number; nombre: string; jornal_diario: number };
+export type TrabajadorFicha = Trabajador & { telefono: string | null; activo: number };
 export type Marca = { trabajador_id: number; estado: string; horas: number };
 export type Adelanto = { id: number; trabajador_id: number; nombre: string; monto: number; fecha: string; nota: string | null };
 export type FilaPlanilla = LineaPlanilla & { trabajador_id: number; nombre: string };
@@ -53,8 +54,43 @@ async function exigirAbierta(db: SQLiteDatabase, fecha: string): Promise<void> {
 
 /* ───────── Asistencia ───────── */
 
+/** Trabajadores activos (los que aparecen al marcar asistencia o anotar adelantos). */
 export function listarTrabajadores(db: SQLiteDatabase): Promise<Trabajador[]> {
-  return db.getAllAsync<Trabajador>('SELECT id, nombre, jornal_diario FROM trabajadores ORDER BY nombre COLLATE NOCASE');
+  return db.getAllAsync<Trabajador>('SELECT id, nombre, jornal_diario FROM trabajadores WHERE activo = 1 ORDER BY nombre COLLATE NOCASE');
+}
+
+/* ───────── Trabajadores (alta, edición y baja) ───────── */
+
+export function listarFichas(db: SQLiteDatabase): Promise<TrabajadorFicha[]> {
+  return db.getAllAsync<TrabajadorFicha>(
+    'SELECT id, nombre, telefono, jornal_diario, activo FROM trabajadores ORDER BY activo DESC, nombre COLLATE NOCASE',
+  );
+}
+
+export function obtenerFicha(db: SQLiteDatabase, id: number): Promise<TrabajadorFicha | null> {
+  return db.getFirstAsync<TrabajadorFicha>('SELECT id, nombre, telefono, jornal_diario, activo FROM trabajadores WHERE id = ?', id);
+}
+
+/** Crea (id null) o actualiza. Cambiar el jornal no toca los días ya marcados (cada asistencia guarda el suyo). */
+export async function guardarFicha(
+  db: SQLiteDatabase,
+  id: number | null,
+  datos: { nombre: string; telefono: string | null; jornal: number },
+): Promise<void> {
+  if (id == null) {
+    await db.runAsync('INSERT INTO trabajadores (nombre, telefono, jornal_diario) VALUES (?, ?, ?)', datos.nombre, datos.telefono, datos.jornal);
+  } else {
+    await db.runAsync('UPDATE trabajadores SET nombre = ?, telefono = ?, jornal_diario = ? WHERE id = ?', datos.nombre, datos.telefono, datos.jornal, id);
+  }
+}
+
+/** Dar de baja no borra nada: sigue en la planilla mientras tenga movimientos o saldo pendiente. */
+export async function cambiarActivo(db: SQLiteDatabase, id: number, activo: boolean): Promise<void> {
+  await db.runAsync('UPDATE trabajadores SET activo = ? WHERE id = ?', activo ? 1 : 0, id);
+}
+
+export async function borrarFicha(db: SQLiteDatabase, id: number): Promise<void> {
+  await db.runAsync('DELETE FROM trabajadores WHERE id = ?', id);
 }
 
 export function marcasDelDia(db: SQLiteDatabase, fecha: string): Promise<Marca[]> {
@@ -68,12 +104,13 @@ export async function guardarAsistencias(db: SQLiteDatabase, obraId: number, fec
     for (const m of marcas) {
       await db.runAsync('DELETE FROM asistencias WHERE trabajador_id = ? AND fecha = ?', m.trabajador_id, fecha);
       await db.runAsync(
-        'INSERT INTO asistencias (trabajador_id, obra_id, fecha, horas, estado) VALUES (?, ?, ?, ?, ?)',
+        'INSERT INTO asistencias (trabajador_id, obra_id, fecha, horas, estado, jornal) VALUES (?, ?, ?, ?, ?, (SELECT jornal_diario FROM trabajadores WHERE id = ?))',
         m.trabajador_id,
         obraId,
         fecha,
         m.horas,
         m.estado,
+        m.trabajador_id,
       );
     }
   });
@@ -104,14 +141,14 @@ export async function crearAdelanto(
 
 /* ───────── Planilla semanal ───────── */
 
-type AsistenciaFila = { trabajador_id: number; estado: string; horas: number };
+type AsistenciaFila = { trabajador_id: number; estado: string; horas: number; jornal: number | null };
 type AdelantoFila = { trabajador_id: number; monto: number };
 
 /** Calcula la planilla de una semana con las reglas RN-01 a RN-06. */
 export async function calcularPlanilla(db: SQLiteDatabase, desde: string, hasta: string): Promise<FilaPlanilla[]> {
   const [trabajadores, asistencias, adelantos, factor, previa] = await Promise.all([
-    listarTrabajadores(db),
-    db.getAllAsync<AsistenciaFila>('SELECT trabajador_id, estado, horas FROM asistencias WHERE fecha BETWEEN ? AND ?', desde, hasta),
+    db.getAllAsync<Trabajador>('SELECT id, nombre, jornal_diario FROM trabajadores ORDER BY nombre COLLATE NOCASE'),
+    db.getAllAsync<AsistenciaFila>('SELECT trabajador_id, estado, horas, jornal FROM asistencias WHERE fecha BETWEEN ? AND ?', desde, hasta),
     db.getAllAsync<AdelantoFila>('SELECT trabajador_id, monto FROM adelantos WHERE fecha BETWEEN ? AND ?', desde, hasta),
     factorExtra(db),
     db.getFirstAsync<{ id: number }>('SELECT id FROM planillas WHERE hasta < ? ORDER BY hasta DESC LIMIT 1', desde),

@@ -134,7 +134,7 @@ export default function Asistencia() {
           imagen={require('../assets/images/vacio-trabajadores.png')}
           titulo="Todavía no hay trabajadores"
           texto="Registrá a tu cuadrilla con su jornal diario."
-          accion={{ titulo: 'Agregar trabajador', onPress: () => router.push('/nuevo') }}
+          accion={{ titulo: 'Agregar trabajador', onPress: () => router.push('/trabajador') }}
         />
       </ScrollView>
     );

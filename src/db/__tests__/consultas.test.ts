@@ -3,14 +3,18 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 
 import {
   calcularPlanilla,
+  cambiarActivo,
   cerrarPlanilla,
   crearAdelanto,
   crearObra,
+  guardarFicha,
+  listarTrabajadores,
   guardarAsistencias,
   listarObras,
   MENSAJE_CERRADA,
   planillaCerrada,
 } from '../consultas';
+import { guardarAjuste } from '../ajustes';
 import { MIGRACIONES } from '../schema';
 
 type Sentencia = { all: (...p: never[]) => unknown[]; get: (...p: never[]) => unknown; run: (...p: never[]) => { changes: number | bigint; lastInsertRowid: number | bigint } };
@@ -119,5 +123,34 @@ describe('planilla (CP-04, RN-05 a RN-08)', () => {
   it('una planilla sin movimientos queda vacía', async () => {
     const db = await escenario();
     expect(await calcularPlanilla(db, LUNES, '2026-12-20')).toEqual([]);
+  });
+});
+
+describe('trabajadores y ajustes', () => {
+  it('cambiar el jornal no es retroactivo', async () => {
+    const db = await escenario();
+    await guardarAsistencias(db, 1, LUNES, [{ trabajador_id: 1, estado: 'presente', horas: 8 }]);
+    await guardarFicha(db, 1, { nombre: 'Juan', telefono: null, jornal: 150 });
+    await guardarAsistencias(db, 1, MARTES, [{ trabajador_id: 1, estado: 'presente', horas: 8 }]);
+
+    const juan = (await calcularPlanilla(db, LUNES, '2026-12-20')).find((f) => f.nombre === 'Juan')!;
+    expect(juan.basico).toBe(250); // 100 del lunes + 150 del martes
+  });
+
+  it('dar de baja lo saca de la asistencia pero conserva su planilla', async () => {
+    const db = await escenario();
+    await guardarAsistencias(db, 1, LUNES, [{ trabajador_id: 1, estado: 'presente', horas: 8 }]);
+    await cambiarActivo(db, 1, false);
+
+    expect((await listarTrabajadores(db)).map((t) => t.nombre)).toEqual(['Ana']);
+    expect((await calcularPlanilla(db, LUNES, '2026-12-20')).map((f) => f.nombre)).toEqual(['Juan']);
+  });
+
+  it('RN-03: el factor de horas extra se toma de Ajustes', async () => {
+    const db = await escenario();
+    await guardarAjuste(db, 'factor_extra', '2');
+    await guardarAsistencias(db, 1, LUNES, [{ trabajador_id: 1, estado: 'presente', horas: 10 }]);
+    const juan = (await calcularPlanilla(db, LUNES, '2026-12-20')).find((f) => f.nombre === 'Juan')!;
+    expect(juan.extras).toBe(50); // 2 h × 12,5 × 2
   });
 });

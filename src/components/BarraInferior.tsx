@@ -10,7 +10,7 @@ type Item = {
   titulo: string;
   icono: keyof typeof Ionicons.glyphMap;
   iconoActivo: keyof typeof Ionicons.glyphMap;
-  ruta?: '/obras' | '/trabajadores' | '/planilla';
+  ruta?: '/obras' | '/trabajadores' | '/planilla' | '/ajustes';
 };
 
 const ITEMS: Item[] = [
@@ -18,6 +18,7 @@ const ITEMS: Item[] = [
   { clave: 'obras', titulo: 'Obras', icono: 'business-outline', iconoActivo: 'business', ruta: '/obras' },
   { clave: 'trabajadores', titulo: 'Personal', icono: 'people-outline', iconoActivo: 'people', ruta: '/trabajadores' },
   { clave: 'planilla', titulo: 'Planilla', icono: 'document-text-outline', iconoActivo: 'document-text', ruta: '/planilla' },
+  { clave: 'ajustes', titulo: 'Ajustes', icono: 'settings-outline', iconoActivo: 'settings', ruta: '/ajustes' },
 ];
 
 /** Barra inferior oscura de navegación. */

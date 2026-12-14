@@ -80,7 +80,7 @@ export default function Adelantos() {
           imagen={require('../assets/images/vacio-trabajadores.png')}
           titulo="Todavía no hay trabajadores"
           texto="Registrá a alguien para anotarle adelantos y descuentos."
-          accion={{ titulo: 'Agregar trabajador', onPress: () => router.push('/nuevo') }}
+          accion={{ titulo: 'Agregar trabajador', onPress: () => router.push('/trabajador') }}
         />
       </ScrollView>
     );
