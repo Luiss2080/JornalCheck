@@ -7,7 +7,7 @@ import { ActivityIndicator, Alert, Image, Pressable, ScrollView, StyleSheet, Tex
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useSesion } from '../src/auth';
-import { BarraInferior, avisoProximamente } from '../src/components/BarraInferior';
+import { BarraInferior } from '../src/components/BarraInferior';
 import { BotonDegradado } from '../src/components/BotonDegradado';
 import { fechaCorta, rangoSemana, saludo } from '../src/lib/fechas';
 import { formatearMonto, hoyISO } from '../src/lib/format';
@@ -138,15 +138,15 @@ export default function Inicio() {
         {/* Accesos rápidos */}
         <View style={estilos.accesos}>
           <Acceso icono="people" titulo="Personal" sub="y jornales" onPress={() => router.push('/trabajadores')} />
-          <Acceso icono="checkbox" titulo="Asistencia" sub="de hoy" onPress={() => avisoProximamente('Asistencia diaria', 3)} />
-          <Acceso icono="cash" titulo="Adelantos" sub="y descuentos" onPress={() => avisoProximamente('Adelantos', 4)} />
+          <Acceso icono="checkbox" titulo="Asistencia" sub="de hoy" onPress={() => router.push('/asistencia')} />
+          <Acceso icono="cash" titulo="Adelantos" sub="y descuentos" onPress={() => router.push('/adelantos')} />
         </View>
 
         {/* Planilla de la semana */}
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Planilla de esta semana"
-          onPress={() => avisoProximamente('Planilla semanal', 4)}
+          onPress={() => router.push('/planilla')}
           style={[estilos.fila, sombra]}
         >
           <View style={estilos.filaIcono}>
@@ -162,7 +162,7 @@ export default function Inicio() {
         </Pressable>
 
         <View style={estilos.cta}>
-          <BotonDegradado titulo="Registrar trabajador" icono="person-add" onPress={() => router.push('/nuevo')} />
+          <BotonDegradado titulo="Marcar asistencia de hoy" icono="checkmark-done" onPress={() => router.push('/asistencia')} />
         </View>
 
         {/* Últimas asistencias */}

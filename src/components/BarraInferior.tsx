@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { colores, degradadoBarra } from '../theme';
 
@@ -10,24 +10,17 @@ type Item = {
   titulo: string;
   icono: keyof typeof Ionicons.glyphMap;
   iconoActivo: keyof typeof Ionicons.glyphMap;
-  /** Fase del roadmap en la que se construye la sección. */
-  fase?: number;
-  /** Ruta ya construida a la que navega. */
-  ruta?: '/trabajadores';
+  ruta?: '/obras' | '/trabajadores' | '/planilla';
 };
 
 const ITEMS: Item[] = [
   { clave: 'inicio', titulo: 'Inicio', icono: 'home-outline', iconoActivo: 'home' },
-  { clave: 'obras', titulo: 'Obras', icono: 'business-outline', iconoActivo: 'business', fase: 2 },
+  { clave: 'obras', titulo: 'Obras', icono: 'business-outline', iconoActivo: 'business', ruta: '/obras' },
   { clave: 'trabajadores', titulo: 'Personal', icono: 'people-outline', iconoActivo: 'people', ruta: '/trabajadores' },
-  { clave: 'planilla', titulo: 'Planilla', icono: 'document-text-outline', iconoActivo: 'document-text', fase: 4 },
+  { clave: 'planilla', titulo: 'Planilla', icono: 'document-text-outline', iconoActivo: 'document-text', ruta: '/planilla' },
 ];
 
-export function avisoProximamente(titulo: string, fase: number) {
-  Alert.alert(titulo, `Esta sección se construye en la fase ${fase} del roadmap.`);
-}
-
-/** Barra inferior oscura de navegación. Las secciones sin construir avisan en lugar de navegar. */
+/** Barra inferior oscura de navegación. */
 export function BarraInferior({ activa }: { activa: string }) {
   return (
     <LinearGradient colors={degradadoBarra} style={estilos.barra}>
@@ -42,7 +35,6 @@ export function BarraInferior({ activa }: { activa: string }) {
             onPress={() => {
               if (esActiva) return;
               if (item.ruta) router.push(item.ruta);
-              else if (item.fase) avisoProximamente(item.titulo, item.fase);
             }}
             style={estilos.item}
           >
