@@ -1,10 +1,12 @@
-import { router, Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { BotonDegradado } from '../src/components/BotonDegradado';
 import { Campo } from '../src/components/Campo';
+import { Marco } from '../src/components/Marco';
+import { Tarjeta } from '../src/components/Tarjeta';
 import { borrarFicha, cambiarActivo, guardarFicha, obtenerFicha, type TrabajadorFicha } from '../src/db/consultas';
 import { colores } from '../src/theme';
 
@@ -82,15 +84,15 @@ export default function Trabajador() {
   const editando = id != null;
 
   return (
-    <ScrollView contentContainerStyle={estilos.contenido} keyboardShouldPersistTaps="handled">
-      <Stack.Screen options={{ title: editando ? 'Editar trabajador' : 'Nuevo trabajador' }} />
-
+    <Marco titulo={editando ? 'Editar trabajador' : 'Nuevo trabajador'} subtitulo={editando ? ficha?.nombre : 'Nombre, teléfono y jornal diario'}>
+      <Tarjeta estilo={estilos.form}>
       <Campo etiqueta="Nombre completo" icono="person" value={nombre} onChangeText={setNombre} error={errores.nombre} autoCapitalize="words" />
       <Campo etiqueta="Teléfono (opcional)" icono="call" keyboardType="phone-pad" value={telefono} onChangeText={setTelefono} />
       <Campo etiqueta="Jornal diario (Bs)" icono="cash" keyboardType="decimal-pad" value={jornal} onChangeText={setJornal} error={errores.jornal} />
       {editando ? <Text style={estilos.ayuda}>Si cambiás el jornal, aplica desde hoy: los días ya marcados conservan el jornal con el que se pagaron.</Text> : null}
 
       <BotonDegradado titulo="Guardar" icono="checkmark" onPress={guardar} cargando={guardando} />
+      </Tarjeta>
 
       {ficha ? (
         <View style={estilos.acciones}>
@@ -102,12 +104,12 @@ export default function Trabajador() {
           </Pressable>
         </View>
       ) : null}
-    </ScrollView>
+    </Marco>
   );
 }
 
 const estilos = StyleSheet.create({
-  contenido: { padding: 16, gap: 14, paddingBottom: 40 },
+  form: { padding: 16, gap: 14 },
   ayuda: { color: colores.textoSuave, fontSize: 13 },
   acciones: { flexDirection: 'row', justifyContent: 'center', gap: 16 },
   accion: { minHeight: 48, paddingHorizontal: 16, alignItems: 'center', justifyContent: 'center' },

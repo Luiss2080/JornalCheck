@@ -1,15 +1,18 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Stack, useFocusEffect } from 'expo-router';
+import { LinearGradient } from 'expo-linear-gradient';
+import { useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { BotonDegradado } from '../src/components/BotonDegradado';
 import { Campo } from '../src/components/Campo';
+import { BotonCabecera, Marco } from '../src/components/Marco';
+import { Tarjeta } from '../src/components/Tarjeta';
 import { Vacio } from '../src/components/Vacio';
 import { borrarObra, crearObra, listarObras, type Obra } from '../src/db/consultas';
 import { hoyISO } from '../src/lib/format';
-import { colores, radios, sombra } from '../src/theme';
+import { colores, degradadoMarca } from '../src/theme';
 
 export default function Obras() {
   const db = useSQLiteContext();
@@ -60,19 +63,19 @@ export default function Obras() {
   }
 
   return (
-    <ScrollView contentContainerStyle={estilos.contenido} keyboardShouldPersistTaps="handled">
-      <Stack.Screen options={{ title: 'Obras' }} />
-
+    <Marco
+      titulo="Obras"
+      subtitulo={cargado ? `${obras.length} ${obras.length === 1 ? 'obra' : 'obras'} registradas` : ' '}
+      activa="obras"
+      acciones={<BotonCabecera icono={mostrarForm ? 'close' : 'add'} etiqueta={mostrarForm ? 'Cancelar' : 'Agregar obra'} onPress={() => setMostrarForm((v) => !v)} />}
+    >
       {mostrarForm ? (
-        <View style={[estilos.tarjeta, sombra]}>
+        <Tarjeta estilo={estilos.form}>
           <Text style={estilos.titulo}>Nueva obra</Text>
           <Campo etiqueta="Nombre de la obra" icono="business" value={nombre} onChangeText={setNombre} error={error} autoCapitalize="sentences" />
           <Campo etiqueta="Dirección (opcional)" icono="location" value={direccion} onChangeText={setDireccion} autoCapitalize="sentences" />
           <BotonDegradado titulo="Guardar obra" icono="checkmark" onPress={guardar} />
-          <Pressable accessibilityRole="button" onPress={() => setMostrarForm(false)} style={estilos.cancelar}>
-            <Text style={estilos.cancelarTexto}>Cancelar</Text>
-          </Pressable>
-        </View>
+        </Tarjeta>
       ) : null}
 
       {cargado && obras.length === 0 && !mostrarForm ? (
@@ -85,52 +88,31 @@ export default function Obras() {
       ) : null}
 
       {obras.map((obra) => (
-        <View key={obra.id} style={[estilos.fila, sombra]}>
-          <View style={estilos.icono}>
+        <Tarjeta key={obra.id} estilo={estilos.fila}>
+          <LinearGradient colors={degradadoMarca} start={{ x: 0, y: 1 }} end={{ x: 1, y: 0 }} style={estilos.icono}>
             <Ionicons name="business" size={24} color={colores.blanco} />
-          </View>
+          </LinearGradient>
           <View style={{ flex: 1 }}>
             <Text style={estilos.nombre}>{obra.nombre}</Text>
             {obra.direccion ? <Text style={estilos.sub}>{obra.direccion}</Text> : null}
             <Text style={estilos.presentes}>{obra.presentes} presentes hoy</Text>
           </View>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={`Borrar ${obra.nombre}`}
-            onPress={() => confirmarBorrado(obra)}
-            style={estilos.borrar}
-            hitSlop={8}
-          >
+          <Pressable accessibilityRole="button" accessibilityLabel={`Borrar ${obra.nombre}`} onPress={() => confirmarBorrado(obra)} style={estilos.borrar} hitSlop={8}>
             <Ionicons name="trash-outline" size={22} color={colores.peligro} />
           </Pressable>
-        </View>
+        </Tarjeta>
       ))}
-
-      {!mostrarForm && obras.length > 0 ? (
-        <BotonDegradado titulo="Agregar obra" icono="add" onPress={() => setMostrarForm(true)} />
-      ) : null}
-    </ScrollView>
+    </Marco>
   );
 }
 
 const estilos = StyleSheet.create({
-  contenido: { padding: 16, gap: 12, paddingBottom: 40 },
-  tarjeta: { backgroundColor: colores.superficie, borderRadius: radios.tarjeta, padding: 16, gap: 12 },
+  form: { padding: 16, gap: 12 },
   titulo: { fontSize: 18, fontWeight: '800', color: colores.texto },
-  cancelar: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
-  cancelarTexto: { color: colores.textoSuave, fontWeight: '600' },
-  fila: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    backgroundColor: colores.superficie,
-    borderRadius: radios.tarjeta,
-    padding: 14,
-    minHeight: 76,
-  },
-  icono: { width: 48, height: 48, borderRadius: 14, backgroundColor: colores.secundario, alignItems: 'center', justifyContent: 'center' },
+  fila: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, minHeight: 76 },
+  icono: { width: 48, height: 48, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   nombre: { fontSize: 16, fontWeight: '700', color: colores.texto },
   sub: { fontSize: 13, color: colores.textoSuave },
-  presentes: { fontSize: 12, color: colores.exito, fontWeight: '600', marginTop: 2 },
+  presentes: { fontSize: 12, color: colores.exito, fontWeight: '700', marginTop: 2 },
   borrar: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
 });

@@ -19,17 +19,7 @@ function Navegacion() {
   }, [cargando, usuario, enLogin, router]);
 
   return (
-    <Stack
-      screenOptions={{
-        headerStyle: { backgroundColor: colores.secundario },
-        headerTintColor: colores.blanco,
-        headerTitleStyle: { fontWeight: '700' },
-        contentStyle: { backgroundColor: colores.fondo },
-      }}
-    >
-      <Stack.Screen name="index" options={{ headerShown: false }} />
-      <Stack.Screen name="login" options={{ headerShown: false }} />
-    </Stack>
+    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colores.fondo } }} />
   );
 }
 

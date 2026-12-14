@@ -1,12 +1,14 @@
 import { Ionicons } from '@expo/vector-icons';
-import { router, Stack, useFocusEffect } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { BotonDegradado } from '../src/components/BotonDegradado';
 import { Chips } from '../src/components/Chips';
+import { Marco } from '../src/components/Marco';
 import { NavegadorFecha } from '../src/components/NavegadorFecha';
+import { Tarjeta } from '../src/components/Tarjeta';
 import { Vacio } from '../src/components/Vacio';
 import {
   guardarAsistencias,
@@ -21,7 +23,7 @@ import {
 import { fechaLarga, sumarDias } from '../src/lib/fechas';
 import { hoyISO } from '../src/lib/format';
 import { HORAS_JORNADA } from '../src/lib/pago';
-import { colores, radios, sombra } from '../src/theme';
+import { colores } from '../src/theme';
 
 type Marcas = Record<number, { estado: string; horas: number }>;
 
@@ -115,117 +117,110 @@ export default function Asistencia() {
 
   if (cargado && obras.length === 0) {
     return (
-      <ScrollView contentContainerStyle={estilos.contenido}>
-        <Stack.Screen options={{ title: 'Asistencia diaria' }} />
+      <Marco titulo="Asistencia diaria" subtitulo="Marcá a tu cuadrilla en segundos">
         <Vacio
           imagen={require('../assets/images/vacio-obras.png')}
           titulo="Primero creá una obra"
           texto="La asistencia se marca por obra."
           accion={{ titulo: 'Agregar obra', onPress: () => router.push('/obras') }}
         />
-      </ScrollView>
+      </Marco>
     );
   }
   if (cargado && trabajadores.length === 0) {
     return (
-      <ScrollView contentContainerStyle={estilos.contenido}>
-        <Stack.Screen options={{ title: 'Asistencia diaria' }} />
+      <Marco titulo="Asistencia diaria" subtitulo="Marcá a tu cuadrilla en segundos">
         <Vacio
           imagen={require('../assets/images/vacio-trabajadores.png')}
           titulo="Todavía no hay trabajadores"
           texto="Registrá a tu cuadrilla con su jornal diario."
           accion={{ titulo: 'Agregar trabajador', onPress: () => router.push('/trabajador') }}
         />
-      </ScrollView>
+      </Marco>
     );
   }
 
   return (
-    <View style={{ flex: 1 }}>
-      <Stack.Screen options={{ title: 'Asistencia diaria' }} />
-      <ScrollView contentContainerStyle={estilos.contenido}>
-        <Chips opciones={obras.map((o) => ({ valor: o.id, etiqueta: o.nombre }))} valor={obraId} onCambio={setObraId} />
+    <Marco
+      titulo="Asistencia diaria"
+      subtitulo={`${presentes} de ${trabajadores.length} con asistencia`}
+      pie={<BotonDegradado titulo="Guardar asistencia" icono="save" onPress={guardar} cargando={guardando} deshabilitado={cerrada || obraId == null} />}
+    >
+      <Chips opciones={obras.map((o) => ({ valor: o.id, etiqueta: o.nombre }))} valor={obraId} onCambio={setObraId} />
 
-        <NavegadorFecha
-          titulo={fecha === hoyISO() ? `Hoy · ${fechaLarga(fecha)}` : fechaLarga(fecha)}
-          subtitulo={`${presentes} de ${trabajadores.length} con asistencia`}
-          onAnterior={() => cambiarDia(-1)}
-          onSiguiente={() => cambiarDia(1)}
-        />
+      <NavegadorFecha
+        titulo={fecha === hoyISO() ? `Hoy · ${fechaLarga(fecha)}` : fechaLarga(fecha)}
+        onAnterior={() => cambiarDia(-1)}
+        onSiguiente={() => cambiarDia(1)}
+      />
 
-        {cerrada ? (
-          <View style={estilos.aviso} accessibilityLiveRegion="polite">
-            <Ionicons name="lock-closed" size={18} color={colores.secundario} />
-            <Text style={estilos.avisoTexto}>{MENSAJE_CERRADA}</Text>
-          </View>
-        ) : (
-          <Pressable accessibilityRole="button" onPress={todosPresentes} style={estilos.todos}>
-            <Ionicons name="checkmark-done" size={20} color={colores.secundario} />
-            <Text style={estilos.todosTexto}>Marcar todos presentes</Text>
-          </Pressable>
-        )}
+      {cerrada ? (
+        <View style={estilos.aviso} accessibilityLiveRegion="polite">
+          <Ionicons name="lock-closed" size={18} color={colores.secundario} />
+          <Text style={estilos.avisoTexto}>{MENSAJE_CERRADA}</Text>
+        </View>
+      ) : (
+        <Pressable accessibilityRole="button" onPress={todosPresentes} style={estilos.todos}>
+          <Ionicons name="checkmark-done" size={20} color={colores.secundario} />
+          <Text style={estilos.todosTexto}>Marcar todos presentes</Text>
+        </Pressable>
+      )}
 
-        {trabajadores.map((t) => {
-          const marca = marcas[t.id];
-          if (!marca) return null;
-          const extra = Math.max(0, marca.horas - HORAS_JORNADA);
-          return (
-            <View key={t.id} style={[estilos.fila, sombra]}>
-              <View style={estilos.cabeza}>
-                <Text style={estilos.nombre}>{t.nombre}</Text>
-                <Text style={estilos.jornal}>Bs {t.jornal_diario}/día</Text>
-              </View>
-              <View style={estilos.estados}>
-                {ESTADOS.map((e) => {
-                  const activo = marca.estado === e.valor;
-                  return (
-                    <Pressable
-                      key={e.valor}
-                      accessibilityRole="radio"
-                      accessibilityLabel={`${t.nombre}: ${e.etiqueta}`}
-                      accessibilityState={{ selected: activo, disabled: cerrada }}
-                      onPress={() => poner(t.id, e.valor)}
-                      style={[estilos.estado, activo && { backgroundColor: e.color, borderColor: e.color }]}
-                    >
-                      <Text style={[estilos.estadoTexto, activo && { color: colores.blanco }]}>{e.etiqueta}</Text>
-                    </Pressable>
-                  );
-                })}
-              </View>
-              {marca.estado === 'presente' ? (
-                <View style={estilos.horas}>
-                  <Text style={estilos.horasTexto}>
-                    Horas: {marca.horas} {extra > 0 ? `(+${extra} extra)` : ''}
-                  </Text>
-                  <View style={estilos.paso}>
-                    <Pressable accessibilityRole="button" accessibilityLabel={`Menos horas para ${t.nombre}`} onPress={() => ajustarHoras(t.id, -1)} style={estilos.pasoBoton}>
-                      <Ionicons name="remove" size={22} color={colores.secundario} />
-                    </Pressable>
-                    <Pressable accessibilityRole="button" accessibilityLabel={`Más horas para ${t.nombre}`} onPress={() => ajustarHoras(t.id, 1)} style={estilos.pasoBoton}>
-                      <Ionicons name="add" size={22} color={colores.secundario} />
-                    </Pressable>
-                  </View>
-                </View>
-              ) : null}
+      {trabajadores.map((t) => {
+        const marca = marcas[t.id];
+        if (!marca) return null;
+        const extra = Math.max(0, marca.horas - HORAS_JORNADA);
+        return (
+          <Tarjeta key={t.id} estilo={estilos.fila}>
+            <View style={estilos.cabeza}>
+              <Text style={estilos.nombre}>{t.nombre}</Text>
+              <Text style={estilos.jornal}>Bs {t.jornal_diario}/día</Text>
             </View>
-          );
-        })}
-      </ScrollView>
-
-      <View style={estilos.pie}>
-        <BotonDegradado titulo="Guardar asistencia" icono="save" onPress={guardar} cargando={guardando} deshabilitado={cerrada || obraId == null} />
-      </View>
-    </View>
+            <View style={estilos.estados}>
+              {ESTADOS.map((e) => {
+                const activo = marca.estado === e.valor;
+                return (
+                  <Pressable
+                    key={e.valor}
+                    accessibilityRole="radio"
+                    accessibilityLabel={`${t.nombre}: ${e.etiqueta}`}
+                    accessibilityState={{ selected: activo, disabled: cerrada }}
+                    onPress={() => poner(t.id, e.valor)}
+                    style={[estilos.estado, activo && { backgroundColor: e.color, borderColor: e.color }]}
+                  >
+                    <Text style={[estilos.estadoTexto, activo && { color: colores.blanco }]}>{e.etiqueta}</Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+            {marca.estado === 'presente' ? (
+              <View style={estilos.horas}>
+                <Text style={estilos.horasTexto}>
+                  Horas: {marca.horas} {extra > 0 ? `(+${extra} extra)` : ''}
+                </Text>
+                <View style={estilos.paso}>
+                  <Pressable accessibilityRole="button" accessibilityLabel={`Menos horas para ${t.nombre}`} onPress={() => ajustarHoras(t.id, -1)} style={estilos.pasoBoton}>
+                    <Ionicons name="remove" size={22} color={colores.secundario} />
+                  </Pressable>
+                  <Pressable accessibilityRole="button" accessibilityLabel={`Más horas para ${t.nombre}`} onPress={() => ajustarHoras(t.id, 1)} style={estilos.pasoBoton}>
+                    <Ionicons name="add" size={22} color={colores.secundario} />
+                  </Pressable>
+                </View>
+              </View>
+            ) : null}
+          </Tarjeta>
+        );
+      })}
+    </Marco>
   );
 }
 
 const estilos = StyleSheet.create({
-  contenido: { padding: 16, gap: 12, paddingBottom: 110 },
   aviso: { flexDirection: 'row', gap: 8, alignItems: 'center', backgroundColor: colores.crema, borderRadius: 12, padding: 12 },
   avisoTexto: { flex: 1, color: colores.secundario, fontWeight: '600' },
   todos: { flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center', minHeight: 48 },
   todosTexto: { color: colores.secundario, fontWeight: '800', fontSize: 15 },
-  fila: { backgroundColor: colores.superficie, borderRadius: radios.tarjeta, padding: 14, gap: 10 },
+  fila: { padding: 14, gap: 10 },
   cabeza: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   nombre: { fontSize: 16, fontWeight: '700', color: colores.texto, flex: 1 },
   jornal: { fontSize: 13, color: colores.textoSuave },
@@ -245,5 +240,4 @@ const estilos = StyleSheet.create({
   horasTexto: { color: colores.textoSuave, fontSize: 13 },
   paso: { flexDirection: 'row', gap: 8 },
   pasoBoton: { width: 48, height: 40, borderRadius: 12, backgroundColor: colores.crema, alignItems: 'center', justifyContent: 'center' },
-  pie: { position: 'absolute', left: 0, right: 0, bottom: 0, padding: 16, backgroundColor: colores.fondo, borderTopWidth: 1, borderTopColor: colores.borde },
 });
