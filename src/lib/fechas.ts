@@ -21,3 +21,22 @@ export function fechaCorta(iso: string): string {
   const [anio, mes, dia] = iso.split('-');
   return `${dia}/${mes}/${anio}`;
 }
+
+/** AAAA-MM-DD -> Date local (mediodía, para evitar saltos por zona horaria). */
+export function fechaDeISO(iso: string): Date {
+  const [anio, mes, dia] = iso.split('-').map(Number);
+  return new Date(anio, mes - 1, dia, 12);
+}
+
+/** Suma (o resta) días a una fecha AAAA-MM-DD. */
+export function sumarDias(iso: string, dias: number): string {
+  const f = fechaDeISO(iso);
+  f.setDate(f.getDate() + dias);
+  return hoyISO(f);
+}
+
+const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+/** "lunes 14/12/2026". */
+export function fechaLarga(iso: string): string {
+  return `${DIAS[fechaDeISO(iso).getDay()]} ${fechaCorta(iso)}`;
+}

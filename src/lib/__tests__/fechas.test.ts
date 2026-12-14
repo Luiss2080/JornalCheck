@@ -1,4 +1,4 @@
-import { fechaCorta, rangoSemana, saludo } from '../fechas';
+import { fechaCorta, fechaLarga, rangoSemana, saludo, sumarDias } from '../fechas';
 
 describe('saludo', () => {
   it('cambia según la hora', () => {
@@ -26,5 +26,16 @@ describe('rangoSemana', () => {
 describe('fechaCorta', () => {
   it('formatea día/mes/año', () => {
     expect(fechaCorta('2026-12-05')).toBe('05/12/2026');
+  });
+});
+
+describe('sumarDias y fechaLarga', () => {
+  it('suma y resta días cruzando mes y año', () => {
+    expect(sumarDias('2026-12-31', 1)).toBe('2027-01-01');
+    expect(sumarDias('2026-03-01', -1)).toBe('2026-02-28');
+  });
+
+  it('nombra el día de la semana', () => {
+    expect(fechaLarga('2026-12-14')).toBe('lunes 14/12/2026');
   });
 });
