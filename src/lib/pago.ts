@@ -25,7 +25,8 @@ export function pagoDia(jornal: number, estado: string, horas: number, factor: n
 
 export type EntradaSemana = {
   jornal: number;
-  asistencias: { estado: string; horas: number }[];
+  /** `jornal` es el jornal vigente ese día; si falta se usa el jornal actual (cambio no retroactivo). */
+  asistencias: { estado: string; horas: number; jornal?: number | null }[];
   /** Adelantos y descuentos de la semana (RN-08: ambos restan). */
   adelantos: number[];
   /** Deuda que viene de la semana anterior (RN-06). */
@@ -53,7 +54,7 @@ export function calcularSemana({ jornal, asistencias, adelantos, arrastre = 0, f
   let basico = 0;
   let extras = 0;
   for (const a of asistencias) {
-    const p = pagoDia(jornal, a.estado, a.horas, factor);
+    const p = pagoDia(a.jornal ?? jornal, a.estado, a.horas, factor);
     dias += p.dias;
     horasExtra += p.horasExtra;
     basico += p.basico;

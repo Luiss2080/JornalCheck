@@ -64,6 +64,19 @@ describe('calcularSemana', () => {
     expect(r.arrastre).toBe(60);
   });
 
+  it('un cambio de jornal no es retroactivo: cada día usa el jornal con el que se marcó', () => {
+    const r = calcularSemana({
+      jornal: 120,
+      asistencias: [
+        { estado: 'presente', horas: 8, jornal: 100 },
+        { estado: 'presente', horas: 8, jornal: 120 },
+        { estado: 'presente', horas: 8 },
+      ],
+      adelantos: [],
+    });
+    expect(r.basico).toBe(340);
+  });
+
   it('semana sin asistencia ni adelantos da cero', () => {
     expect(calcularSemana({ jornal: 100, asistencias: [], adelantos: [] })).toMatchObject({ neto: 0, saldo: 0, dias: 0 });
   });

@@ -13,6 +13,10 @@ CREATE TABLE planillas (id INTEGER PRIMARY KEY AUTOINCREMENT, desde TEXT NOT NUL
 CREATE INDEX idx_asistencias_fecha ON asistencias (fecha, trabajador_id);
 CREATE INDEX idx_adelantos_fecha ON adelantos (fecha, trabajador_id);
 CREATE INDEX idx_detalle_planilla ON planilla_detalle (planilla_id);`,
+  // v4: baja de trabajadores y jornal guardado en cada asistencia (un cambio de jornal no es retroactivo).
+  `ALTER TABLE trabajadores ADD COLUMN activo INTEGER NOT NULL DEFAULT 1;
+ALTER TABLE asistencias ADD COLUMN jornal REAL;
+UPDATE asistencias SET jornal = (SELECT jornal_diario FROM trabajadores t WHERE t.id = asistencias.trabajador_id);`,
 ];
 
 export const TABLAS = ['obras', 'trabajadores', 'asistencias', 'adelantos', 'planillas'] as const;
