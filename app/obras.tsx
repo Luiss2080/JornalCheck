@@ -63,7 +63,7 @@ export default function Obras() {
     <ScrollView contentContainerStyle={estilos.contenido} keyboardShouldPersistTaps="handled">
       <Stack.Screen options={{ title: 'Obras' }} />
 
-      {mostrarForm || (cargado && obras.length > 0 && false) ? (
+      {mostrarForm ? (
         <View style={[estilos.tarjeta, sombra]}>
           <Text style={estilos.titulo}>Nueva obra</Text>
           <Campo etiqueta="Nombre de la obra" icono="business" value={nombre} onChangeText={setNombre} error={error} autoCapitalize="sentences" />
