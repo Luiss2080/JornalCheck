@@ -43,7 +43,7 @@ export function Marco({ titulo, subtitulo, atras, activa, acciones, pie, childre
   const insets = useSafeAreaInsets();
   const conAtras = atras ?? !activa;
   const abajo = Math.max(insets.bottom, 10);
-  const reservado = activa ? 84 + abajo : pie ? 96 + abajo : 24;
+  const reservado = activa ? 100 + abajo : pie ? 96 + abajo : 24;
 
   return (
     <View style={estilos.raiz}>
