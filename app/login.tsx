@@ -24,6 +24,8 @@ import { ESLOGAN, colores, radios, sombra } from '../src/theme';
 
 const HERO = require('../assets/images/login-hero.png');
 const ALTO_HERO = 262;
+/** Halo claro para que el texto oscuro se lea sobre la ilustración. */
+const halo = { textShadowColor: 'rgba(255,255,255,0.85)', textShadowRadius: 8, textShadowOffset: { width: 0, height: 0 } } as const;
 
 export default function Login() {
   const insets = useSafeAreaInsets();
@@ -213,9 +215,9 @@ const estilos = StyleSheet.create({
   centro: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colores.fondo },
   scroll: { flexGrow: 1, paddingBottom: 20 },
   marca: { position: 'absolute', left: 22, gap: 2, alignItems: 'flex-start' },
-  nombre: { fontSize: 32, fontWeight: '800', color: colores.oscuro, letterSpacing: -0.5, marginTop: 6 },
+  nombre: { fontSize: 32, fontWeight: '800', color: colores.oscuro, letterSpacing: -0.5, marginTop: 6, ...halo },
   nombreAcento: { color: colores.secundario },
-  eslogan: { color: colores.oscuro, fontSize: 13, fontWeight: '600' },
+  eslogan: { color: colores.oscuro, fontSize: 13, fontWeight: '700', ...halo },
   tarjeta: {
     marginHorizontal: 16,
     marginTop: -26,

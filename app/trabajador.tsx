@@ -11,6 +11,12 @@ import { borrarFicha, cambiarActivo, guardarFicha, obtenerFicha, type Trabajador
 import { colores } from '../src/theme';
 
 /** Alta y edición de un trabajador. Sin `id` crea; con `id` edita, da de baja o borra. */
+/** Vuelve a la pantalla anterior; si se abrió directo, va a la lista. */
+function volver() {
+  if (router.canGoBack()) router.back();
+  else router.replace('/trabajadores');
+}
+
 export default function Trabajador() {
   const db = useSQLiteContext();
   const { id: idTexto } = useLocalSearchParams<{ id?: string }>();
@@ -49,7 +55,7 @@ export default function Trabajador() {
     setGuardando(true);
     try {
       await guardarFicha(db, id, { nombre: nombre.trim(), telefono: telefono.trim() || null, jornal: numero });
-      router.back();
+      volver();
     } catch (e) {
       console.error(e);
       Alert.alert('No se pudo guardar. Intentá de nuevo');
@@ -61,7 +67,7 @@ export default function Trabajador() {
   async function alternarBaja() {
     if (!ficha) return;
     await cambiarActivo(db, ficha.id, !ficha.activo);
-    router.back();
+    volver();
   }
 
   function confirmarBorrado() {
@@ -73,7 +79,7 @@ export default function Trabajador() {
         style: 'destructive',
         onPress: () => {
           borrarFicha(db, ficha.id).then(
-            () => router.back(),
+            () => volver(),
             () => Alert.alert('No se pudo borrar. Intentá de nuevo'),
           );
         },
