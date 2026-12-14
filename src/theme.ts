@@ -35,3 +35,15 @@ export const sombra = {
   shadowOffset: { width: 0, height: 8 },
   elevation: 6,
 } as const;
+
+/**
+ * Perfiles de JornalCheck en redes sociales. Mientras un enlace sea null, el botón avisa que
+ * todavía no está disponible; poné acá la URL real cuando exista la cuenta.
+ */
+export const REDES: { clave: string; etiqueta: string; icono: 'logo-whatsapp' | 'logo-facebook' | 'logo-instagram' | 'logo-tiktok' | 'logo-x'; url: string | null }[] = [
+  { clave: 'whatsapp', etiqueta: 'WhatsApp', icono: 'logo-whatsapp', url: null },
+  { clave: 'facebook', etiqueta: 'Facebook', icono: 'logo-facebook', url: null },
+  { clave: 'instagram', etiqueta: 'Instagram', icono: 'logo-instagram', url: null },
+  { clave: 'tiktok', etiqueta: 'TikTok', icono: 'logo-tiktok', url: null },
+  { clave: 'x', etiqueta: 'X', icono: 'logo-x', url: null },
+];

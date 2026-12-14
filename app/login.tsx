@@ -3,6 +3,7 @@ import { Redirect } from 'expo-router';
 import { useState } from 'react';
 import {
   ActivityIndicator,
+  Alert,
   Image,
   KeyboardAvoidingView,
   Platform,
@@ -18,13 +19,15 @@ import { CLAVE_MIN, useSesion } from '../src/auth';
 import { BotonDegradado } from '../src/components/BotonDegradado';
 import { Campo } from '../src/components/Campo';
 import { Logo } from '../src/components/Logo';
-import { ESLOGAN, NOMBRE, colores, radios, sombra } from '../src/theme';
+import { Redes } from '../src/components/Redes';
+import { ESLOGAN, colores, radios, sombra } from '../src/theme';
 
 const HERO = require('../assets/images/login-hero.png');
+const ALTO_HERO = 262;
 
 export default function Login() {
   const insets = useSafeAreaInsets();
-  const { cargando, usuario, usuarioRegistrado, crearCuenta, entrar } = useSesion();
+  const { cargando, usuario, usuarioRegistrado, crearCuenta, entrar, restablecerTodo } = useSesion();
   const [nombre, setNombre] = useState('');
   const [clave, setClave] = useState('');
   const [repetir, setRepetir] = useState('');
@@ -58,13 +61,38 @@ export default function Login() {
     if (!resultado.ok) setErrores({ general: resultado.error });
   }
 
+  function recuperarAcceso() {
+    Alert.alert(
+      'Recuperar acceso',
+      'Tus datos viven solo en este teléfono y no hay un servidor que pueda restablecer tu contraseña. La única forma es borrar la cuenta y TODOS los datos (obras, trabajadores, asistencia, adelantos y planillas) y empezar de nuevo.\n\nSi todavía recordás la contraseña, cancelá.',
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        {
+          text: 'Borrar todo',
+          style: 'destructive',
+          onPress: async () => {
+            const r = await restablecerTodo();
+            if (!r.ok) Alert.alert(r.error);
+          },
+        },
+      ],
+    );
+  }
+
+  function conRedSocial(nombreRed: string) {
+    Alert.alert(
+      `Continuar con ${nombreRed}`,
+      'JornalCheck funciona sin internet y guarda tus datos solo en este teléfono, así que por ahora el acceso es con usuario y contraseña.',
+    );
+  }
+
   return (
     <KeyboardAvoidingView style={estilos.raiz} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={estilos.scroll} bounces={false}>
-        <View style={estilos.cabecera}>
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={estilos.scroll} bounces={false} showsVerticalScrollIndicator={false}>
+        <View style={{ height: ALTO_HERO + insets.top }}>
           <Image source={HERO} style={estilos.hero} resizeMode="cover" accessibilityIgnoresInvertColors />
-          <View style={[estilos.marca, { top: insets.top + 20 }]}>
-            <Logo tamano={84} />
+          <View style={[estilos.marca, { top: insets.top + 14 }]}>
+            <Logo tamano={76} />
             <Text style={estilos.nombre}>
               Jornal<Text style={estilos.nombreAcento}>Check</Text>
             </Text>
@@ -116,18 +144,25 @@ export default function Login() {
             />
           ) : null}
 
-          <Pressable
-            accessibilityRole="checkbox"
-            accessibilityLabel="Recordarme"
-            accessibilityState={{ checked: recordar }}
-            onPress={() => setRecordar((v) => !v)}
-            style={estilos.recordar}
-          >
-            <View style={[estilos.casilla, recordar && estilos.casillaActiva]}>
-              {recordar ? <Ionicons name="checkmark" size={16} color={colores.blanco} /> : null}
-            </View>
-            <Text style={estilos.recordarTexto}>Recordarme en este teléfono</Text>
-          </Pressable>
+          <View style={estilos.opciones}>
+            <Pressable
+              accessibilityRole="checkbox"
+              accessibilityLabel="Recordarme"
+              accessibilityState={{ checked: recordar }}
+              onPress={() => setRecordar((v) => !v)}
+              style={estilos.recordar}
+            >
+              <View style={[estilos.casilla, recordar && estilos.casillaActiva]}>
+                {recordar ? <Ionicons name="checkmark" size={14} color={colores.blanco} /> : null}
+              </View>
+              <Text style={estilos.recordarTexto}>Recordarme</Text>
+            </Pressable>
+            {esRegistro ? null : (
+              <Pressable accessibilityRole="button" accessibilityLabel="Recuperar acceso" onPress={recuperarAcceso} hitSlop={8} style={estilos.recuperar}>
+                <Text style={estilos.recuperarTexto}>RECUPERAR ACCESO</Text>
+              </Pressable>
+            )}
+          </View>
 
           {errores.general ? (
             <View style={estilos.alerta} accessibilityLiveRegion="polite">
@@ -136,69 +171,90 @@ export default function Login() {
             </View>
           ) : null}
 
-          <BotonDegradado
-            titulo={esRegistro ? 'Crear y entrar' : 'Entrar'}
-            icono="log-in-outline"
-            onPress={enviar}
-            cargando={enviando}
-          />
+          <BotonDegradado titulo={esRegistro ? 'Crear y entrar' : 'Entrar'} icono="log-in-outline" onPress={enviar} cargando={enviando} />
 
-          <View style={estilos.aviso}>
-            <Ionicons name="cloud-offline-outline" size={16} color={colores.textoSuave} />
-            <Text style={estilos.avisoTexto}>Sin internet, sin cuentas en la nube. Tus datos quedan en este teléfono.</Text>
-          </View>
+          {esRegistro ? null : (
+            <>
+              <View style={estilos.divisor}>
+                <View style={estilos.linea} />
+                <Text style={estilos.divisorTexto}>O CONTINÚA CON</Text>
+                <View style={estilos.linea} />
+              </View>
+              <View style={estilos.sociales}>
+                <BotonSocial icono="logo-google" color="#ea4335" titulo="Google" onPress={() => conRedSocial('Google')} />
+                <BotonSocial icono="logo-facebook" color="#1877f2" titulo="Facebook" onPress={() => conRedSocial('Facebook')} />
+              </View>
+            </>
+          )}
+
+          <Redes />
         </View>
 
-        <Text style={estilos.pie}>{NOMBRE} · Versión 0.1.0</Text>
+        <View style={estilos.pie}>
+          <Ionicons name="cloud-offline-outline" size={14} color={colores.textoSuave} />
+          <Text style={estilos.pieTexto}>Funciona sin internet · Tus datos quedan en este teléfono</Text>
+        </View>
       </ScrollView>
     </KeyboardAvoidingView>
+  );
+}
+
+function BotonSocial({ icono, color, titulo, onPress }: { icono: 'logo-google' | 'logo-facebook'; color: string; titulo: string; onPress: () => void }) {
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={`Continuar con ${titulo}`} onPress={onPress} style={({ pressed }) => [estilos.social, pressed && { backgroundColor: colores.superficieSuave }]}>
+      <Ionicons name={icono} size={20} color={color} />
+      <Text style={estilos.socialTexto}>{titulo}</Text>
+    </Pressable>
   );
 }
 
 const estilos = StyleSheet.create({
   raiz: { flex: 1, backgroundColor: colores.fondo },
   centro: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colores.fondo },
-  scroll: { flexGrow: 1, paddingBottom: 24 },
-  cabecera: { width: '100%', aspectRatio: 1.2 },
-  hero: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
-  marca: { position: 'absolute', left: 24, gap: 6, alignItems: 'flex-start' },
-  nombre: { fontSize: 34, fontWeight: '800', color: colores.oscuro, letterSpacing: -0.5 },
+  scroll: { flexGrow: 1, paddingBottom: 20 },
+  hero: { position: 'absolute', top: 0, left: 0, width: '100%', aspectRatio: 1080 / 900 },
+  marca: { position: 'absolute', left: 22, gap: 2, alignItems: 'flex-start' },
+  nombre: { fontSize: 32, fontWeight: '800', color: colores.oscuro, letterSpacing: -0.5, marginTop: 6 },
   nombreAcento: { color: colores.secundario },
-  eslogan: { color: colores.oscuro, fontSize: 14, fontWeight: '600' },
+  eslogan: { color: colores.oscuro, fontSize: 13, fontWeight: '600' },
   tarjeta: {
-    marginHorizontal: 20,
-    marginTop: -36,
+    marginHorizontal: 16,
+    marginTop: -26,
     backgroundColor: colores.superficie,
     borderRadius: radios.tarjeta,
-    padding: 20,
-    gap: 14,
+    padding: 18,
+    gap: 12,
   },
-  encabezado: { flexDirection: 'row', gap: 12, alignItems: 'center', marginBottom: 4 },
+  encabezado: { flexDirection: 'row', gap: 12, alignItems: 'center' },
   barraTitulo: { width: 4, alignSelf: 'stretch', borderRadius: 2, backgroundColor: colores.primario },
   titulo: { fontSize: 22, fontWeight: '800', color: colores.texto },
-  subtitulo: { fontSize: 14, color: colores.textoSuave },
-  recordar: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44 },
-  casilla: {
-    width: 22,
-    height: 22,
-    borderRadius: 6,
-    borderWidth: 2,
-    borderColor: colores.primario,
+  subtitulo: { fontSize: 13, color: colores.textoSuave },
+  opciones: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 40 },
+  recordar: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 40 },
+  casilla: { width: 20, height: 20, borderRadius: 5, borderWidth: 2, borderColor: colores.primario, alignItems: 'center', justifyContent: 'center' },
+  casillaActiva: { backgroundColor: colores.primario },
+  recordarTexto: { color: colores.texto, fontSize: 13 },
+  recuperar: { minHeight: 40, justifyContent: 'center' },
+  recuperarTexto: { color: colores.secundario, fontSize: 12, fontWeight: '800' },
+  alerta: { flexDirection: 'row', gap: 8, alignItems: 'center', backgroundColor: '#fef2f2', borderRadius: 12, padding: 10 },
+  alertaTexto: { color: colores.peligro, flex: 1, fontSize: 13 },
+  divisor: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  linea: { flex: 1, height: 1, backgroundColor: colores.borde },
+  divisorTexto: { fontSize: 11, fontWeight: '700', color: colores.textoSuave, letterSpacing: 0.8 },
+  sociales: { flexDirection: 'row', gap: 10 },
+  social: {
+    flex: 1,
+    flexDirection: 'row',
+    gap: 8,
+    minHeight: 48,
+    borderRadius: radios.campo,
+    borderWidth: 1,
+    borderColor: colores.borde,
+    backgroundColor: colores.superficie,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  casillaActiva: { backgroundColor: colores.primario },
-  recordarTexto: { color: colores.texto, fontSize: 14 },
-  alerta: {
-    flexDirection: 'row',
-    gap: 8,
-    alignItems: 'center',
-    backgroundColor: '#fef2f2',
-    borderRadius: 12,
-    padding: 12,
-  },
-  alertaTexto: { color: colores.peligro, flex: 1, fontSize: 14 },
-  aviso: { flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center' },
-  avisoTexto: { flex: 1, color: colores.textoSuave, fontSize: 12, textAlign: 'center' },
-  pie: { textAlign: 'center', color: colores.textoSuave, fontSize: 12, marginTop: 20 },
+  socialTexto: { fontSize: 15, fontWeight: '700', color: colores.texto },
+  pie: { flexDirection: 'row', gap: 6, alignItems: 'center', justifyContent: 'center', marginTop: 14 },
+  pieTexto: { color: colores.textoSuave, fontSize: 12 },
 });

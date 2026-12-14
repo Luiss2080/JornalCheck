@@ -17,6 +17,8 @@ type Sesion = {
   entrar: (usuario: string, clave: string, recordar: boolean) => Promise<Resultado>;
   salir: () => Promise<void>;
   cambiarClave: (actual: string, nueva: string) => Promise<Resultado>;
+  /** Borra la cuenta y TODOS los datos del teléfono (única forma de recuperar el acceso sin servidor). */
+  restablecerTodo: () => Promise<Resultado>;
 };
 
 const Contexto = createContext<Sesion | null>(null);
@@ -114,9 +116,25 @@ export function SesionProvider({ children }: { children: ReactNode }) {
     [db],
   );
 
+  const restablecerTodo = useCallback<Sesion['restablecerTodo']>(async () => {
+    try {
+      await db.withTransactionAsync(async () => {
+        for (const tabla of ['planilla_detalle', 'planillas', 'adelantos', 'asistencias', 'trabajadores', 'obras', 'ajustes']) {
+          await db.runAsync(`DELETE FROM ${tabla}`);
+        }
+      });
+      setUsuario(null);
+      setUsuarioRegistrado(null);
+      return { ok: true };
+    } catch (e) {
+      console.error(e);
+      return { ok: false, error: 'No se pudo borrar. Intentá de nuevo' };
+    }
+  }, [db]);
+
   const valor = useMemo(
-    () => ({ cargando, usuario, usuarioRegistrado, crearCuenta, entrar, salir, cambiarClave }),
-    [cargando, usuario, usuarioRegistrado, crearCuenta, entrar, salir, cambiarClave],
+    () => ({ cargando, usuario, usuarioRegistrado, crearCuenta, entrar, salir, cambiarClave, restablecerTodo }),
+    [cargando, usuario, usuarioRegistrado, crearCuenta, entrar, salir, cambiarClave, restablecerTodo],
   );
 
   return <Contexto.Provider value={valor}>{children}</Contexto.Provider>;
