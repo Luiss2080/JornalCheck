@@ -3,7 +3,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Animated, Easing, StyleSheet, View } from 'react-native';
 
 import { colores } from '../../theme';
-import { espacios, fuentes, neutros, radios, sombra } from '../../ui/tokens';
+import { fuentes, neutros, sombra } from '../../ui/tokens';
 import { Text } from '../Texto';
 import { IconoMarca } from './IconoMarca';
 import { useReducirMovimiento } from './movimiento';
@@ -33,17 +33,17 @@ export function Acordeon({ titulo, icono, children, abierto, onAlternar, oscuro 
   }, [abierto, p, reducir]);
 
   return (
-    <View style={estilos.tarjeta}>
-      <Pulsa onPress={onAlternar} accessibilityState={{ expanded: abierto }} accessibilityLabel={titulo} style={estilos.cabeza}>
+    <View className="bg-white rounded-tarjeta" style={estilos.tarjeta}>
+      <Pulsa onPress={onAlternar} accessibilityState={{ expanded: abierto }} accessibilityLabel={titulo} className="flex-row items-center gap-[12px] p-[12px]">
         <IconoMarca icono={icono} tamano={46} variante={oscuro ? 'oscuro' : 'marca'} />
-        <Text style={estilos.titulo}>{titulo}</Text>
+        <Text className="flex-1 text-[15.5px] font-extra text-tinta">{titulo}</Text>
         <Animated.View style={{ transform: [{ rotate: p.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '180deg'] }) }] }}>
           <Ionicons name="chevron-down" size={22} color={neutros.gris} />
         </Animated.View>
       </Pulsa>
       <Animated.View style={{ height: alto ? p.interpolate({ inputRange: [0, 1], outputRange: [0, alto] }) : abierto ? undefined : 0, opacity: p, overflow: 'hidden' }}>
         <View
-          style={estilos.cuerpo}
+          className="px-[16px] pb-[16px] pl-[70px]"
           onLayout={(e) => {
             const h = Math.round(e.nativeEvent.layout.height);
             if (h && h !== alto) setAlto(h);
@@ -57,10 +57,7 @@ export function Acordeon({ titulo, icono, children, abierto, onAlternar, oscuro 
 }
 
 const estilos = StyleSheet.create({
-  tarjeta: { backgroundColor: neutros.blanco, borderRadius: radios.tarjeta, ...sombra },
-  cabeza: { flexDirection: 'row', alignItems: 'center', gap: espacios.m, padding: espacios.m },
-  titulo: { flex: 1, fontSize: 15.5, fontFamily: fuentes.extra, color: neutros.tinta },
-  cuerpo: { paddingHorizontal: espacios.l, paddingBottom: espacios.l, paddingLeft: 70 },
+  tarjeta: { ...sombra },
 });
 
 export const estilosAcordeon = { texto: { fontSize: 14, color: neutros.gris, lineHeight: 20 }, enlace: { color: colores.secundario, fontFamily: fuentes.extra } } as const;
