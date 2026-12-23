@@ -3,7 +3,7 @@ import Constants from 'expo-constants';
 import { router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { useSesion } from '../src/auth';
 import { Text } from '../src/components/Texto';
@@ -13,7 +13,7 @@ import { guardarAjuste, leerAjuste } from '../src/db/ajustes';
 import { factorExtra } from '../src/db/consultas';
 import { CLAVE_MIN } from '../src/lib/roles';
 import { validarFactor, validarNombre } from '../src/lib/validacion';
-import { espacios, fuentes, neutros } from '../src/ui/tokens';
+import { espacios, neutros } from '../src/ui/tokens';
 
 export default function Ajustes() {
   const db = useSQLiteContext();
@@ -64,11 +64,11 @@ export default function Ajustes() {
     <Pantalla encabezado={encabezado} barra="ajustes">
       <Aparece>
         <Hoja relleno={espacios.xl} style={{ gap: espacios.m }}>
-          <Pulsa style={estilos.perfil} accessibilityLabel="Editar perfil" onPress={() => router.push('/perfil')}>
+          <Pulsa className="flex-row items-center gap-[16px]" accessibilityLabel="Editar perfil" onPress={() => router.push('/perfil')}>
             <Avatar nombre={usuario?.nombre ?? '?'} avatar={usuario?.avatar} tamano={64} borde={false} />
             <View style={{ flex: 1, gap: 4 }}>
-              <Text style={estilos.nombre}>{usuario?.nombre}</Text>
-              <Text style={estilos.gris}>@{usuario?.usuario}</Text>
+              <Text className="text-[18px] font-extra text-tinta">{usuario?.nombre}</Text>
+              <Text className="text-gris text-[13.5px] leading-[19px]">@{usuario?.usuario}</Text>
               <Insignia texto={nombreRol} tono="marca" icono={usuario?.rol === 'capataz' ? 'construct' : 'briefcase'} />
             </View>
             <Ionicons name="chevron-forward" size={20} color={neutros.gris} />
@@ -135,7 +135,7 @@ export default function Ajustes() {
       <Aparece indice={4}>
         <Hoja relleno={espacios.l} style={{ gap: 6 }}>
           <TituloSeccion titulo="Acerca de" />
-          <Text style={estilos.gris}>JornalCheck {Constants.expoConfig?.version ?? ''} · Funciona sin internet. Los datos se guardan solo en este teléfono.</Text>
+          <Text className="text-gris text-[13.5px] leading-[19px]">JornalCheck {Constants.expoConfig?.version ?? ''} · Funciona sin internet. Los datos se guardan solo en este teléfono.</Text>
         </Hoja>
       </Aparece>
 
@@ -143,9 +143,3 @@ export default function Ajustes() {
     </Pantalla>
   );
 }
-
-const estilos = StyleSheet.create({
-  perfil: { flexDirection: 'row', alignItems: 'center', gap: espacios.l },
-  nombre: { fontSize: 18, fontFamily: fuentes.extra, color: neutros.tinta },
-  gris: { color: neutros.gris, fontSize: 13.5, lineHeight: 19 },
-});
