@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { espacios, neutros, radios, sombra } from '../../ui/tokens';
+import { neutros, sombra } from '../../ui/tokens';
 import { TextInput } from '../Texto';
 
 type Props = { valor: string; onCambiar: (texto: string) => void; placeholder?: string };
@@ -9,7 +9,7 @@ type Props = { valor: string; onCambiar: (texto: string) => void; placeholder?: 
 /** Campo de búsqueda en píldora con lupa y botón para borrar. */
 export function Buscador({ valor, onCambiar, placeholder = 'Buscar' }: Props) {
   return (
-    <View style={estilos.caja}>
+    <View className="flex-row items-center bg-white rounded-pildora px-[16px] h-[50px]" style={estilos.caja}>
       <Ionicons name="search" size={20} color={neutros.gris} />
       <TextInput
         value={valor}
@@ -19,7 +19,7 @@ export function Buscador({ valor, onCambiar, placeholder = 'Buscar' }: Props) {
         accessibilityLabel={placeholder}
         returnKeyType="search"
         autoCorrect={false}
-        style={estilos.entrada}
+        className="flex-1 ml-[8px] text-[15px] text-tinta py-0 min-w-[0px]"
       />
       {valor ? (
         <Pressable accessibilityRole="button" accessibilityLabel="Borrar búsqueda" onPress={() => onCambiar('')} hitSlop={10}>
@@ -31,6 +31,5 @@ export function Buscador({ valor, onCambiar, placeholder = 'Buscar' }: Props) {
 }
 
 const estilos = StyleSheet.create({
-  caja: { flexDirection: 'row', alignItems: 'center', backgroundColor: neutros.blanco, borderRadius: radios.pildora, paddingHorizontal: espacios.l, height: 50, ...sombra },
-  entrada: { flex: 1, marginLeft: espacios.s, fontSize: 15, color: neutros.tinta, paddingVertical: 0, minWidth: 0 },
+  caja: { ...sombra },
 });
