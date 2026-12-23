@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { PanResponder, Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { Ionicons } from '@expo/vector-icons';
@@ -25,13 +25,22 @@ export function PanelFirma({ onCambio, error, etiqueta = 'Firma del trabajador' 
   const lista = useRef<Trazo[]>([]);
   const medida = useRef({ ancho: 0 });
 
+  // Última versión de onCambio, para que el PanResponder (creado una sola vez) no use una vieja.
+  const avisarCambio = useRef(onCambio);
+  useEffect(() => {
+    avisarCambio.current = onCambio;
+  }, [onCambio]);
+
   const publicar = (nuevos: Trazo[]) => {
     lista.current = nuevos;
     setTrazos(nuevos);
-    onCambio(nuevos.length ? trazosATexto(nuevos, medida.current.ancho || 300, ALTO) : null);
+    avisarCambio.current(nuevos.length ? trazosATexto(nuevos, medida.current.ancho || 300, ALTO) : null);
   };
 
-  const responder = useRef(
+  // Patrón estándar de React Native: el PanResponder se crea una vez y sus callbacks (no el render)
+  // leen las refs. La regla del compilador no distingue ese caso.
+  // eslint-disable-next-line react-hooks/refs
+  const [responder] = useState(() =>
     PanResponder.create({
       onStartShouldSetPanResponder: () => true,
       onMoveShouldSetPanResponder: () => true,
@@ -53,7 +62,7 @@ export function PanelFirma({ onCambio, error, etiqueta = 'Firma del trabajador' 
         actual.current = [];
       },
     }),
-  ).current;
+  );
 
   return (
     <View style={estilos.bloque}>
