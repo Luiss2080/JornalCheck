@@ -4,7 +4,7 @@ import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Text } from '../src/components/Texto';
-import { Aparece, Aviso, Cargando, Deslizable, EncabezadoApp, Hoja, Insignia, OpcionHoja, Pantalla, useDialogos } from '../src/components/ui';
+import { Aparece, Aviso, Cargando, Deslizable, EncabezadoApp, Hoja, Insignia, OpcionHoja, Grilla, Pantalla, useDialogos } from '../src/components/ui';
 import { alternarFavorito, listarFavoritos, type Favorito } from '../src/db/extras';
 import { formatearMonto } from '../src/lib/format';
 import { colores } from '../src/theme';
@@ -64,7 +64,8 @@ export default function Favoritos() {
         </Aparece>
       ) : (
         <>
-          {lista.map((f, i) => (
+          <Grilla maximo={3}>
+            {lista.map((f, i) => (
             <Aparece key={f.id} indice={i}>
               <Deslizable acciones={[{ texto: 'Quitar', icono: 'star-outline', color: colores.peligro, onPress: () => void quitar(f) }]}>
                 <Hoja relleno={espacios.s} style={{ paddingHorizontal: espacios.m }}>
@@ -79,7 +80,8 @@ export default function Favoritos() {
                 </Hoja>
               </Deslizable>
             </Aparece>
-          ))}
+            ))}
+          </Grilla>
           <View>
             <Text style={estilos.ayuda}>Desliza a la izquierda para quitar uno, o tócalo para ver las acciones.</Text>
           </View>
