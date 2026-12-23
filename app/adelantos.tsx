@@ -69,7 +69,7 @@ export default function Adelantos() {
     if (!detalle) return;
     const ok = await confirmar({
       titulo: `¿Anular el ${detalle.tipo} de ${detalle.nombre}?`,
-      mensaje: `${formatearMonto(detalle.monto)} del ${fechaCorta(detalle.fecha)}. ¿Seguro que querés borrarlo? Esta acción no se puede deshacer.`,
+      mensaje: `${formatearMonto(detalle.monto)} del ${fechaCorta(detalle.fecha)}. ¿Seguro que quieres borrarlo? Esta acción no se puede deshacer.`,
       icono: 'trash-outline',
       textoAceptar: 'Anular',
       peligro: true,
@@ -80,7 +80,7 @@ export default function Adelantos() {
       setDetalle(null);
       await cargar();
     } catch (e) {
-      void avisar({ titulo: 'No se pudo anular', mensaje: e instanceof Error && e.message === MENSAJE_CERRADA ? MENSAJE_CERRADA : 'Intentá de nuevo.', tipo: 'error' });
+      void avisar({ titulo: 'No se pudo anular', mensaje: e instanceof Error && e.message === MENSAJE_CERRADA ? MENSAJE_CERRADA : 'Intenta de nuevo.', tipo: 'error' });
     }
   }
 
@@ -112,7 +112,7 @@ export default function Adelantos() {
           </Aparece>
 
           <Aparece indice={1} style={{ gap: espacios.m }}>
-            <TituloSeccion titulo="Movimientos" subtitulo="Tocá uno para ver la firma" />
+            <TituloSeccion titulo="Movimientos" subtitulo="Toca uno para ver la firma" />
             <Chips
               opciones={[
                 { valor: 'semana', texto: 'Esta semana' },
@@ -127,7 +127,7 @@ export default function Adelantos() {
             {visibles.length === 0 ? (
               <Aviso
                 titulo={lista.length === 0 ? 'Todavía no hay adelantos' : 'Nada en este filtro'}
-                mensaje={lista.length === 0 ? 'Cada adelanto se guarda con la firma del trabajador y se descuenta en la planilla.' : 'Probá con «Todos».'}
+                mensaje={lista.length === 0 ? 'Cada adelanto se guarda con la firma del trabajador y se descuenta en la planilla.' : 'Prueba con «Todos».'}
                 imagen={imagenes.ilustraciones.firmaAdelanto}
                 accion={lista.length === 0 ? 'Registrar adelanto' : undefined}
                 onAccion={() => router.push('/adelanto')}

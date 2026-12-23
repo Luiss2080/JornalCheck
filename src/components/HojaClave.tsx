@@ -18,8 +18,8 @@ export function HojaClave({ visible, onCerrar }: { visible: boolean; onCerrar: (
 
   async function guardar() {
     const e: typeof errores = {};
-    if (!actual) e.actual = 'Completá este campo';
-    if (nueva.length < CLAVE_MIN) e.nueva = `Usá al menos ${CLAVE_MIN} caracteres`;
+    if (!actual) e.actual = 'Completa este campo';
+    if (nueva.length < CLAVE_MIN) e.nueva = `Usa al menos ${CLAVE_MIN} caracteres`;
     if (repetir !== nueva) e.repetir = 'Las contraseñas no coinciden';
     setErrores(e);
     if (Object.keys(e).length) return;
@@ -34,7 +34,7 @@ export function HojaClave({ visible, onCerrar }: { visible: boolean; onCerrar: (
     setActual('');
     setNueva('');
     setRepetir('');
-    void avisar({ titulo: 'Contraseña cambiada', mensaje: 'La próxima vez entrá con la contraseña nueva.', tipo: 'exito' });
+    void avisar({ titulo: 'Contraseña cambiada', mensaje: 'La próxima vez entra con la contraseña nueva.', tipo: 'exito' });
   }
 
   return (
@@ -42,7 +42,7 @@ export function HojaClave({ visible, onCerrar }: { visible: boolean; onCerrar: (
       <View style={{ gap: espacios.l, paddingTop: espacios.m }}>
         <Campo etiqueta="Contraseña actual" icono="lock-closed" placeholder="Tu contraseña" value={actual} onChangeText={setActual} error={errores.actual} secreto />
         <Campo etiqueta="Contraseña nueva" icono="key" placeholder="Nueva contraseña" value={nueva} onChangeText={setNueva} error={errores.nueva} secreto />
-        <Campo etiqueta="Repetí la contraseña nueva" icono="key" placeholder="Repetir" value={repetir} onChangeText={setRepetir} error={errores.repetir} secreto />
+        <Campo etiqueta="Repite la contraseña nueva" icono="key" placeholder="Repetir" value={repetir} onChangeText={setRepetir} error={errores.repetir} secreto />
         <BotonDegradado texto="Cambiar contraseña" icono="checkmark" onPress={guardar} cargando={guardando} />
       </View>
     </HojaApp>

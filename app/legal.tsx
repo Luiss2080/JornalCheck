@@ -9,10 +9,10 @@ import { espacios, fuentes, neutros } from '../src/ui/tokens';
 const SECCIONES: { icono: 'phone-portrait' | 'camera' | 'people' | 'cloud-download' | 'trash' | 'document-text'; titulo: string; texto: string }[] = [
   { icono: 'phone-portrait', titulo: 'Tus datos quedan en el teléfono', texto: 'JornalCheck funciona sin internet y no tiene servidor: obras, trabajadores, marcas, adelantos y planillas se guardan solo en la base de datos de este teléfono (o de este navegador, en la versión web).' },
   { icono: 'camera', titulo: 'Fotos y ubicación', texto: 'La foto de la cuadrilla y la ubicación se piden solo al marcar asistencia, como constancia. Si no das permiso, la marca se guarda indicando que no hay foto o ubicación.' },
-  { icono: 'people', titulo: 'Datos de los trabajadores', texto: 'Cargá solo lo necesario para pagar: nombre, oficio, jornal y, si querés, carnet y teléfono. Pedí su consentimiento para la foto y la firma.' },
-  { icono: 'cloud-download', titulo: 'Respaldos', texto: 'El respaldo es un archivo que vos guardás y compartís. Quien tenga ese archivo puede ver los datos: guardalo en un lugar seguro.' },
-  { icono: 'trash', titulo: 'Borrar los datos', texto: 'Al desinstalar la app (o borrar los datos del sitio en el navegador) se eliminan todos los datos. Hacé un respaldo antes si los necesitás.' },
-  { icono: 'document-text', titulo: 'Uso de la app', texto: 'JornalCheck es una herramienta de apoyo para calcular jornales. Revisá la planilla antes de pagar: el contratista es responsable de los montos que paga.' },
+  { icono: 'people', titulo: 'Datos de los trabajadores', texto: 'Carga solo lo necesario para pagar: nombre, oficio, jornal y, si quieres, carnet y teléfono. Pide su consentimiento para la foto y la firma.' },
+  { icono: 'cloud-download', titulo: 'Respaldos', texto: 'El respaldo es un archivo que tú guardas y compartes. Quien tenga ese archivo puede ver los datos: guárdalo en un lugar seguro.' },
+  { icono: 'trash', titulo: 'Borrar los datos', texto: 'Al desinstalar la app (o borrar los datos del sitio en el navegador) se eliminan todos los datos. Haz un respaldo antes si los necesitas.' },
+  { icono: 'document-text', titulo: 'Uso de la app', texto: 'JornalCheck es una herramienta de apoyo para calcular jornales. Revisa la planilla antes de pagar: el contratista es responsable de los montos que paga.' },
 ];
 
 export default function Legal() {

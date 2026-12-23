@@ -55,7 +55,7 @@ export default function Obras() {
       setForm(null);
       await cargar();
     } catch {
-      setError('No se pudo guardar. Intentá de nuevo');
+      setError('No se pudo guardar. Intenta de nuevo');
     } finally {
       setGuardando(false);
     }
@@ -65,7 +65,7 @@ export default function Obras() {
     if (!form?.id) return;
     const ok = await confirmar({
       titulo: `¿Borrar «${form.nombre}»?`,
-      mensaje: 'Las asistencias ya marcadas se conservan (quedan sin obra) y las cuadrillas quedan sin obra asignada. ¿Seguro que querés borrarla? Esta acción no se puede deshacer.',
+      mensaje: 'Las asistencias ya marcadas se conservan (quedan sin obra) y las cuadrillas quedan sin obra asignada. ¿Seguro que quieres borrarla? Esta acción no se puede deshacer.',
       icono: 'trash-outline',
       textoAceptar: 'Borrar',
       peligro: true,
@@ -91,7 +91,7 @@ export default function Obras() {
       {!obras ? (
         <Cargando />
       ) : obras.length === 0 ? (
-        <Aviso titulo="Todavía no hay obras" mensaje="Agregá tu primera obra para marcar la asistencia de la cuadrilla." imagen={imagenes.vacios.obras} accion="Agregar obra" iconoAccion="add" onAccion={() => setForm({ id: null, nombre: '', direccion: '' })} />
+        <Aviso titulo="Todavía no hay obras" mensaje="Agrega tu primera obra para marcar la asistencia de la cuadrilla." imagen={imagenes.vacios.obras} accion="Agregar obra" iconoAccion="add" onAccion={() => setForm({ id: null, nombre: '', direccion: '' })} />
       ) : (
         <>
           <Aparece>
@@ -111,7 +111,7 @@ export default function Obras() {
             </Hoja>
           </Aparece>
           <Aparece indice={1} style={{ gap: espacios.m }}>
-            <TituloSeccion titulo="Cuadrillas" subtitulo="Asigná cada cuadrilla a su obra" accion="Ver cuadrillas" onAccion={() => router.push('/cuadrillas')} />
+            <TituloSeccion titulo="Cuadrillas" subtitulo="Asigna cada cuadrilla a su obra" accion="Ver cuadrillas" onAccion={() => router.push('/cuadrillas')} />
             <BotonDegradado texto="Agregar obra" icono="add" variante="contorno" onPress={() => setForm({ id: null, nombre: '', direccion: '' })} />
           </Aparece>
         </>

@@ -41,7 +41,7 @@ export function Camara({ visible, onFoto, onCerrar, onSinFoto }: Props) {
       if (foto?.uri) onFoto(foto.uri);
     } catch (e) {
       console.error(e);
-      setError('No se pudo tomar la foto. Intentá de nuevo');
+      setError('No se pudo tomar la foto. Intenta de nuevo');
     } finally {
       setTomando(false);
     }
@@ -60,7 +60,7 @@ export function Camara({ visible, onFoto, onCerrar, onSinFoto }: Props) {
               <Image source={imagenes.ilustraciones.marcadoCamara} style={estilos.ilustracion} resizeMode="contain" accessibilityIgnoresInvertColors />
               <TituloSeccion titulo="Permitir la cámara" subtitulo="La foto de la cuadrilla evita asistencias falsas." />
               <BotonDegradado
-                texto={permiso.canAskAgain ? 'Permitir cámara' : 'Abrí los ajustes del teléfono'}
+                texto={permiso.canAskAgain ? 'Permitir cámara' : 'Abre los ajustes del teléfono'}
                 icono="camera"
                 onPress={() => void pedirPermiso()}
                 deshabilitado={!permiso.canAskAgain}

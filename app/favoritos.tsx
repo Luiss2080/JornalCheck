@@ -54,8 +54,8 @@ export default function Favoritos() {
       ) : lista.length === 0 ? (
         <Aparece>
           <Aviso
-            titulo="Todavía no tenés favoritos"
-            mensaje="Abrí la ficha de un trabajador y tocá la estrella para tenerlo a mano aquí y en el inicio."
+            titulo="Todavía no tienes favoritos"
+            mensaje="Abre la ficha de un trabajador y toca la estrella para tenerlo a mano aquí y en el inicio."
             imagen={imagenes.vacios.favoritos}
             accion="Ver personal"
             iconoAccion="people"
@@ -81,7 +81,7 @@ export default function Favoritos() {
             </Aparece>
           ))}
           <View>
-            <Text style={estilos.ayuda}>Deslizá a la izquierda para quitar uno, o tocalo para ver las acciones.</Text>
+            <Text style={estilos.ayuda}>Desliza a la izquierda para quitar uno, o tócalo para ver las acciones.</Text>
           </View>
         </>
       )}

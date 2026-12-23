@@ -34,12 +34,12 @@ import { espacios, fuentes, neutros } from '../src/ui/tokens';
 type Icono = keyof typeof Ionicons.glyphMap;
 
 const PREGUNTAS: { icono: Icono; pregunta: string; respuesta: string }[] = [
-  { icono: 'camera', pregunta: '¿Cómo marco la asistencia?', respuesta: 'Tocá el botón central «Asistencia», elegí la cuadrilla, sacá la foto del grupo y marcá a cada uno como presente, medio día o falta. La hora y la ubicación se guardan solas.' },
+  { icono: 'camera', pregunta: '¿Cómo marco la asistencia?', respuesta: 'Toca el botón central «Asistencia», elige la cuadrilla, saca la foto del grupo y marca a cada uno como presente, medio día o falta. La hora y la ubicación se guardan solas.' },
   { icono: 'location', pregunta: '¿Qué pasa si no hay GPS o señal?', respuesta: 'La marca se guarda igual, con la indicación «sin ubicación». JornalCheck funciona sin internet: todo queda en el teléfono.' },
   { icono: 'create', pregunta: '¿Por qué el adelanto pide firma?', respuesta: 'La firma del trabajador con el dedo es la constancia de que recibió el dinero. Sin firma el adelanto no se guarda; los descuentos (por ejemplo, un casco perdido) no la necesitan.' },
   { icono: 'calculator', pregunta: '¿Cómo se calcula la planilla?', respuesta: 'Jornales de la semana más horas extra (cada hora sobre 8 vale el jornal ÷ 8 por el factor de Ajustes) menos adelantos, descuentos y el saldo arrastrado de semanas anteriores.' },
-  { icono: 'lock-closed', pregunta: '¿Puedo cambiar una semana cerrada?', respuesta: 'No. Al cerrar la semana los montos quedan fijos para que nadie los cambie después. Si hubo un error, registrá el ajuste en la semana siguiente.' },
-  { icono: 'cloud-download', pregunta: '¿Cómo no pierdo mis datos?', respuesta: 'En Ajustes → Respaldo de datos guardá un archivo de vez en cuando y compartilo a tu correo o a otro teléfono. Con ese archivo se restaura todo.' },
+  { icono: 'lock-closed', pregunta: '¿Puedo cambiar una semana cerrada?', respuesta: 'No. Al cerrar la semana los montos quedan fijos para que nadie los cambie después. Si hubo un error, registra el ajuste en la semana siguiente.' },
+  { icono: 'cloud-download', pregunta: '¿Cómo no pierdo mis datos?', respuesta: 'En Ajustes → Respaldo de datos guarda un archivo de vez en cuando y compártelo a tu correo o a otro teléfono. Con ese archivo se restaura todo.' },
 ];
 
 export default function Ayuda() {
@@ -77,7 +77,7 @@ export default function Ayuda() {
       await cargar();
       toast({ texto: gestiona ? 'Reporte guardado' : 'Reporte enviado al contratista', icono: 'send' });
     } catch {
-      void avisar({ titulo: 'No se pudo guardar', mensaje: 'Intentá de nuevo.', tipo: 'error' });
+      void avisar({ titulo: 'No se pudo guardar', mensaje: 'Intenta de nuevo.', tipo: 'error' });
     } finally {
       setGuardando(false);
     }
@@ -97,7 +97,7 @@ export default function Ayuda() {
   return (
     <Pantalla encabezado={encabezado}>
       <Aparece style={{ gap: espacios.m }}>
-        <Encabezado icono="help-circle" titulo="Preguntas frecuentes" subtitulo="Tocá una para ver la respuesta" />
+        <Encabezado icono="help-circle" titulo="Preguntas frecuentes" subtitulo="Toca una para ver la respuesta" />
         {PREGUNTAS.map((p, i) => (
           <Aparece key={p.pregunta} indice={i}>
             <Acordeon titulo={p.pregunta} icono={p.icono} oscuro={i % 2 === 1} abierto={abierta === i} onAlternar={() => setAbierta(abierta === i ? null : i)}>
@@ -108,7 +108,7 @@ export default function Ayuda() {
       </Aparece>
 
       <Aparece indice={3} style={{ gap: espacios.m }}>
-        <Encabezado icono="chatbubbles" titulo="¿Algo no funciona?" subtitulo={gestiona ? 'Anotá el problema y seguí su estado' : 'Contale al contratista qué pasó'} />
+        <Encabezado icono="chatbubbles" titulo="¿Algo no funciona?" subtitulo={gestiona ? 'Anota el problema y sigue su estado' : 'Cuéntale al contratista qué pasó'} />
         <Hoja relleno={espacios.m}>
           <OpcionHoja icono="alert-circle" texto="Reportar un problema" detalle="Marcas, adelantos, planilla o la app" onPress={() => setFormulario(true)} />
           <Separador />

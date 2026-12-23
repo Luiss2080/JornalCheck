@@ -8,7 +8,7 @@ type FilaUsuario = Usuario & { sal: string; clave_hash: string };
 
 const COLUMNAS = 'id, usuario, nombre, rol, empresa, activo, avatar';
 
-export const MENSAJE_USUARIO_EXISTE = 'Ese usuario ya existe. Elegí otro';
+export const MENSAJE_USUARIO_EXISTE = 'Ese usuario ya existe. Elige otro';
 
 export function buscarUsuario(db: SQLiteDatabase, usuario: string): Promise<FilaUsuario | null> {
   return db.getFirstAsync<FilaUsuario>(`SELECT ${COLUMNAS}, sal, clave_hash FROM usuarios WHERE usuario = ? COLLATE NOCASE`, usuario.trim());
@@ -51,7 +51,7 @@ export async function crearUsuario(
 export async function verificarCredenciales(db: SQLiteDatabase, usuario: string, clave: string): Promise<{ ok: true; usuario: Usuario } | { ok: false; error: string }> {
   const fila = await buscarUsuario(db, usuario);
   if (!fila || hashClave(clave, fila.sal) !== fila.clave_hash) return { ok: false, error: 'Usuario o contraseña incorrectos' };
-  if (!fila.activo) return { ok: false, error: 'Esta cuenta está desactivada. Pedile al contratista que la active' };
+  if (!fila.activo) return { ok: false, error: 'Esta cuenta está desactivada. Pídele al contratista que la active' };
   const { sal: _sal, clave_hash: _hash, ...datos } = fila;
   return { ok: true, usuario: datos };
 }
@@ -83,8 +83,8 @@ export const COLORES_AVATAR = ['#B45309', '#F59E0B', '#0F172A', '#2563EB', '#16A
 /** Cambia el nombre visible y el avatar («color:#hex» o el uri de una foto). */
 export async function editarPerfil(db: SQLiteDatabase, id: number, datos: { nombre: string; avatar: string | null }): Promise<void> {
   const nombre = datos.nombre.trim().replace(/\s+/g, ' ');
-  if (nombre.length < 3) throw new Error('Usá al menos 3 caracteres');
-  if (nombre.length > 60) throw new Error('Usá como máximo 60 caracteres');
+  if (nombre.length < 3) throw new Error('Usa al menos 3 caracteres');
+  if (nombre.length > 60) throw new Error('Usa como máximo 60 caracteres');
   await db.runAsync('UPDATE usuarios SET nombre = ?, avatar = ? WHERE id = ?', nombre, datos.avatar, id);
 }
 

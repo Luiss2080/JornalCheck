@@ -1,6 +1,6 @@
 /** Validaciones de formularios (RB-01, RB-02). Devuelven el mensaje por campo; vacío si todo está bien. */
 
-export const CAMPO_VACIO = 'Completá este campo';
+export const CAMPO_VACIO = 'Completa este campo';
 
 /** «1.250,50», «1250.5» o «150» → número; NaN si no es un monto. */
 export function leerMonto(texto: string): number {
@@ -14,7 +14,7 @@ export function leerMonto(texto: string): number {
 export function validarMonto(texto: string, { maximo = 100000 }: { maximo?: number } = {}): string | null {
   if (!texto.trim()) return CAMPO_VACIO;
   const n = leerMonto(texto);
-  if (Number.isNaN(n)) return 'Escribí un monto válido, por ejemplo 150 o 150,50';
+  if (Number.isNaN(n)) return 'Escribe un monto válido, por ejemplo 150 o 150,50';
   if (n <= 0) return 'El monto debe ser mayor que cero';
   if (n > maximo) return `El monto no puede superar Bs ${maximo.toLocaleString('es-BO')}`;
   return null;
@@ -26,11 +26,11 @@ export function validarTrabajador(d: DatosTrabajador): Partial<Record<keyof Dato
   const errores: Partial<Record<keyof DatosTrabajador, string>> = {};
   const nombre = d.nombre.trim();
   if (!nombre) errores.nombre = CAMPO_VACIO;
-  else if (nombre.length < 3) errores.nombre = 'Escribí nombre y apellido';
-  else if (nombre.length > 60) errores.nombre = 'Usá como máximo 60 caracteres';
+  else if (nombre.length < 3) errores.nombre = 'Escribe nombre y apellido';
+  else if (nombre.length > 60) errores.nombre = 'Usa como máximo 60 caracteres';
   const telefono = d.telefono.replace(/[\s-]/g, '');
-  if (telefono && !/^\+?\d{7,12}$/.test(telefono)) errores.telefono = 'Escribí un teléfono de 7 a 12 dígitos';
-  if (d.documento.trim().length > 20) errores.documento = 'Usá como máximo 20 caracteres';
+  if (telefono && !/^\+?\d{7,12}$/.test(telefono)) errores.telefono = 'Escribe un teléfono de 7 a 12 dígitos';
+  if (d.documento.trim().length > 20) errores.documento = 'Usa como máximo 20 caracteres';
   const jornal = validarMonto(d.jornal, { maximo: 2000 });
   if (jornal) errores.jornal = jornal === CAMPO_VACIO ? CAMPO_VACIO : jornal.replace('El monto', 'El jornal');
   return errores;
@@ -39,8 +39,8 @@ export function validarTrabajador(d: DatosTrabajador): Partial<Record<keyof Dato
 export function validarNombre(texto: string, { minimo = 2, maximo = 60 } = {}): string | null {
   const t = texto.trim();
   if (!t) return CAMPO_VACIO;
-  if (t.length < minimo) return `Usá al menos ${minimo} caracteres`;
-  if (t.length > maximo) return `Usá como máximo ${maximo} caracteres`;
+  if (t.length < minimo) return `Usa al menos ${minimo} caracteres`;
+  if (t.length > maximo) return `Usa como máximo ${maximo} caracteres`;
   return null;
 }
 
@@ -48,7 +48,7 @@ export function validarNombre(texto: string, { minimo = 2, maximo = 60 } = {}): 
 export function validarFactor(texto: string): string | null {
   if (!texto.trim()) return CAMPO_VACIO;
   const n = Number(texto.trim().replace(',', '.'));
-  if (!Number.isFinite(n)) return 'Escribí un número, por ejemplo 1,5';
-  if (n < 1 || n > 3) return 'Usá un valor entre 1 y 3';
+  if (!Number.isFinite(n)) return 'Escribe un número, por ejemplo 1,5';
+  if (n < 1 || n > 3) return 'Usa un valor entre 1 y 3';
   return null;
 }

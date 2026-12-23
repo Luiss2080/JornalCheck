@@ -22,13 +22,13 @@ describe('permisos por rol', () => {
 
 describe('validación de usuario y contraseña', () => {
   it('usuario', () => {
-    expect(validarUsuario('')).toBe('Completá este campo');
+    expect(validarUsuario('')).toBe('Completa este campo');
     expect(validarUsuario('ab')).toMatch(/3 caracteres/);
     expect(validarUsuario('juan pérez')).toMatch(/sin espacios/);
     expect(validarUsuario('juan.perez')).toBeNull();
   });
   it('contraseña', () => {
-    expect(validarClave('')).toBe('Completá este campo');
+    expect(validarClave('')).toBe('Completa este campo');
     expect(validarClave('12345')).toMatch(/6 caracteres/);
     expect(validarClave('obra2026')).toBeNull();
   });

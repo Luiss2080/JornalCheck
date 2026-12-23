@@ -11,9 +11,9 @@ import { imagenes } from '../src/ui/imagenes';
 import { espacios, fuentes, neutros } from '../src/ui/tokens';
 
 const PASOS: { imagen: ImageSourcePropType; titulo: string; resaltado: string; texto: string }[] = [
-  { imagen: imagenes.bienvenida.asistencia, titulo: 'Marcá la asistencia', resaltado: 'con foto', texto: 'Una foto de la cuadrilla, la hora y la ubicación quedan como constancia. Sin internet.' },
+  { imagen: imagenes.bienvenida.asistencia, titulo: 'Marca la asistencia', resaltado: 'con foto', texto: 'Una foto de la cuadrilla, la hora y la ubicación quedan como constancia. Sin internet.' },
   { imagen: imagenes.bienvenida.adelantos, titulo: 'Adelantos', resaltado: 'firmados', texto: 'El trabajador firma con el dedo y el adelanto se descuenta solo en la planilla.' },
-  { imagen: imagenes.bienvenida.planilla, titulo: 'La planilla', resaltado: 'sin cuaderno', texto: 'Jornales, horas extra y adelantos calculados. Cerrá la semana y compartí el PDF.' },
+  { imagen: imagenes.bienvenida.planilla, titulo: 'La planilla', resaltado: 'sin cuaderno', texto: 'Jornales, horas extra y adelantos calculados. Cierra la semana y comparte el PDF.' },
 ];
 
 /** Bienvenida de 3 pasos: aparece la primera vez antes del acceso y luego desde el Centro de ayuda. */

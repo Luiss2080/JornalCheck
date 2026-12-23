@@ -65,7 +65,7 @@ export default function Cuadrillas() {
       setForm(null);
       await cargar();
     } catch {
-      setError('No se pudo guardar. Intentá de nuevo');
+      setError('No se pudo guardar. Intenta de nuevo');
     } finally {
       setGuardando(false);
     }
@@ -89,7 +89,7 @@ export default function Cuadrillas() {
   const encabezado = (
     <EncabezadoApp
       titulo="Cuadrillas"
-      subtitulo="Marcá la asistencia por grupo"
+      subtitulo="Marca la asistencia por grupo"
       onAtras={() => (router.canGoBack() ? router.back() : router.replace('/'))}
       acciones={<BotonRedondo icono="add" etiqueta="Nueva cuadrilla" onPress={nueva} />}
     />
@@ -123,7 +123,7 @@ export default function Cuadrillas() {
             <TituloSeccion titulo="¿Cómo se arma una cuadrilla?" />
             <Hoja relleno={espacios.l}>
               <Text style={{ color: neutros.gris, fontFamily: fuentes.media, lineHeight: 20 }}>
-                Creá la cuadrilla y después, en Personal, editá a cada trabajador y elegí su cuadrilla. En Asistencia, la cuadrilla se marca con una sola foto.
+                Crea la cuadrilla y después, en Personal, edita a cada trabajador y elige su cuadrilla. En Asistencia, la cuadrilla se marca con una sola foto.
               </Text>
             </Hoja>
             <BotonDegradado texto="Ir a Personal" icono="people" variante="contorno" onPress={() => router.navigate('/trabajadores')} />

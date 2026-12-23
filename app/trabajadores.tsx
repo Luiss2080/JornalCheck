@@ -93,13 +93,13 @@ export default function Trabajadores() {
   return (
     <Pantalla encabezado={encabezado} barra="trabajadores">
       {error ? (
-        <Aviso titulo="No se pudo cargar" mensaje="Intentá de nuevo." icono="alert-circle-outline" accion="Reintentar" onAccion={() => void cargar()} />
+        <Aviso titulo="No se pudo cargar" mensaje="Intenta de nuevo." icono="alert-circle-outline" accion="Reintentar" onAccion={() => void cargar()} />
       ) : !fichas ? (
         <Cargando />
       ) : fichas.length === 0 ? (
         <Aviso
           titulo="Todavía no hay trabajadores"
-          mensaje="Registrá a tu cuadrilla con su oficio y jornal diario para marcar asistencia y pagar la planilla."
+          mensaje="Registra a tu cuadrilla con su oficio y jornal diario para marcar asistencia y pagar la planilla."
           imagen={imagenes.vacios.trabajadores}
           accion={puede('gestionar_personal') ? 'Agregar trabajador' : undefined}
           iconoAccion="person-add"

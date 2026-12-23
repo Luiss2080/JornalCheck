@@ -134,7 +134,7 @@ export default function Inicio() {
   const contratista = puede('ver_planilla');
 
   async function confirmarSalida() {
-    if (await confirmar({ titulo: 'Cerrar sesión', mensaje: '¿Querés salir de JornalCheck? Tus datos quedan guardados en el teléfono.', icono: 'log-out-outline', textoAceptar: 'Salir' })) void salir();
+    if (await confirmar({ titulo: 'Cerrar sesión', mensaje: '¿Quieres salir de JornalCheck? Tus datos quedan guardados en el teléfono.', icono: 'log-out-outline', textoAceptar: 'Salir' })) void salir();
   }
 
   const encabezado = (
@@ -175,7 +175,7 @@ export default function Inicio() {
       }
     >
       {error ? (
-        <Aviso titulo="No se pudo cargar" mensaje="Revisá el espacio del teléfono e intentá de nuevo." icono="alert-circle-outline" accion="Reintentar" iconoAccion="refresh" onAccion={() => void cargar()} />
+        <Aviso titulo="No se pudo cargar" mensaje="Revisa el espacio del teléfono e intenta de nuevo." icono="alert-circle-outline" accion="Reintentar" iconoAccion="refresh" onAccion={() => void cargar()} />
       ) : !datos ? (
         <>
           <Cargando>
@@ -250,7 +250,7 @@ export default function Inicio() {
 
           {datos.favoritos.length > 0 ? (
             <Aparece indice={2} style={{ gap: espacios.m }}>
-              <TituloSeccion titulo="Favoritos" subtitulo="Tocá para ver la ficha" accion="Ver todos" onAccion={() => router.push('/favoritos')} />
+              <TituloSeccion titulo="Favoritos" subtitulo="Toca para ver la ficha" accion="Ver todos" onAccion={() => router.push('/favoritos')} />
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: espacios.m, paddingVertical: 4, paddingHorizontal: 2 }}>
                 {datos.favoritos.map((f) => (
                   <Pulsa key={f.id} accessibilityLabel={`${f.nombre}, ver ficha`} onPress={() => router.push(`/ficha/${f.id}`)} style={estilos.favorito}>
@@ -269,7 +269,7 @@ export default function Inicio() {
           {/* Cuadrillas pendientes de hoy */}
           {datos.pendientes.length > 0 ? (
             <Aparece indice={2} style={{ gap: espacios.m }}>
-              <TituloSeccion titulo="Asistencia de hoy" subtitulo="Tocá una cuadrilla para marcarla" accion="Marcar" onAccion={() => router.push('/asistencia')} />
+              <TituloSeccion titulo="Asistencia de hoy" subtitulo="Toca una cuadrilla para marcarla" accion="Marcar" onAccion={() => router.push('/asistencia')} />
               <Hoja relleno={espacios.m}>
                 {datos.pendientes.map((p, i) => {
                   const completa = p.marcados >= p.miembros;
@@ -326,7 +326,7 @@ export default function Inicio() {
             {datos.ultimas.length === 0 ? (
               <Aviso
                 titulo="Todavía no hay marcas"
-                mensaje={datos.trabajadores === 0 ? 'Empezá registrando a tu cuadrilla.' : 'Marcá la asistencia de hoy con foto y ubicación.'}
+                mensaje={datos.trabajadores === 0 ? 'Empieza registrando a tu cuadrilla.' : 'Marca la asistencia de hoy con foto y ubicación.'}
                 imagen={imagenes.vacios.asistencia}
                 accion={datos.trabajadores === 0 && contratista ? 'Agregar trabajador' : 'Marcar asistencia'}
                 onAccion={() => router.push(datos.trabajadores === 0 && contratista ? '/trabajador' : '/asistencia')}

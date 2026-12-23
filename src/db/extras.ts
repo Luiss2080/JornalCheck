@@ -54,7 +54,7 @@ export async function generarAvisos(db: SQLiteDatabase, { ahora = new Date(), co
         clave: `semana:${desde}`,
         tipo: 'semana',
         titulo: 'La semana se cierra pronto',
-        mensaje: `Del ${fechaCorta(desde)} al ${fechaCorta(hasta)}: revisá la planilla y cerrala para pagar.`,
+        mensaje: `Del ${fechaCorta(desde)} al ${fechaCorta(hasta)}: revisa la planilla y ciérrala para pagar.`,
         ruta: '/planilla',
       });
     }
@@ -182,9 +182,9 @@ export type Reporte = { id: number; tema: string; detalle: string; estado: Estad
 
 export function validarReporte(tema: string, detalle: string): { tema?: string; detalle?: string } {
   const e: { tema?: string; detalle?: string } = {};
-  if (!tema) e.tema = 'Elegí un tema';
-  if (detalle.trim().length < DETALLE_MIN) e.detalle = `Contá qué pasó en al menos ${DETALLE_MIN} caracteres`;
-  else if (detalle.trim().length > 500) e.detalle = 'Usá como máximo 500 caracteres';
+  if (!tema) e.tema = 'Elige un tema';
+  if (detalle.trim().length < DETALLE_MIN) e.detalle = `Cuenta qué pasó en al menos ${DETALLE_MIN} caracteres`;
+  else if (detalle.trim().length > 500) e.detalle = 'Usa como máximo 500 caracteres';
   return e;
 }
 

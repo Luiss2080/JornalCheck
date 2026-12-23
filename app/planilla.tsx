@@ -72,9 +72,9 @@ export default function Planilla() {
     try {
       await cerrarPlanilla(db, desde, hasta, filas, { por: usuario?.usuario });
       await cargar();
-      void avisar({ titulo: 'Semana cerrada', mensaje: 'Guardado correctamente. Ya podés compartir el PDF para el pago del sábado.', tipo: 'exito' });
+      void avisar({ titulo: 'Semana cerrada', mensaje: 'Guardado correctamente. Ya puedes compartir el PDF para el pago del sábado.', tipo: 'exito' });
     } catch (e) {
-      void avisar({ titulo: 'No se pudo cerrar', mensaje: e instanceof Error && e.message === MENSAJE_CERRADA ? MENSAJE_CERRADA : 'Intentá de nuevo.', tipo: 'error' });
+      void avisar({ titulo: 'No se pudo cerrar', mensaje: e instanceof Error && e.message === MENSAJE_CERRADA ? MENSAJE_CERRADA : 'Intenta de nuevo.', tipo: 'error' });
     } finally {
       setTrabajando(null);
     }
@@ -91,7 +91,7 @@ export default function Planilla() {
         await compartirTexto(`planilla-${desde}.csv`, csvPlanilla(filas), 'text/csv');
       }
     } catch (e) {
-      void avisar({ titulo: 'No se pudo exportar', mensaje: e instanceof Error ? e.message : 'Intentá de nuevo.', tipo: 'error' });
+      void avisar({ titulo: 'No se pudo exportar', mensaje: e instanceof Error ? e.message : 'Intenta de nuevo.', tipo: 'error' });
     } finally {
       setTrabajando(null);
     }
@@ -151,14 +151,14 @@ export default function Planilla() {
       ) : filas.length === 0 ? (
         <Aviso
           titulo="Sin movimientos en esta semana"
-          mensaje="Marcá la asistencia de la cuadrilla y la planilla se arma sola."
+          mensaje="Marca la asistencia de la cuadrilla y la planilla se arma sola."
           imagen={imagenes.vacios.planilla}
           accion="Marcar asistencia"
           onAccion={() => router.navigate('/asistencia')}
         />
       ) : (
         <Aparece indice={1} style={{ gap: espacios.m }}>
-          <TituloSeccion titulo="Detalle por trabajador" subtitulo="Tocá una fila para ver el cálculo" />
+          <TituloSeccion titulo="Detalle por trabajador" subtitulo="Toca una fila para ver el cálculo" />
           <Hoja relleno={espacios.m}>
             {filas.map((f, i) => {
               const expandida = abierta === f.trabajador_id;

@@ -78,7 +78,7 @@ export function PanelFirma({ onCambio, error, etiqueta = 'Firma del trabajador' 
       <View
         accessible
         accessibilityLabel="Recuadro de firma"
-        accessibilityHint="Pedile al trabajador que firme con el dedo"
+        accessibilityHint="Pídele al trabajador que firme con el dedo"
         style={[estilos.panel, { borderColor: error ? colores.peligro : colores.claro }]}
         onLayout={(e) => {
           medida.current.ancho = e.nativeEvent.layout.width;
@@ -96,7 +96,7 @@ export function PanelFirma({ onCambio, error, etiqueta = 'Firma del trabajador' 
         {trazos.length === 0 ? (
           <View style={estilos.guia} pointerEvents="none">
             <Ionicons name="create-outline" size={22} color={neutros.gris} />
-            <Text style={estilos.guiaTexto}>Firmá aquí con el dedo</Text>
+            <Text style={estilos.guiaTexto}>Firma aquí con el dedo</Text>
           </View>
         ) : null}
         <View style={estilos.linea} pointerEvents="none" />

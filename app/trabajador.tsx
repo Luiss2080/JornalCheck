@@ -88,7 +88,7 @@ export default function Trabajador() {
       volver();
     } catch (e) {
       console.error(e);
-      void avisar({ titulo: 'No se pudo guardar', mensaje: 'Intentá de nuevo.', tipo: 'error' });
+      void avisar({ titulo: 'No se pudo guardar', mensaje: 'Intenta de nuevo.', tipo: 'error' });
     } finally {
       setGuardando(false);
     }
@@ -113,7 +113,7 @@ export default function Trabajador() {
     if (await tieneMovimientos(db, ficha.id)) {
       return avisar({ titulo: 'No se puede borrar', mensaje: 'Tiene asistencias o adelantos firmados. Dalo de baja para conservar la constancia.', icono: 'shield-checkmark-outline' });
     }
-    const ok = await confirmar({ titulo: `¿Borrar a ${ficha.nombre}?`, mensaje: '¿Seguro que querés borrarlo? Esta acción no se puede deshacer.', icono: 'trash-outline', textoAceptar: 'Borrar', peligro: true });
+    const ok = await confirmar({ titulo: `¿Borrar a ${ficha.nombre}?`, mensaje: '¿Seguro que quieres borrarlo? Esta acción no se puede deshacer.', icono: 'trash-outline', textoAceptar: 'Borrar', peligro: true });
     if (!ok) return;
     await borrarFicha(db, ficha.id);
     router.replace('/trabajadores');
@@ -154,7 +154,7 @@ export default function Trabajador() {
 
         <Aparece indice={1}>
           <Hoja relleno={espacios.xl} style={{ gap: espacios.m }}>
-            <TituloSeccion titulo="Oficio" subtitulo="Elegí del catálogo" />
+            <TituloSeccion titulo="Oficio" subtitulo="Elige del catálogo" />
             <View style={estilos.catalogo} accessibilityRole="radiogroup" accessibilityLabel="Oficio">
               {OFICIOS.map((o) => {
                 const activo = oficio === o.valor;

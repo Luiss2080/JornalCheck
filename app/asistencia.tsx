@@ -189,7 +189,7 @@ export default function Asistencia() {
       if (!foto && esHoy && pendientes.length > 0) setCamara(true);
       return;
     }
-    if (obraId == null) return setError('Elegí la obra donde se marca');
+    if (obraId == null) return setError('Elige la obra donde se marca');
     if (esHoy && ubicacion.estado !== 'ok') {
       const seguir = await confirmar({
         titulo: 'Sin ubicación',
@@ -225,7 +225,7 @@ export default function Asistencia() {
         tipo: 'exito',
       });
     } catch (e) {
-      const mensaje = e instanceof Error && e.message === MENSAJE_CERRADA ? MENSAJE_CERRADA : 'No se pudo guardar. Intentá de nuevo.';
+      const mensaje = e instanceof Error && e.message === MENSAJE_CERRADA ? MENSAJE_CERRADA : 'No se pudo guardar. Intenta de nuevo.';
       void avisar({ titulo: 'No se pudo guardar', mensaje, tipo: 'error' });
     } finally {
       setGuardando(false);
@@ -252,8 +252,8 @@ export default function Asistencia() {
     return (
       <Pantalla encabezado={encabezado} barra="asistencia">
         <Aviso
-          titulo={sinObras ? 'Primero creá una obra' : 'Todavía no hay trabajadores'}
-          mensaje={sinObras ? 'La asistencia se marca en una obra.' : 'Registrá a tu cuadrilla con su jornal diario.'}
+          titulo={sinObras ? 'Primero crea una obra' : 'Todavía no hay trabajadores'}
+          mensaje={sinObras ? 'La asistencia se marca en una obra.' : 'Registra a tu cuadrilla con su jornal diario.'}
           imagen={sinObras ? imagenes.vacios.obras : imagenes.vacios.trabajadores}
           accion={puede('gestionar_obras') ? (sinObras ? 'Agregar obra' : 'Agregar trabajador') : undefined}
           onAccion={() => router.push(sinObras ? '/obras' : '/trabajador')}
@@ -375,7 +375,7 @@ export default function Asistencia() {
           onAccion={todosPresentes}
         />
         {visibles.length === 0 ? (
-          <Aviso titulo="Nadie en esta cuadrilla" mensaje="Asigná trabajadores a la cuadrilla desde Personal." imagen={imagenes.vacios.cuadrillas} />
+          <Aviso titulo="Nadie en esta cuadrilla" mensaje="Asigna trabajadores a la cuadrilla desde Personal." imagen={imagenes.vacios.cuadrillas} />
         ) : (
           <Hoja relleno={espacios.m}>
             {visibles.map((t, i) => {

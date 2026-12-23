@@ -42,7 +42,7 @@ export type Adelanto = {
 export type FilaPlanilla = LineaPlanilla & { trabajador_id: number; nombre: string };
 export type PlanillaCerrada = { id: number; desde: string; hasta: string; total: number; cerrada_en: string | null; cerrada_por: string | null; factor: number | null };
 
-export const MENSAJE_CERRADA = 'Una semana cerrada no se edita. Registrá el ajuste en la semana siguiente';
+export const MENSAJE_CERRADA = 'Una semana cerrada no se edita. Registra el ajuste en la semana siguiente';
 export const MENSAJE_CON_MOVIMIENTOS = 'Tiene asistencias o adelantos registrados. Dalo de baja en lugar de borrarlo';
 
 /** Factor de horas extra: 1,5 salvo que se configure otro en Ajustes (RN-03). */

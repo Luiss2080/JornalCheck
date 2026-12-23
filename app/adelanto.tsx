@@ -58,10 +58,10 @@ export default function NuevoAdelanto() {
 
   async function guardar() {
     const nuevos: typeof errores = {};
-    if (!trabajador) nuevos.trabajador = 'Elegí a quién se le da el adelanto';
+    if (!trabajador) nuevos.trabajador = 'Elige a quién se le da el adelanto';
     const errorMonto = validarMonto(monto, { maximo: 5000 });
     if (errorMonto) nuevos.monto = errorMonto;
-    if (tipo === 'descuento' && !nota.trim()) nuevos.nota = 'Escribí el motivo del descuento';
+    if (tipo === 'descuento' && !nota.trim()) nuevos.nota = 'Escribe el motivo del descuento';
     if (tipo === 'adelanto' && !firmaValida(firma)) nuevos.firma = MENSAJE_SIN_FIRMA;
     setErrores(nuevos);
     if (Object.keys(nuevos).length || !trabajador) return;
@@ -73,7 +73,7 @@ export default function NuevoAdelanto() {
       volver();
     } catch (e) {
       const m = e instanceof Error ? e.message : '';
-      void avisar({ titulo: 'No se pudo guardar', mensaje: m === MENSAJE_CERRADA || m === MENSAJE_SIN_FIRMA ? m : 'Intentá de nuevo.', tipo: 'error' });
+      void avisar({ titulo: 'No se pudo guardar', mensaje: m === MENSAJE_CERRADA || m === MENSAJE_SIN_FIRMA ? m : 'Intenta de nuevo.', tipo: 'error' });
     } finally {
       setGuardando(false);
     }
@@ -93,7 +93,7 @@ export default function NuevoAdelanto() {
       <Pantalla encabezado={encabezado}>
         <Aviso
           titulo={cerrada ? 'Semana cerrada' : 'Todavía no hay trabajadores'}
-          mensaje={cerrada ? MENSAJE_CERRADA : 'Registrá a tu cuadrilla para anotar adelantos.'}
+          mensaje={cerrada ? MENSAJE_CERRADA : 'Registra a tu cuadrilla para anotar adelantos.'}
           imagen={cerrada ? imagenes.ilustraciones.planillaCerrada : imagenes.vacios.trabajadores}
           accion="Volver"
           onAccion={volver}
@@ -129,7 +129,7 @@ export default function NuevoAdelanto() {
 
         <Aparece indice={1}>
           <Hoja relleno={espacios.l} style={{ gap: espacios.m }}>
-            <TituloSeccion titulo="Trabajador" subtitulo={trabajador ? `${nombreOficio(trabajador.oficio)} · Bs ${trabajador.jornal_diario}/día` : 'Elegí de la lista'} accion={trabajador ? 'Cambiar' : undefined} onAccion={() => setElegido(null)} />
+            <TituloSeccion titulo="Trabajador" subtitulo={trabajador ? `${nombreOficio(trabajador.oficio)} · Bs ${trabajador.jornal_diario}/día` : 'Elige de la lista'} accion={trabajador ? 'Cambiar' : undefined} onAccion={() => setElegido(null)} />
             {trabajador ? (
               <OpcionHoja icono="person" imagen={imagenOficio(trabajador.oficio)} texto={trabajador.nombre} detalle="Elegido" elegida />
             ) : (

@@ -21,7 +21,7 @@ describe('trabajador (RB-01)', () => {
   it('marca los campos con problemas', () => {
     expect(validarTrabajador({ nombre: '', telefono: '12', jornal: '', documento: '' })).toEqual({
       nombre: CAMPO_VACIO,
-      telefono: 'Escribí un teléfono de 7 a 12 dígitos',
+      telefono: 'Escribe un teléfono de 7 a 12 dígitos',
       jornal: CAMPO_VACIO,
     });
     expect(validarTrabajador({ nombre: 'Juan Mamani', telefono: '712 34 567', jornal: '150', documento: '6234501 SC' })).toEqual({});

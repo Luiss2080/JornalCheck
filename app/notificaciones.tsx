@@ -116,7 +116,7 @@ export default function Notificaciones() {
       ) : visibles.length === 0 ? (
         <Aparece indice={1}>
           <Aviso
-            titulo={filtro === 'sin_leer' ? 'No tenés avisos sin leer' : 'No hay avisos'}
+            titulo={filtro === 'sin_leer' ? 'No tienes avisos sin leer' : 'No hay avisos'}
             mensaje="Te avisamos cuando la semana esté por cerrar, falte marcar una cuadrilla o haya un adelanto nuevo."
             imagen={imagenes.vacios.avisos}
             accion={filtro === 'todas' ? undefined : 'Ver todos'}
@@ -166,7 +166,7 @@ export default function Notificaciones() {
           </Aparece>
         ))
       )}
-      {visibles.length > 0 ? <Text style={estilos.ayuda}>Deslizá un aviso a la izquierda o mantenelo presionado para ver más opciones.</Text> : null}
+      {visibles.length > 0 ? <Text style={estilos.ayuda}>Desliza un aviso a la izquierda o mantenlo presionado para ver más opciones.</Text> : null}
     </Pantalla>
   );
 }

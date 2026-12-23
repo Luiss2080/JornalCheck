@@ -142,7 +142,7 @@ describe('favoritos', () => {
 describe('reportes', () => {
   it('valida, crea y sigue el estado con un aviso por cambio', async () => {
     const { db } = await escenario();
-    expect(validarReporte('', 'corto')).toEqual({ tema: 'Elegí un tema', detalle: 'Contá qué pasó en al menos 10 caracteres' });
+    expect(validarReporte('', 'corto')).toEqual({ tema: 'Elige un tema', detalle: 'Cuenta qué pasó en al menos 10 caracteres' });
     await expect(crearReporte(db, { tema: 'Asistencia', detalle: 'corto' })).rejects.toThrow('al menos 10');
     const id = await crearReporte(db, { tema: 'Asistencia', detalle: 'La foto de Juan no se guardó', creadoPor: 'Marcos' });
     expect((await listarReportes(db))[0]).toMatchObject({ id, estado: 'abierto', creado_por: 'Marcos' });

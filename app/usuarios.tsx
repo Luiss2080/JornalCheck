@@ -52,7 +52,7 @@ export default function Usuarios() {
       void avisar({ titulo: 'Capataz creado', mensaje: `Ya puede entrar con el usuario «${form.usuario.trim().toLowerCase()}» en este teléfono.`, tipo: 'exito' });
     } catch (err) {
       if (err instanceof Error && err.message === MENSAJE_USUARIO_EXISTE) setErrores({ usuario: MENSAJE_USUARIO_EXISTE });
-      else void avisar({ titulo: 'No se pudo crear', mensaje: 'Intentá de nuevo.', tipo: 'error' });
+      else void avisar({ titulo: 'No se pudo crear', mensaje: 'Intenta de nuevo.', tipo: 'error' });
     } finally {
       setGuardando(false);
     }
@@ -81,7 +81,7 @@ export default function Usuarios() {
     await cambiarClaveUsuario(cuentas, elegido.id, claveNueva);
     setElegido(null);
     setClaveNueva('');
-    void avisar({ titulo: 'Contraseña cambiada', mensaje: 'Pasale la contraseña nueva en persona.', tipo: 'exito' });
+    void avisar({ titulo: 'Contraseña cambiada', mensaje: 'Pásale la contraseña nueva en persona.', tipo: 'exito' });
   }
 
   const abrirNuevo = () => {
@@ -111,7 +111,7 @@ export default function Usuarios() {
                   {i > 0 ? <Separador /> : null}
                   <OpcionHoja
                     icono={u.rol === 'capataz' ? 'construct' : 'briefcase'}
-                    texto={u.id === yo?.id ? `${u.nombre} (vos)` : u.nombre}
+                    texto={u.id === yo?.id ? `${u.nombre} (tú)` : u.nombre}
                     detalle={`@${u.usuario} · ${NOMBRE_ROL[u.rol]}`}
                     derecha={u.activo ? <Insignia texto="Activo" tono="exito" /> : <Insignia texto="Inactivo" tono="neutro" />}
                     onPress={
@@ -129,7 +129,7 @@ export default function Usuarios() {
             </Hoja>
           </Aparece>
           {otros.length === 0 ? (
-            <Aviso titulo="Todavía no hay capataces" mensaje="Creá una cuenta para cada capataz: marcan asistencia y registran adelantos, pero no ven la planilla ni los ajustes." imagen={imagenes.vacios.usuarios} accion="Crear capataz" iconoAccion="person-add" onAccion={abrirNuevo} />
+            <Aviso titulo="Todavía no hay capataces" mensaje="Crea una cuenta para cada capataz: marcan asistencia y registran adelantos, pero no ven la planilla ni los ajustes." imagen={imagenes.vacios.usuarios} accion="Crear capataz" iconoAccion="person-add" onAccion={abrirNuevo} />
           ) : (
             <Aparece indice={1} style={{ gap: espacios.m }}>
               <TituloSeccion titulo="Qué puede hacer un capataz" subtitulo="Marcar asistencia, registrar adelantos firmados y ver el personal" />

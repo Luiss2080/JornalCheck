@@ -1,4 +1,4 @@
-// Cada elemento es una migración. Para cambiar el esquema, AGREGÁ uno nuevo al final;
+// Cada elemento es una migración. Para cambiar el esquema, AGREGA uno nuevo al final;
 // nunca edites uno ya publicado.
 export const MIGRACIONES: string[] = [
   `CREATE TABLE obras (id INTEGER PRIMARY KEY AUTOINCREMENT, nombre TEXT NOT NULL, direccion TEXT);

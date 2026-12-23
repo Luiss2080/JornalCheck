@@ -33,7 +33,7 @@ export default function Registro() {
       >
         <Aparece>
           <Hoja relleno={espacios.xl} style={{ gap: espacios.l }}>
-            <TituloSeccion titulo="Tus datos" subtitulo="Después podés crear cuentas para tus capataces" />
+            <TituloSeccion titulo="Tus datos" subtitulo="Después puedes crear cuentas para tus capataces" />
             <Campo etiqueta="Nombre completo" icono="person" placeholder="Ej.: Rodrigo Suárez" value={nombre} onChangeText={setNombre} error={errores.nombre} autoCapitalize="words" />
             <Campo
               etiqueta="Usuario"
@@ -43,14 +43,14 @@ export default function Registro() {
               onChangeText={setUsuario}
               error={errores.usuario}
               autoCapitalize="none"
-              ayuda="Sin espacios ni tildes. Lo usás para entrar."
+              ayuda="Sin espacios ni tildes. Lo usas para entrar."
             />
             <Campo etiqueta="Contraseña" icono="lock-closed" placeholder="Mínimo 6 caracteres" secreto value={clave} onChangeText={setClave} error={errores.clave} />
-            <Campo etiqueta="Repetir contraseña" icono="shield-checkmark" placeholder="Escribila de nuevo" secreto value={repetir} onChangeText={setRepetir} error={errores.repetir} onSubmitEditing={enviar} />
+            <Campo etiqueta="Repetir contraseña" icono="shield-checkmark" placeholder="Escríbela de nuevo" secreto value={repetir} onChangeText={setRepetir} error={errores.repetir} onSubmitEditing={enviar} />
             {errores.general ? <Text style={estilos.error}>{errores.general}</Text> : null}
             <BotonDegradado texto="Crear cuenta y entrar" icono="person-add-outline" onPress={enviar} cargando={enviando} />
             <View style={estilos.nota}>
-              <Text style={estilos.notaTexto}>La cuenta y los datos quedan solo en este teléfono. Hacé respaldos desde Ajustes.</Text>
+              <Text style={estilos.notaTexto}>La cuenta y los datos quedan solo en este teléfono. Haz respaldos desde Ajustes.</Text>
             </View>
           </Hoja>
         </Aparece>

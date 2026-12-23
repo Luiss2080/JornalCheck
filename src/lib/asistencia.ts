@@ -53,8 +53,8 @@ export type DatosMarcado = {
 
 /** Validación antes de guardar: al menos un trabajador y la foto de la cuadrilla (o la excepción aceptada). */
 export function validarMarcado({ seleccionados, foto, sinFotoAceptado }: DatosMarcado): string | null {
-  if (seleccionados <= 0) return 'Elegí al menos un trabajador sin marcar';
-  if (!foto && !sinFotoAceptado) return 'Tomá la foto de la cuadrilla para marcar';
+  if (seleccionados <= 0) return 'Elige al menos un trabajador sin marcar';
+  if (!foto && !sinFotoAceptado) return 'Toma la foto de la cuadrilla para marcar';
   return null;
 }
 
