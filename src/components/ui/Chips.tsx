@@ -1,8 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { colores } from '../../theme';
-import { espacios, fuentes, neutros, radios } from '../../ui/tokens';
 import { Text } from '../Texto';
 import { Pulsa } from './Pulsa';
 
@@ -20,7 +19,7 @@ type Props<T> = {
 /** Fila de chips en píldora que pasa a la línea siguiente si no caben (filtros, opciones). */
 export function Chips<T extends string | number>({ opciones, valor, onCambiar, etiqueta }: Props<T>) {
   return (
-    <View style={estilos.fila} accessibilityRole="radiogroup" accessibilityLabel={etiqueta}>
+    <View className="flex-row flex-wrap gap-[8px]" accessibilityRole="radiogroup" accessibilityLabel={etiqueta}>
       {opciones.map((o) => {
         const activo = o.valor === valor;
         return (
@@ -30,13 +29,13 @@ export function Chips<T extends string | number>({ opciones, valor, onCambiar, e
             accessibilityState={{ selected: activo }}
             accessibilityLabel={o.texto}
             onPress={() => onCambiar(o.valor)}
-            style={[estilos.chip, activo && estilos.activo]}
+            className={`min-h-[40px] px-[14px] rounded-pildora border-[1.5px] flex-row items-center gap-[6px] ${activo ? 'bg-secundario border-secundario' : 'bg-white border-linea'}`}
           >
             {o.icono ? <Ionicons name={o.icono} size={16} color={activo ? colores.blanco : colores.secundario} /> : null}
-            <Text style={[estilos.texto, activo && estilos.textoActivo]}>{o.texto}</Text>
+            <Text className={`text-[14px] font-negrita ${activo ? 'text-white' : 'text-tinta'}`}>{o.texto}</Text>
             {o.contador != null ? (
-              <View style={[estilos.contador, activo && estilos.contadorActivo]}>
-                <Text style={[estilos.contadorTexto, activo && { color: colores.secundario }]}>{o.contador}</Text>
+              <View className={`min-w-[22px] h-[22px] rounded-[11px] px-[6px] items-center justify-center ${activo ? 'bg-white' : 'bg-crema'}`}>
+                <Text className="text-[12px] font-extra text-secundario" style={activo && { color: colores.secundario }}>{o.contador}</Text>
               </View>
             ) : null}
           </Pulsa>
@@ -45,24 +44,3 @@ export function Chips<T extends string | number>({ opciones, valor, onCambiar, e
     </View>
   );
 }
-
-const estilos = StyleSheet.create({
-  fila: { flexDirection: 'row', flexWrap: 'wrap', gap: espacios.s },
-  chip: {
-    minHeight: 40,
-    paddingHorizontal: 14,
-    borderRadius: radios.pildora,
-    backgroundColor: neutros.blanco,
-    borderWidth: 1.5,
-    borderColor: neutros.linea,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  activo: { backgroundColor: colores.secundario, borderColor: colores.secundario },
-  texto: { fontSize: 14, fontFamily: fuentes.negrita, color: neutros.tinta },
-  textoActivo: { color: colores.blanco },
-  contador: { minWidth: 22, height: 22, borderRadius: 11, paddingHorizontal: 6, backgroundColor: colores.crema, alignItems: 'center', justifyContent: 'center' },
-  contadorActivo: { backgroundColor: colores.blanco },
-  contadorTexto: { fontSize: 12, fontFamily: fuentes.extra, color: colores.secundario },
-});
