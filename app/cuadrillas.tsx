@@ -17,8 +17,7 @@ import {
   HojaApp,
   Insignia,
   OpcionHoja,
-  Pantalla,
-  Separador,
+  ListaHojas, Pantalla,
   TituloSeccion,
   useDialogos,
 } from '../src/components/ui';
@@ -104,10 +103,9 @@ export default function Cuadrillas() {
       ) : (
         <>
           <Aparece>
-            <Hoja relleno={espacios.m}>
+            <ListaHojas>
               {cuadrillas.map((c, i) => (
                 <View key={c.id}>
-                  {i > 0 ? <Separador /> : null}
                   <OpcionHoja
                     icono="people"
                     texto={c.nombre}
@@ -117,7 +115,7 @@ export default function Cuadrillas() {
                   />
                 </View>
               ))}
-            </Hoja>
+            </ListaHojas>
           </Aparece>
           <Aparece indice={1} style={{ gap: espacios.m }}>
             <TituloSeccion titulo="¿Cómo se arma una cuadrilla?" />

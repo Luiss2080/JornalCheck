@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { RefreshControl, StyleSheet, View } from 'react-native';
 
 import { Text } from '../src/components/Texto';
-import { Aparece, Aviso, BotonRedondo, Buscador, Cargando, Chips, EncabezadoApp, Hoja, Insignia, OpcionHoja, Pantalla, Separador, useDialogos } from '../src/components/ui';
+import { Aparece, Aviso, BotonRedondo, Buscador, Cargando, Chips, EncabezadoApp, Insignia, OpcionHoja, ListaHojas, Pantalla, useDialogos } from '../src/components/ui';
 import { historial, type FiltroHistorial, type Movimiento, type OrdenHistorial } from '../src/db/extras';
 import { compartirTexto } from '../src/lib/archivos';
 import { aCSV } from '../src/lib/csv';
@@ -126,10 +126,9 @@ export default function Historial() {
         grupos.map((g, gi) => (
           <Aparece key={g.fecha || 'todos'} indice={Math.min(gi + 1, 6)} style={{ gap: espacios.s }}>
             {g.fecha ? <Text style={estilos.grupo}>{tituloFecha(g.fecha, hoy)}</Text> : null}
-            <Hoja relleno={espacios.m}>
+            <ListaHojas>
               {g.items.map((m, i) => (
                 <View key={m.clave}>
-                  {i > 0 ? <Separador /> : null}
                   <OpcionHoja
                     icono={m.tipo === 'asistencia' ? 'camera' : m.tipo === 'adelanto' ? 'cash' : 'remove-circle'}
                     texto={m.nombre}
@@ -149,7 +148,7 @@ export default function Historial() {
                   />
                 </View>
               ))}
-            </Hoja>
+            </ListaHojas>
           </Aparece>
         ))
       )}

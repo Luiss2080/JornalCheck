@@ -3,7 +3,7 @@ import { useCallback, useState } from 'react';
 import { View } from 'react-native';
 
 import { useSesion } from '../src/auth';
-import { Aparece, Aviso, BotonDegradado, BotonRedondo, Campo, Cargando, EncabezadoApp, Hoja, HojaApp, Insignia, OpcionHoja, Pantalla, Separador, TituloSeccion, useDialogos } from '../src/components/ui';
+import { Aparece, Aviso, BotonDegradado, BotonRedondo, Campo, Cargando, EncabezadoApp, HojaApp, Insignia, OpcionHoja, ListaHojas, Pantalla, TituloSeccion, useDialogos } from '../src/components/ui';
 import { cambiarActivoUsuario, cambiarClaveUsuario, crearUsuario, listarUsuarios, MENSAJE_USUARIO_EXISTE, type Usuario } from '../src/db/cuentas';
 import { NOMBRE_ROL, validarClave, validarUsuario } from '../src/lib/roles';
 import { validarNombre } from '../src/lib/validacion';
@@ -105,10 +105,9 @@ export default function Usuarios() {
       ) : (
         <>
           <Aparece>
-            <Hoja relleno={espacios.m}>
+            <ListaHojas>
               {lista.map((u, i) => (
                 <View key={u.id}>
-                  {i > 0 ? <Separador /> : null}
                   <OpcionHoja
                     icono={u.rol === 'capataz' ? 'construct' : 'briefcase'}
                     texto={u.id === yo?.id ? `${u.nombre} (tú)` : u.nombre}
@@ -126,7 +125,7 @@ export default function Usuarios() {
                   />
                 </View>
               ))}
-            </Hoja>
+            </ListaHojas>
           </Aparece>
           {otros.length === 0 ? (
             <Aviso titulo="Todavía no hay capataces" mensaje="Crea una cuenta para cada capataz: marcan asistencia y registran adelantos, pero no ven la planilla ni los ajustes." imagen={imagenes.vacios.usuarios} accion="Crear capataz" iconoAccion="person-add" onAccion={abrirNuevo} />

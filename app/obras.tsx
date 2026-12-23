@@ -11,12 +11,10 @@ import {
   Campo,
   Cargando,
   EncabezadoApp,
-  Hoja,
   HojaApp,
   Insignia,
   OpcionHoja,
-  Pantalla,
-  Separador,
+  ListaHojas, Pantalla,
   TituloSeccion,
   useDialogos,
 } from '../src/components/ui';
@@ -95,10 +93,9 @@ export default function Obras() {
       ) : (
         <>
           <Aparece>
-            <Hoja relleno={espacios.m}>
+            <ListaHojas>
               {obras.map((o, i) => (
                 <View key={o.id}>
-                  {i > 0 ? <Separador /> : null}
                   <OpcionHoja
                     icono="business"
                     texto={o.nombre}
@@ -108,7 +105,7 @@ export default function Obras() {
                   />
                 </View>
               ))}
-            </Hoja>
+            </ListaHojas>
           </Aparece>
           <Aparece indice={1} style={{ gap: espacios.m }}>
             <TituloSeccion titulo="Cuadrillas" subtitulo="Asigna cada cuadrilla a su obra" accion="Ver cuadrillas" onAccion={() => router.push('/cuadrillas')} />

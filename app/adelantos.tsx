@@ -19,8 +19,7 @@ import {
   HojaApp,
   Insignia,
   OpcionHoja,
-  Pantalla,
-  Separador,
+  ListaHojas, Pantalla,
   TituloSeccion,
   useDialogos,
 } from '../src/components/ui';
@@ -133,10 +132,9 @@ export default function Adelantos() {
                 onAccion={() => router.push('/adelanto')}
               />
             ) : (
-              <Hoja relleno={espacios.m}>
+              <ListaHojas>
                 {visibles.map((a, i) => (
                   <View key={a.id}>
-                    {i > 0 ? <Separador /> : null}
                     <OpcionHoja
                       icono={a.tipo === 'descuento' ? 'remove-circle' : 'create'}
                       texto={a.nombre}
@@ -146,7 +144,7 @@ export default function Adelantos() {
                     />
                   </View>
                 ))}
-              </Hoja>
+              </ListaHojas>
             )}
           </Aparece>
         </>

@@ -15,8 +15,7 @@ import {
   Hoja,
   Insignia,
   OpcionHoja,
-  Pantalla,
-  Separador,
+  ListaHojas, Pantalla,
   TituloSeccion,
   type OpcionChip,
 } from '../src/components/ui';
@@ -118,10 +117,9 @@ export default function Trabajadores() {
             {visibles.length === 0 ? (
               <Aviso titulo="Sin resultados" mensaje={busqueda ? `No hay nadie que coincida con «${busqueda}».` : 'No hay trabajadores en este filtro.'} imagen={imagenes.vacios.busqueda} accion={busqueda ? 'Borrar búsqueda' : undefined} onAccion={() => setBusqueda('')} />
             ) : (
-              <Hoja relleno={espacios.m}>
+              <ListaHojas>
                 {visibles.map((f, i) => (
                   <View key={f.id}>
-                    {i > 0 ? <Separador /> : null}
                     <OpcionHoja
                       icono="person"
                       imagen={imagenOficio(f.oficio)}
@@ -132,7 +130,7 @@ export default function Trabajadores() {
                     />
                   </View>
                 ))}
-              </Hoja>
+              </ListaHojas>
             )}
           </Aparece>
         </>
