@@ -124,9 +124,11 @@ export type Preferencias = {
   texto: number;
   /** Tema: claro, oscuro o el del sistema. */
   tema: ModoTema;
+  /** Recordatorios del sistema (notificaciones locales del teléfono). */
+  recordatorios: boolean;
 };
 
-export const PREFERENCIAS_BASE: Preferencias = { avisosApagados: [], texto: 1, tema: 'claro' };
+export const PREFERENCIAS_BASE: Preferencias = { avisosApagados: [], texto: 1, tema: 'claro', recordatorios: false };
 export const ESCALAS_TEXTO = [
   { valor: 1, texto: 'Normal' },
   { valor: 1.15, texto: 'Grande' },
@@ -141,6 +143,7 @@ export async function leerPreferencias(db: SQLiteDatabase, usuarioId: number): P
     avisosApagados: (mapa.get('avisos_apagados') ?? '').split(',').filter(Boolean),
     texto: ESCALAS_TEXTO.some((e) => e.valor === escala) ? escala : 1,
     tema: esModoTema(mapa.get('tema')) ? (mapa.get('tema') as ModoTema) : PREFERENCIAS_BASE.tema,
+    recordatorios: mapa.get('recordatorios') === '1',
   };
 }
 
@@ -149,6 +152,7 @@ export async function guardarPreferencias(db: SQLiteDatabase, usuarioId: number,
     ['avisos_apagados', p.avisosApagados.join(',')],
     ['texto', String(p.texto)],
     ['tema', p.tema],
+    ['recordatorios', p.recordatorios ? '1' : '0'],
   ];
   for (const [clave, valor] of pares) {
     await db.runAsync(

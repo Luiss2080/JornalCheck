@@ -8,6 +8,7 @@ import { Aparece, Chips, EncabezadoApp, Hoja, Interruptor, Pantalla, Separador, 
 import { ESCALAS_TEXTO } from '../src/db/cuentas';
 import { TIPOS, TIPOS_AVISO, type TipoAviso } from '../src/db/extras';
 import { espacios } from '../src/ui/tokens';
+import { AVISOS_DEL_SISTEMA, pedirPermisoAvisos } from '../src/lib/notificaciones';
 import { MODOS_TEMA, useTema } from '../src/ui/tema';
 
 export default function Preferencias() {
@@ -23,6 +24,15 @@ export default function Preferencias() {
     toast({ texto: `${TIPOS_AVISO[tipo].texto}: ${encendido ? 'encendido' : 'apagado'}`, icono: encendido ? 'notifications' : 'notifications-off' });
   }
 
+  async function alternarRecordatorios(encendido: boolean) {
+    if (encendido && !(await pedirPermisoAvisos())) {
+      toast({ texto: 'Sin permiso para avisar: actívalo en los ajustes del teléfono', icono: 'notifications-off' });
+      return;
+    }
+    void cambiarPreferencias({ ...preferencias, recordatorios: encendido });
+    toast({ texto: encendido ? 'Recordatorios encendidos' : 'Recordatorios apagados', icono: encendido ? 'alarm' : 'notifications-off' });
+  }
+
   const encabezado = <EncabezadoApp titulo="Preferencias" subtitulo="Se guardan para tu cuenta" onAtras={() => router.back()} />;
 
   return (
@@ -36,6 +46,18 @@ export default function Preferencias() {
               <Interruptor icono={TIPOS_AVISO[t].icono as keyof typeof Ionicons.glyphMap} texto={TIPOS_AVISO[t].texto} detalle={TIPOS_AVISO[t].detalle} valor={!preferencias.avisosApagados.includes(t)} onCambiar={(v) => alternar(t, v)} />
             </View>
           ))}
+          {AVISOS_DEL_SISTEMA ? (
+            <View>
+              <Separador />
+              <Interruptor
+                icono="alarm"
+                texto="Recordatorios en el teléfono"
+                detalle={puede('ver_planilla') ? 'Asistencia a las 9:00 y cierre de semana el viernes a las 17:00' : 'Marcar la asistencia a las 9:00'}
+                valor={preferencias.recordatorios}
+                onCambiar={(v) => void alternarRecordatorios(v)}
+              />
+            </View>
+          ) : null}
         </Hoja>
       </Aparece>
 

@@ -21,6 +21,8 @@ import {
   verificarCredenciales,
   type Usuario,
 } from './db/cuentas';
+import { programarRecordatorios } from './lib/notificaciones';
+import { planRecordatorios } from './lib/recordatorios';
 import { aplicarTema, type ModoTema } from './ui/tema';
 import { NOMBRE_ROL, puede, validarClave, validarUsuario, type Accion } from './lib/roles';
 
@@ -87,6 +89,16 @@ export function SesionProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     aplicarTema(tema);
   }, [tema]);
+
+  // Recordatorios del teléfono: se reprograman al cambiar de cuenta o de preferencias; sin sesión, ninguno.
+  const listos = !!usuario && preferenciasDe === usuario.id;
+  const plan = JSON.stringify(
+    listos ? planRecordatorios({ encendidos: preferencias.recordatorios, contratista: puede(usuario.rol, 'ver_planilla'), avisosApagados: preferencias.avisosApagados }) : [],
+  );
+  useEffect(() => {
+    if (cargando) return;
+    programarRecordatorios(JSON.parse(plan)).catch(console.error);
+  }, [plan, cargando]);
 
   useEffect(() => {
     (async () => {
