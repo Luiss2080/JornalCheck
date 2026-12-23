@@ -7,6 +7,7 @@ import {
   cambiarClaveUsuario,
   crearUsuario,
   editarPerfil,
+  entrarConLimite,
   guardarPreferencias,
   guardarSesion,
   leerPreferencias,
@@ -66,6 +67,20 @@ describe('cuentas locales con rol', () => {
     await guardarSesion(db, null);
     expect(await leerSesion(db)).toBeNull();
     expect(await listarUsuarios(db, 'demo')).toHaveLength(1);
+  });
+});
+
+describe('límite de intentos', () => {
+  it('bloquea 60 s tras 5 contraseñas malas y limpia el contador al entrar bien', async () => {
+    const db = base();
+    await crearUsuario(db, { usuario: 'capataz', nombre: 'Marcos', rol: 'capataz', empresa: 'demo', clave: 'obra2026' });
+    const t = 5_000_000;
+    for (let i = 0; i < 4; i++) expect(await entrarConLimite(db, 'capataz', 'mala', t)).toEqual({ ok: false, error: 'Usuario o contraseña incorrectos' });
+    expect(await entrarConLimite(db, 'Capataz', 'mala', t)).toEqual({ ok: false, error: 'Demasiados intentos. Espera 60 s y vuelve a probar' });
+    // Bloqueado, ni la clave buena entra.
+    expect(await entrarConLimite(db, 'capataz', 'obra2026', t + 10_000)).toEqual({ ok: false, error: 'Demasiados intentos. Espera 50 s y vuelve a probar' });
+    expect(await entrarConLimite(db, 'capataz', 'obra2026', t + 60_000)).toMatchObject({ ok: true });
+    expect(await db.getFirstAsync("SELECT COUNT(*) AS n FROM sesion WHERE clave LIKE 'intentos:%'")).toEqual({ n: 0 });
   });
 });
 

@@ -1,6 +1,7 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { generarSal, hashClave } from '../lib/hash';
+import { leerIntentos, mensajeBloqueo, segundosBloqueo, SIN_FALLOS, sumarFallo } from '../lib/intentos';
 import { esRol, type Rol } from '../lib/roles';
 
 export type Usuario = { id: number; usuario: string; nombre: string; rol: Rol; empresa: string; activo: number; avatar?: string | null };
@@ -45,6 +46,33 @@ export async function crearUsuario(
     new Date().toISOString(),
   );
   return r.lastInsertRowId;
+}
+
+const claveIntentos = (usuario: string) => `intentos:${usuario.trim().toLowerCase()}`;
+
+async function guardarIntentos(db: SQLiteDatabase, usuario: string, valor: string | null): Promise<void> {
+  if (valor == null) await db.runAsync('DELETE FROM sesion WHERE clave = ?', claveIntentos(usuario));
+  else await db.runAsync('INSERT INTO sesion (clave, valor) VALUES (?, ?) ON CONFLICT(clave) DO UPDATE SET valor = excluded.valor', claveIntentos(usuario), valor);
+}
+
+/**
+ * Acceso con límite de intentos: tras 5 contraseñas incorrectas seguidas para un mismo usuario hay que esperar
+ * 60 s. El contador vive en la base de cuentas (sobrevive a cerrar la app) y se limpia al entrar bien.
+ */
+export async function entrarConLimite(db: SQLiteDatabase, usuario: string, clave: string, ahora = Date.now()): Promise<{ ok: true; usuario: Usuario } | { ok: false; error: string }> {
+  const fila = await db.getFirstAsync<{ valor: string }>('SELECT valor FROM sesion WHERE clave = ?', claveIntentos(usuario));
+  const estado = fila ? leerIntentos(fila.valor) : SIN_FALLOS;
+  const espera = segundosBloqueo(estado, ahora);
+  if (espera) return { ok: false, error: mensajeBloqueo(espera) };
+  const r = await verificarCredenciales(db, usuario, clave);
+  if (r.ok) {
+    if (fila) await guardarIntentos(db, usuario, null);
+    return r;
+  }
+  const nuevo = sumarFallo(estado, ahora);
+  await guardarIntentos(db, usuario, JSON.stringify(nuevo));
+  const bloqueo = segundosBloqueo(nuevo, ahora);
+  return bloqueo ? { ok: false, error: mensajeBloqueo(bloqueo) } : r;
 }
 
 /** Devuelve el usuario si la contraseña coincide y la cuenta está activa; si no, el motivo. */

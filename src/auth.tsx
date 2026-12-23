@@ -15,6 +15,7 @@ import {
   leerSesion,
   MENSAJE_USUARIO_EXISTE,
   obtenerUsuario,
+  entrarConLimite,
   verificarCredenciales,
   type Usuario,
 } from './db/cuentas';
@@ -90,7 +91,7 @@ export function SesionProvider({ children }: { children: ReactNode }) {
       if (!nombre.trim()) return { ok: false, error: 'Completa este campo', campo: 'usuario' };
       if (!clave) return { ok: false, error: 'Completa este campo', campo: 'clave' };
       try {
-        const r = await verificarCredenciales(db, nombre, clave);
+        const r = await entrarConLimite(db, nombre, clave);
         if (!r.ok) return r;
         await guardarSesion(db, recordar ? r.usuario.id : null);
         setUsuario(r.usuario);
