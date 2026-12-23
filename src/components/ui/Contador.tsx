@@ -8,6 +8,7 @@ type Props = {
   /** Cómo se muestra el número (por ejemplo formatearMonto). */
   formato?: (n: number) => string;
   style?: StyleProp<TextStyle>;
+  className?: string;
   decimales?: number;
   duracion?: number;
   numberOfLines?: number;
