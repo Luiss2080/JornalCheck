@@ -7,6 +7,7 @@ import { useSesion } from '../src/auth';
 import {
   Aparece,
   Aviso,
+  BotonDegradado,
   BotonRedondo,
   Buscador,
   Cargando,
@@ -20,6 +21,7 @@ import {
   type OpcionChip,
 } from '../src/components/ui';
 import { listarCuadrillas, listarFichas, type Cuadrilla, type TrabajadorFicha } from '../src/db/consultas';
+import { paginar, POR_PAGINA } from '../src/lib/listas';
 import { nombreOficio } from '../src/ui/estados';
 import { imagenes, imagenOficio } from '../src/ui/imagenes';
 import { espacios } from '../src/ui/tokens';
@@ -36,6 +38,7 @@ export default function Trabajadores() {
   const [busqueda, setBusqueda] = useState('');
   const [filtro, setFiltro] = useState<Filtro>('todos');
   const [error, setError] = useState(false);
+  const [paginas, setPaginas] = useState(1);
 
   const cargar = useCallback(async () => {
     try {
@@ -64,6 +67,17 @@ export default function Trabajadores() {
       return !q || normalizar(`${f.nombre} ${nombreOficio(f.oficio)} ${f.cuadrilla ?? ''} ${f.documento ?? ''}`).includes(q);
     });
   }, [fichas, busqueda, filtro]);
+
+  // Con muchas personas la lista se pinta de a 50; al buscar o filtrar vuelve a la primera página.
+  const { visibles: pagina, quedan } = paginar(visibles, paginas);
+  const cambiarBusqueda = (t: string) => {
+    setBusqueda(t);
+    setPaginas(1);
+  };
+  const cambiarFiltro = (f: Filtro) => {
+    setFiltro(f);
+    setPaginas(1);
+  };
 
   const activos = (fichas ?? []).filter((f) => f.activo).length;
   const bajas = (fichas ?? []).length - activos;
@@ -108,8 +122,8 @@ export default function Trabajadores() {
         <>
           <Aparece>
             <Hoja relleno={espacios.l} style={{ gap: espacios.m }}>
-              <Buscador valor={busqueda} onCambiar={setBusqueda} placeholder="Buscar por nombre, oficio o CI" />
-              <Chips opciones={chips} valor={filtro} onCambiar={setFiltro} etiqueta="Filtrar por cuadrilla" />
+              <Buscador valor={busqueda} onCambiar={cambiarBusqueda} placeholder="Buscar por nombre, oficio o CI" />
+              <Chips opciones={chips} valor={filtro} onCambiar={cambiarFiltro} etiqueta="Filtrar por cuadrilla" />
             </Hoja>
           </Aparece>
           <Aparece indice={1} style={{ gap: espacios.m }}>
@@ -118,7 +132,7 @@ export default function Trabajadores() {
               <Aviso titulo="Sin resultados" mensaje={busqueda ? `No hay nadie que coincida con «${busqueda}».` : 'No hay trabajadores en este filtro.'} imagen={imagenes.vacios.busqueda} accion={busqueda ? 'Borrar búsqueda' : undefined} onAccion={() => setBusqueda('')} />
             ) : (
               <ListaHojas>
-                {visibles.map((f, i) => (
+                {pagina.map((f) => (
                   <View key={f.id}>
                     <OpcionHoja
                       icono="person"
@@ -132,6 +146,7 @@ export default function Trabajadores() {
                 ))}
               </ListaHojas>
             )}
+            {quedan > 0 ? <BotonDegradado texto={`Ver ${Math.min(quedan, POR_PAGINA)} más (quedan ${quedan})`} icono="chevron-down" variante="contorno" onPress={() => setPaginas((p) => p + 1)} /> : null}
           </Aparece>
         </>
       )}
