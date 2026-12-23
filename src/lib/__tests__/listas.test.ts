@@ -1,4 +1,4 @@
-import { agruparPorFecha, porcentaje, sumarPorObra, tituloFecha } from '../listas';
+import { agruparPorFecha, paginar, porcentaje, sumarPorObra, tituloFecha } from '../listas';
 
 describe('listas', () => {
   it('agrupa por fecha sin cambiar el orden', () => {
@@ -39,5 +39,17 @@ describe('listas', () => {
   it('calcula porcentajes sin dividir por cero', () => {
     expect(porcentaje(1, 4)).toBe(25);
     expect(porcentaje(3, 0)).toBe(0);
+  });
+});
+
+describe('paginar (listas fluidas con 1.000 registros)', () => {
+  const mil = Array.from({ length: 1000 }, (_, i) => i);
+  it('muestra de a 50 y cuenta las que quedan', () => {
+    expect(paginar(mil, 1)).toMatchObject({ quedan: 950 });
+    expect(paginar(mil, 1).visibles).toHaveLength(50);
+    expect(paginar(mil, 3).visibles.at(-1)).toBe(149);
+    expect(paginar(mil, 20)).toMatchObject({ quedan: 0 });
+    expect(paginar(mil, 0).visibles).toHaveLength(50);
+    expect(paginar([1, 2], 1)).toEqual({ visibles: [1, 2], quedan: 0 });
   });
 });

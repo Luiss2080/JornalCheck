@@ -43,3 +43,12 @@ export function sumarPorObra(filas: MarcaCosto[], factor: number): { obra: strin
 export function porcentaje(parte: number, total: number): number {
   return total > 0 ? Math.round((parte / total) * 100) : 0;
 }
+
+/** Tamaño de página de las listas largas: se pintan de a 50 y se agregan más al pedirlo. */
+export const POR_PAGINA = 50;
+
+/** Primeras `paginas` páginas de la lista y cuántas filas quedan sin mostrar. */
+export function paginar<T>(filas: T[], paginas: number, porPagina = POR_PAGINA): { visibles: T[]; quedan: number } {
+  const n = Math.max(1, paginas) * porPagina;
+  return { visibles: filas.slice(0, n), quedan: Math.max(0, filas.length - n) };
+}
