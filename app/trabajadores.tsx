@@ -1,88 +1,142 @@
-import { Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
 import { router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { useCallback, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { useCallback, useMemo, useState } from 'react';
+import { View } from 'react-native';
 
-import { BotonDegradado } from '../src/components/BotonDegradado';
-import { BotonCabecera, Marco } from '../src/components/Marco';
-import { Tarjeta } from '../src/components/Tarjeta';
-import { Vacio } from '../src/components/Vacio';
-import { listarFichas, type TrabajadorFicha } from '../src/db/consultas';
-import { formatearMonto } from '../src/lib/format';
-import { imagenes } from '../src/ui/imagenes';
-import { colores, degradadoMarca } from '../src/theme';
-import { Text } from '../src/components/Texto';
+import { useSesion } from '../src/auth';
+import {
+  Aparece,
+  Aviso,
+  BotonRedondo,
+  Buscador,
+  Cargando,
+  Chips,
+  EncabezadoApp,
+  Hoja,
+  Insignia,
+  OpcionHoja,
+  Pantalla,
+  Separador,
+  TituloSeccion,
+  type OpcionChip,
+} from '../src/components/ui';
+import { listarCuadrillas, listarFichas, type Cuadrilla, type TrabajadorFicha } from '../src/db/consultas';
+import { nombreOficio } from '../src/ui/estados';
+import { imagenes, imagenOficio } from '../src/ui/imagenes';
+import { espacios } from '../src/ui/tokens';
+
+type Filtro = number | 'todos' | 'sin' | 'baja';
+
+const normalizar = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
 export default function Trabajadores() {
   const db = useSQLiteContext();
-  const [fichas, setFichas] = useState<TrabajadorFicha[]>([]);
-  const [cargado, setCargado] = useState(false);
+  const { puede } = useSesion();
+  const [fichas, setFichas] = useState<TrabajadorFicha[] | null>(null);
+  const [cuadrillas, setCuadrillas] = useState<Cuadrilla[]>([]);
+  const [busqueda, setBusqueda] = useState('');
+  const [filtro, setFiltro] = useState<Filtro>('todos');
+  const [error, setError] = useState(false);
+
+  const cargar = useCallback(async () => {
+    try {
+      setError(false);
+      const [f, c] = await Promise.all([listarFichas(db), listarCuadrillas(db)]);
+      setFichas(f);
+      setCuadrillas(c);
+    } catch (e) {
+      console.error(e);
+      setError(true);
+    }
+  }, [db]);
 
   useFocusEffect(
     useCallback(() => {
-      listarFichas(db).then((f) => {
-        setFichas(f);
-        setCargado(true);
-      });
-    }, [db]),
+      void cargar();
+    }, [cargar]),
   );
 
-  const activos = fichas.filter((f) => f.activo).length;
+  const visibles = useMemo(() => {
+    const q = normalizar(busqueda.trim());
+    return (fichas ?? []).filter((f) => {
+      if (filtro === 'baja' ? f.activo : !f.activo) return false;
+      if (typeof filtro === 'number' && f.cuadrilla_id !== filtro) return false;
+      if (filtro === 'sin' && f.cuadrilla_id != null) return false;
+      return !q || normalizar(`${f.nombre} ${nombreOficio(f.oficio)} ${f.cuadrilla ?? ''} ${f.documento ?? ''}`).includes(q);
+    });
+  }, [fichas, busqueda, filtro]);
+
+  const activos = (fichas ?? []).filter((f) => f.activo).length;
+  const bajas = (fichas ?? []).length - activos;
+  const chips: OpcionChip<Filtro>[] = [
+    { valor: 'todos', texto: 'Activos', contador: activos },
+    ...cuadrillas.map((c) => ({ valor: c.id as Filtro, texto: c.nombre, contador: c.miembros })),
+    ...((fichas ?? []).some((f) => f.activo && f.cuadrilla_id == null) ? [{ valor: 'sin' as Filtro, texto: 'Sin cuadrilla' }] : []),
+    ...(bajas ? [{ valor: 'baja' as Filtro, texto: 'De baja', contador: bajas }] : []),
+  ];
+
+  const encabezado = (
+    <EncabezadoApp
+      titulo="Personal"
+      subtitulo={fichas ? `${activos} trabajadores activos · ${cuadrillas.length} cuadrillas` : 'Cargando…'}
+      acciones={
+        puede('gestionar_personal') ? (
+          <>
+            <BotonRedondo icono="people-circle-outline" etiqueta="Cuadrillas" onPress={() => router.push('/cuadrillas')} />
+            <BotonRedondo icono="person-add" etiqueta="Agregar trabajador" onPress={() => router.push('/trabajador')} />
+          </>
+        ) : undefined
+      }
+    />
+  );
 
   return (
-    <Marco
-      titulo="Trabajadores"
-      subtitulo={cargado ? `${activos} ${activos === 1 ? 'activo' : 'activos'} · ${fichas.length} en total` : ' '}
-      activa="trabajadores"
-      acciones={<BotonCabecera icono="person-add" etiqueta="Agregar trabajador" onPress={() => router.push('/trabajador')} />}
-    >
-      {cargado && fichas.length === 0 ? (
-        <Vacio
-          imagen={imagenes.vacios.trabajadores}
+    <Pantalla encabezado={encabezado} barra="trabajadores">
+      {error ? (
+        <Aviso titulo="No se pudo cargar" mensaje="Intentá de nuevo." icono="alert-circle-outline" accion="Reintentar" onAccion={() => void cargar()} />
+      ) : !fichas ? (
+        <Cargando />
+      ) : fichas.length === 0 ? (
+        <Aviso
           titulo="Todavía no hay trabajadores"
-          texto="Registrá a tu cuadrilla con su jornal diario."
-          accion={{ titulo: 'Agregar trabajador', onPress: () => router.push('/trabajador') }}
+          mensaje="Registrá a tu cuadrilla con su oficio y jornal diario para marcar asistencia y pagar la planilla."
+          imagen={imagenes.vacios.trabajadores}
+          accion={puede('gestionar_personal') ? 'Agregar trabajador' : undefined}
+          iconoAccion="person-add"
+          onAccion={() => router.push('/trabajador')}
         />
       ) : (
         <>
-          {fichas.map((f) => (
-            <Pressable
-              key={f.id}
-              accessibilityRole="button"
-              accessibilityLabel={`${f.nombre}, editar`}
-              onPress={() => router.push({ pathname: '/trabajador', params: { id: String(f.id) } })}
-              style={({ pressed }) => [!f.activo && estilos.baja, pressed && { opacity: 0.9 }]}
-            >
-              <Tarjeta estilo={estilos.fila}>
-                <LinearGradient colors={f.activo ? degradadoMarca : ['#94a3b8', '#64748b']} start={{ x: 0, y: 1 }} end={{ x: 1, y: 0 }} style={estilos.avatar}>
-                  <Text style={estilos.inicial}>{f.nombre.trim().charAt(0).toUpperCase()}</Text>
-                </LinearGradient>
-                <View style={{ flex: 1 }}>
-                  <Text style={estilos.nombre}>{f.nombre}</Text>
-                  <Text style={estilos.sub}>
-                    {formatearMonto(f.jornal_diario)} por día{f.telefono ? ` · ${f.telefono}` : ''}
-                  </Text>
-                </View>
-                {f.activo ? null : <Text style={estilos.etiquetaBaja}>De baja</Text>}
-                <Ionicons name="chevron-forward" size={20} color={colores.textoSuave} />
-              </Tarjeta>
-            </Pressable>
-          ))}
-          {cargado ? <BotonDegradado titulo="Agregar trabajador" icono="person-add" onPress={() => router.push('/trabajador')} /> : null}
+          <Aparece>
+            <Hoja relleno={espacios.l} style={{ gap: espacios.m }}>
+              <Buscador valor={busqueda} onCambiar={setBusqueda} placeholder="Buscar por nombre, oficio o CI" />
+              <Chips opciones={chips} valor={filtro} onCambiar={setFiltro} etiqueta="Filtrar por cuadrilla" />
+            </Hoja>
+          </Aparece>
+          <Aparece indice={1} style={{ gap: espacios.m }}>
+            <TituloSeccion titulo={filtro === 'baja' ? 'Dados de baja' : 'Trabajadores'} subtitulo={`${visibles.length} ${visibles.length === 1 ? 'resultado' : 'resultados'}`} />
+            {visibles.length === 0 ? (
+              <Aviso titulo="Sin resultados" mensaje={busqueda ? `No hay nadie que coincida con «${busqueda}».` : 'No hay trabajadores en este filtro.'} imagen={imagenes.vacios.busqueda} accion={busqueda ? 'Borrar búsqueda' : undefined} onAccion={() => setBusqueda('')} />
+            ) : (
+              <Hoja relleno={espacios.m}>
+                {visibles.map((f, i) => (
+                  <View key={f.id}>
+                    {i > 0 ? <Separador /> : null}
+                    <OpcionHoja
+                      icono="person"
+                      imagen={imagenOficio(f.oficio)}
+                      texto={f.nombre}
+                      detalle={`${nombreOficio(f.oficio)} · ${f.cuadrilla ?? 'Sin cuadrilla'} · Bs ${f.jornal_diario}/día`}
+                      derecha={f.activo ? undefined : <Insignia texto="De baja" tono="neutro" />}
+                      onPress={() => router.push({ pathname: '/ficha/[id]', params: { id: String(f.id) } })}
+                    />
+                  </View>
+                ))}
+              </Hoja>
+            )}
+          </Aparece>
         </>
       )}
-    </Marco>
+    </Pantalla>
   );
 }
-
-const estilos = StyleSheet.create({
-  fila: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, minHeight: 72 },
-  baja: { opacity: 0.65 },
-  avatar: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
-  inicial: { color: colores.blanco, fontSize: 20, fontFamily: 'Nunito_800ExtraBold' },
-  nombre: { fontSize: 16, fontFamily: 'Nunito_700Bold', color: colores.texto },
-  sub: { fontSize: 13, color: colores.textoSuave },
-  etiquetaBaja: { fontSize: 12, fontFamily: 'Nunito_700Bold', color: colores.textoSuave, backgroundColor: colores.superficieSuave, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 4, overflow: 'hidden' },
-});
