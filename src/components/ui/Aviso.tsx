@@ -25,8 +25,8 @@ export function Aviso({ titulo, mensaje, imagen, icono = 'information-circle-out
     <Hoja className="items-stretch" relleno={espacios.xl}>
       <View className="items-center" accessible accessibilityLabel={mensaje ? `${titulo}. ${mensaje}` : titulo}>
         {imagen ? <Image source={imagen} style={estilos.imagen} resizeMode="contain" accessibilityIgnoresInvertColors /> : <IconoMarca icono={icono} tamano={60} />}
-        <Text className="mt-[8px] text-[18px] font-extra text-tinta text-center">{titulo}</Text>
-        {mensaje ? <Text className="mt-[4px] text-[14.5px] text-gris text-center leading-[20px]">{mensaje}</Text> : null}
+        <Text className="mt-[8px] text-[18px] font-extra text-tinta dark:text-noche-tinta text-center">{titulo}</Text>
+        {mensaje ? <Text className="mt-[4px] text-[14.5px] text-gris dark:text-noche-gris text-center leading-[20px]">{mensaje}</Text> : null}
       </View>
       {accion && onAccion ? <BotonDegradado texto={accion} icono={iconoAccion} onPress={onAccion} className="mt-[16px]" /> : null}
     </Hoja>

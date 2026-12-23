@@ -18,11 +18,12 @@ import { DialogosProvider } from '../src/components/ui';
 import { archivoEmpresa, DB_CUENTAS } from '../src/db';
 import { prepararCuentas, prepararEmpresa } from '../src/db/preparar';
 import { colores } from '../src/theme';
-import { neutros } from '../src/ui/tokens';
+import { useTema } from '../src/ui/tema';
 
 function Cargando() {
+  const { c } = useTema();
   return (
-    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: neutros.fondoClaro }}>
+    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: c.fondo }}>
       <ActivityIndicator size="large" color={colores.secundario} />
     </View>
   );
@@ -34,12 +35,13 @@ function Cargando() {
  */
 function Raiz() {
   const { cargando, usuario, puede, bienvenida, preferencias } = useSesion();
+  const { c } = useTema();
   if (cargando) return <Cargando />;
 
   // Las pestañas de la barra inferior cambian con un fundido; el resto entra deslizando.
   const pestana = { animation: 'fade' as const };
   const pila = (
-    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: neutros.fondoClaro }, animation: 'slide_from_right' }}>
+    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.fondo }, animation: 'slide_from_right' }}>
       <Stack.Protected guard={!!usuario}>
         <Stack.Screen name="index" options={pestana} />
         <Stack.Screen name="asistencia" options={pestana} />

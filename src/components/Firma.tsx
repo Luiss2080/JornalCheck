@@ -5,7 +5,6 @@ import { Ionicons } from '@expo/vector-icons';
 
 import { leerFirma, trazoAPath, trazosATexto, type Trazo } from '../lib/firma';
 import { colores } from '../theme';
-import { neutros } from '../ui/tokens';
 import { Text } from './Texto';
 
 type Props = {
@@ -67,11 +66,11 @@ export function PanelFirma({ onCambio, error, etiqueta = 'Firma del trabajador' 
   return (
     <View className="gap-[6px]">
       <View className="flex-row justify-between items-center ml-[4px]">
-        <Text className="text-[13px] font-negrita text-tinta">{etiqueta}</Text>
+        <Text className="text-[13px] font-negrita text-tinta dark:text-noche-tinta">{etiqueta}</Text>
         {trazos.length ? (
           <Pressable accessibilityRole="button" accessibilityLabel="Borrar firma" onPress={() => publicar([])} hitSlop={8} className="flex-row items-center gap-[4px] min-h-[32px]">
             <Ionicons name="refresh" size={16} color={colores.secundario} />
-            <Text className="text-secundario font-extra text-[13.5px]">Borrar</Text>
+            <Text className="text-secundario dark:text-noche-marca font-extra text-[13.5px]">Borrar</Text>
           </Pressable>
         ) : null}
       </View>
@@ -95,13 +94,14 @@ export function PanelFirma({ onCambio, error, etiqueta = 'Firma del trabajador' 
         ) : null}
         {trazos.length === 0 ? (
           <View className="absolute top-0 left-0 right-0 bottom-0 items-center justify-center gap-[4px]" pointerEvents="none">
-            <Ionicons name="create-outline" size={22} color={neutros.gris} />
+            {/* El recuadro es «papel» claro también en tema oscuro: la firma se ve igual en la planilla. */}
+            <Ionicons name="create-outline" size={22} color={PAPEL_TINTA} />
             <Text className="text-gris font-negrita">Firma aquí con el dedo</Text>
           </View>
         ) : null}
         <View className="absolute left-[20px] right-[20px] bottom-[34px] h-[1px] bg-claro" pointerEvents="none" />
       </View>
-      {error ? <Text className="text-peligro text-[12.5px] font-negrita ml-[12px]">{error}</Text> : null}
+      {error ? <Text className="text-peligro dark:text-noche-peligro text-[12.5px] font-negrita ml-[12px]">{error}</Text> : null}
     </View>
   );
 }
@@ -110,7 +110,7 @@ export function PanelFirma({ onCambio, error, etiqueta = 'Firma del trabajador' 
 export function VerFirma({ firma, alto = 90 }: { firma: string | null; alto?: number }) {
   const datos = leerFirma(firma);
   const [ancho, setAncho] = useState(0);
-  if (!datos) return <Text className="text-gris italic">Sin firma</Text>;
+  if (!datos) return <Text className="text-gris dark:text-noche-gris italic">Sin firma</Text>;
   return (
     <View className="bg-[#FFFBEB] rounded-campo" style={{ height: alto }} onLayout={(e) => setAncho(e.nativeEvent.layout.width)} accessible accessibilityLabel="Firma del trabajador">
       {ancho > 0 ? (
@@ -123,6 +123,8 @@ export function VerFirma({ firma, alto = 90 }: { firma: string | null; alto?: nu
     </View>
   );
 }
+
+const PAPEL_TINTA = '#64748B';
 
 const estilos = StyleSheet.create({
   panel: { height: ALTO },

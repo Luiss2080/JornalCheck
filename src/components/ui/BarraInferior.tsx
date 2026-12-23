@@ -57,7 +57,7 @@ export function BarraInferior({ activa }: { activa: string }) {
       <View className="flex-1 flex-row items-end px-[6px]">
         {izquierda.map(item)}
         <Pulsa accessibilityLabel="Marcar asistencia" accessibilityState={{ selected: activa === 'asistencia' }} onPress={() => activa !== 'asistencia' && router.navigate('/asistencia')} className="flex-[1.15] items-center justify-end pb-[9px] gap-[3px]" style={estilos.centro}>
-          <View className="w-[62px] h-[62px] rounded-[31px] items-center justify-center border-[4px] border-fondo-claro bg-primario" style={estilos.boton}>
+          <View className="w-[62px] h-[62px] rounded-[31px] items-center justify-center border-[4px] border-fondo-claro dark:border-noche-fondo bg-primario" style={estilos.boton}>
             <FondoDegradado colores={degradados.icono} radio={31} />
             <Ionicons name="camera" size={28} color={colores.blanco} />
           </View>

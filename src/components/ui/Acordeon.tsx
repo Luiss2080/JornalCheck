@@ -3,11 +3,12 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Animated, Easing, View } from 'react-native';
 
 import { colores } from '../../theme';
-import { fuentes, neutros, sombra } from '../../ui/tokens';
+import { fuentes, sombra } from '../../ui/tokens';
 import { Text } from '../Texto';
 import { IconoMarca } from './IconoMarca';
 import { useReducirMovimiento } from './movimiento';
 import { Pulsa } from './Pulsa';
+import { useTema } from '../../ui/tema';
 
 type Props = {
   titulo: string;
@@ -20,6 +21,7 @@ type Props = {
 
 /** Pregunta frecuente: al tocarla se despliega la respuesta con altura y flecha animadas. */
 export function Acordeon({ titulo, icono, children, abierto, onAlternar, oscuro }: Props) {
+  const { c } = useTema();
   const reducir = useReducirMovimiento();
   const [alto, setAlto] = useState(0);
   const p = useState(() => new Animated.Value(abierto ? 1 : 0))[0];
@@ -33,12 +35,12 @@ export function Acordeon({ titulo, icono, children, abierto, onAlternar, oscuro 
   }, [abierto, p, reducir]);
 
   return (
-    <View className="bg-white rounded-tarjeta" style={sombra}>
+    <View className="bg-white dark:bg-noche-superficie rounded-tarjeta" style={sombra}>
       <Pulsa onPress={onAlternar} accessibilityState={{ expanded: abierto }} accessibilityLabel={titulo} className="flex-row items-center gap-[12px] p-[12px]">
         <IconoMarca icono={icono} tamano={46} variante={oscuro ? 'oscuro' : 'marca'} />
-        <Text className="flex-1 text-[15.5px] font-extra text-tinta">{titulo}</Text>
+        <Text className="flex-1 text-[15.5px] font-extra text-tinta dark:text-noche-tinta">{titulo}</Text>
         <Animated.View style={{ transform: [{ rotate: p.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '180deg'] }) }] }}>
-          <Ionicons name="chevron-down" size={22} color={neutros.gris} />
+          <Ionicons name="chevron-down" size={22} color={c.gris} />
         </Animated.View>
       </Pulsa>
       <Animated.View style={{ height: alto ? p.interpolate({ inputRange: [0, 1], outputRange: [0, alto] }) : abierto ? undefined : 0, opacity: p, overflow: 'hidden' }}>
@@ -57,4 +59,4 @@ export function Acordeon({ titulo, icono, children, abierto, onAlternar, oscuro 
 }
 
 
-export const estilosAcordeon = { texto: { fontSize: 14, color: neutros.gris, lineHeight: 20 }, enlace: { color: colores.secundario, fontFamily: fuentes.extra } } as const;
+export const estilosAcordeon = { enlace: { color: colores.secundario, fontFamily: fuentes.extra } } as const;

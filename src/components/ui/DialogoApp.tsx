@@ -35,14 +35,14 @@ export function DialogoApp({ visible, titulo, mensaje, icono = 'information-circ
           ) : (
             <IconoMarca icono={icono} tamano={56} />
           )}
-          <Text accessibilityRole="header" className="mt-[16px] text-[21px] font-extra text-tinta">
+          <Text accessibilityRole="header" className="mt-[16px] text-[21px] font-extra text-tinta dark:text-noche-tinta">
             {titulo}
           </Text>
-          {mensaje ? <Text className="mt-[8px] text-[15px] text-gris leading-[21px]">{mensaje}</Text> : null}
+          {mensaje ? <Text className="mt-[8px] text-[15px] text-gris dark:text-noche-gris leading-[21px]">{mensaje}</Text> : null}
           <View className="flex-row items-center justify-end gap-[12px] mt-[20px]">
             {textoCancelar && onCancelar ? (
               <Pressable accessibilityRole="button" onPress={onCancelar} className="px-[12px] py-[12px]">
-                <Text className="text-secundario font-extra text-[15px]">{textoCancelar}</Text>
+                <Text className="text-secundario dark:text-noche-marca font-extra text-[15px]">{textoCancelar}</Text>
               </Pressable>
             ) : null}
             <BotonDegradado texto={textoAceptar} onPress={onAceptar} variante={peligro ? 'peligro' : 'marca'} className="min-w-[140px]" />

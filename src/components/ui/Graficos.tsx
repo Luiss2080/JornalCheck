@@ -3,9 +3,9 @@ import { StyleSheet, View } from 'react-native';
 import Svg, { Circle, Defs, G, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import { colores } from '../../theme';
-import { neutros } from '../../ui/tokens';
 import { Text } from '../Texto';
 import { useProgreso } from './useProgreso';
+import { useTema } from '../../ui/tema';
 
 export type Barra = { etiqueta: string; valor: number; resaltada?: boolean; texto?: string };
 
@@ -24,7 +24,7 @@ export function GraficoBarras({ datos, alto = 120, formato = (n: number) => Stri
     <View onLayout={(e) => setAncho(e.nativeEvent.layout.width)} accessible accessibilityLabel={datos.map((d) => `${d.etiqueta}: ${d.texto ?? formato(d.valor)}`).join(', ')}>
       <View className="flex-row mb-[4px]">
         {datos.map((d, i) => (
-          <Text key={i} className="text-center text-[12px] font-extra text-tinta" style={{ width: paso }} numberOfLines={1}>
+          <Text key={i} className="text-center text-[12px] font-extra text-tinta dark:text-noche-tinta" style={{ width: paso }} numberOfLines={1}>
             {d.valor > 0 ? (d.texto ?? formato(d.valor)) : ''}
           </Text>
         ))}
@@ -51,7 +51,7 @@ export function GraficoBarras({ datos, alto = 120, formato = (n: number) => Stri
       )}
       <View className="flex-row mt-[6px]">
         {datos.map((d, i) => (
-          <Text key={i} className={`text-center text-[12px] ${d.resaltada ? 'text-secundario font-extra' : 'font-negrita text-gris'}`} style={{ width: paso }} numberOfLines={1}>
+          <Text key={i} className={`text-center text-[12px] ${d.resaltada ? 'text-secundario dark:text-noche-marca font-extra' : 'font-negrita text-gris dark:text-noche-gris'}`} style={{ width: paso }} numberOfLines={1}>
             {d.etiqueta}
           </Text>
         ))}
@@ -67,6 +67,7 @@ export const COLORES_PORCION = [colores.primario, colores.oscuro, colores.secund
 
 /** Gráfico de dona con SVG que se dibuja girando al aparecer, con su leyenda. */
 export function Dona({ datos, centro, subcentro, tamano = 150 }: { datos: Porcion[]; centro: string; subcentro?: string; tamano?: number }) {
+  const { c } = useTema();
   const p = useProgreso(datos.map((d) => d.valor).join(','), 1100);
   const total = datos.reduce((s, d) => s + d.valor, 0);
   const grosor = 22;
@@ -77,7 +78,7 @@ export function Dona({ datos, centro, subcentro, tamano = 150 }: { datos: Porcio
     <View className="flex-row items-center gap-[16px]">
       <View style={{ width: tamano, height: tamano }} accessible accessibilityLabel={`${centro} ${subcentro ?? ''}. ${datos.map((d) => `${d.etiqueta}: ${d.texto ?? d.valor}`).join(', ')}`}>
         <Svg width={tamano} height={tamano}>
-          <Circle cx={tamano / 2} cy={tamano / 2} r={r} stroke={neutros.fondoClaro} strokeWidth={grosor} fill="none" />
+          <Circle cx={tamano / 2} cy={tamano / 2} r={r} stroke={c.fondo} strokeWidth={grosor} fill="none" />
           <G transform={`rotate(-90 ${tamano / 2} ${tamano / 2})`}>
             {total > 0
               ? datos.map((d, i) => {
@@ -102,10 +103,10 @@ export function Dona({ datos, centro, subcentro, tamano = 150 }: { datos: Porcio
           </G>
         </Svg>
         <View className="items-center justify-center px-[24px]" style={StyleSheet.absoluteFill} pointerEvents="none">
-          <Text className="text-[17px] font-extra text-tinta" numberOfLines={1} adjustsFontSizeToFit>
+          <Text className="text-[17px] font-extra text-tinta dark:text-noche-tinta" numberOfLines={1} adjustsFontSizeToFit>
             {centro}
           </Text>
-          {subcentro ? <Text className="text-[12px] text-gris">{subcentro}</Text> : null}
+          {subcentro ? <Text className="text-[12px] text-gris dark:text-noche-gris">{subcentro}</Text> : null}
         </View>
       </View>
       <View className="flex-1 gap-[8px]">
@@ -113,10 +114,10 @@ export function Dona({ datos, centro, subcentro, tamano = 150 }: { datos: Porcio
           <View key={i} className="flex-row items-center gap-[8px]">
             <View className="w-[12px] h-[12px] rounded-[6px]" style={{ backgroundColor: d.color }} />
             <View style={{ flex: 1 }}>
-              <Text className="text-[14px] font-extra text-tinta" numberOfLines={1}>
+              <Text className="text-[14px] font-extra text-tinta dark:text-noche-tinta" numberOfLines={1}>
                 {d.etiqueta}
               </Text>
-              <Text className="text-[12.5px] text-gris">{d.texto ?? d.valor}</Text>
+              <Text className="text-[12.5px] text-gris dark:text-noche-gris">{d.texto ?? d.valor}</Text>
             </View>
           </View>
         ))}
@@ -131,12 +132,12 @@ export function BarraProgreso({ etiqueta, texto, fraccion }: { etiqueta: string;
   return (
     <View style={{ gap: 6 }} accessible accessibilityLabel={`${etiqueta}: ${texto}`}>
       <View className="flex-row justify-between gap-[8px]">
-        <Text className="flex-1 text-[15px] font-extra text-tinta" numberOfLines={1}>
+        <Text className="flex-1 text-[15px] font-extra text-tinta dark:text-noche-tinta" numberOfLines={1}>
           {etiqueta}
         </Text>
-        <Text className="text-[13.5px] text-gris">{texto}</Text>
+        <Text className="text-[13.5px] text-gris dark:text-noche-gris">{texto}</Text>
       </View>
-      <View className="h-[12px] rounded-[6px] bg-fondo-claro overflow-hidden">
+      <View className="h-[12px] rounded-[6px] bg-fondo-claro dark:bg-noche-fondo overflow-hidden">
         <View className="h-[12px] rounded-[6px] bg-secundario" style={{ width: `${Math.max(2, Math.min(1, fraccion) * 100 * p)}%` }} />
       </View>
     </View>

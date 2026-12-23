@@ -32,10 +32,10 @@ export function Redes() {
 
   return (
     <View className="items-center gap-[10px] mt-[18px]">
-      <Text className="text-[13px] font-extra text-gris">Síguenos en redes</Text>
+      <Text className="text-[13px] font-extra text-gris dark:text-noche-gris">Síguenos en redes</Text>
       <View className="flex-row gap-[12px]">
         {REDES.map((r) => (
-          <Pulsa key={r.clave} accessibilityRole="link" accessibilityLabel={r.etiqueta} onPress={() => abrir(r.etiqueta, r.url)} className="w-[46px] h-[46px] rounded-pildora items-center justify-center" style={[estilos.boton, { backgroundColor: r.color }]}>
+          <Pulsa key={r.clave} accessibilityRole="link" accessibilityLabel={r.etiqueta} onPress={() => abrir(r.etiqueta, r.url)} className="w-[46px] h-[46px] rounded-pildora items-center justify-center dark:border dark:border-[rgba(255,255,255,0.35)]" style={[estilos.boton, { backgroundColor: r.color }]}>
             <FontAwesome6 name={r.icono} size={19} color="#FFFFFF" brand />
           </Pulsa>
         ))}

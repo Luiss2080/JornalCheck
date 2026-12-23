@@ -16,14 +16,14 @@ export function TituloSeccion({ titulo, subtitulo, accion, onAccion }: Props) {
     <View className="flex-row items-center gap-[8px]">
       <View className="w-[4px] self-stretch min-h-[20px] rounded-[2px] bg-primario" />
       <View style={{ flex: 1 }}>
-        <Text accessibilityRole="header" className="text-[18px] font-extra text-tinta">
+        <Text accessibilityRole="header" className="text-[18px] font-extra text-tinta dark:text-noche-tinta">
           {titulo}
         </Text>
-        {subtitulo ? <Text className="text-[13px] text-gris">{subtitulo}</Text> : null}
+        {subtitulo ? <Text className="text-[13px] text-gris dark:text-noche-gris">{subtitulo}</Text> : null}
       </View>
       {accion && onAccion ? (
         <Pressable accessibilityRole="button" accessibilityLabel={accion} onPress={onAccion} hitSlop={10} className="min-h-[32px] justify-center">
-          <Text className="text-[14px] font-extra text-secundario">{accion}</Text>
+          <Text className="text-[14px] font-extra text-secundario dark:text-noche-marca">{accion}</Text>
         </Pressable>
       ) : null}
     </View>

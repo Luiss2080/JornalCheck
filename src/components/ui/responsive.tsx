@@ -1,8 +1,9 @@
 import { Children, type ReactNode } from 'react';
 import { useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native';
 
-import { espacios, neutros } from '../../ui/tokens';
+import { espacios } from '../../ui/tokens';
 import { Hoja } from './Hoja';
+import { useTema } from '../../ui/tema';
 
 /** Ancho desde el que la app se arma como tablet. */
 export const ANCHO_TABLET = 768;
@@ -76,6 +77,7 @@ export function ListaHojas({
   children: ReactNode;
   relleno?: number;
 }) {
+  const { c } = useTema();
   const { tablet } = usePantalla();
   const filas = Children.toArray(children).filter(Boolean);
   const columnas = tablet && filas.length > 3 ? 2 : 1;
@@ -88,7 +90,7 @@ export function ListaHojas({
           {g.map((fila, j) => (
             <View key={j}>
               {j > 0 ? (
-                <View style={{ height: 1, backgroundColor: neutros.linea, marginLeft: 56 }} />
+                <View style={{ height: 1, backgroundColor: c.linea, marginLeft: 56 }} />
               ) : null}
               {fila}
             </View>

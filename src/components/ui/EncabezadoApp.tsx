@@ -30,7 +30,7 @@ export function BotonRedondo({ icono, etiqueta, onPress, contador }: BotonRedond
     >
       <Ionicons name={icono} size={22} color={colores.blanco} />
       {contador ? (
-        <View className="absolute -top-[2px] -right-[2px] min-w-[18px] h-[18px] rounded-[9px] px-[4px] bg-peligro items-center justify-center border-[2px] border-white">
+        <View className="absolute -top-[2px] -right-[2px] min-w-[18px] h-[18px] rounded-[9px] px-[4px] bg-peligro items-center justify-center border-[2px] border-white dark:border-noche-superficie">
           <Text className="text-white text-[10px] font-extra">{contador > 9 ? '9+' : contador}</Text>
         </View>
       ) : null}

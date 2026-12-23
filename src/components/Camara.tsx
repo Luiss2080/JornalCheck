@@ -67,7 +67,7 @@ export function Camara({ visible, onFoto, onCerrar, onSinFoto }: Props) {
               />
               <BotonDegradado texto="Marcar sin foto" icono="eye-off-outline" variante="contorno" onPress={onSinFoto} />
               <Pressable accessibilityRole="button" onPress={onCerrar} className="items-center p-[12px]">
-                <Text className="text-secundario font-extra text-[15px]">Cancelar</Text>
+                <Text className="text-secundario dark:text-noche-marca font-extra text-[15px]">Cancelar</Text>
               </Pressable>
             </Hoja>
           </View>
@@ -104,7 +104,7 @@ export function Camara({ visible, onFoto, onCerrar, onSinFoto }: Props) {
                   accessibilityState={{ disabled: !lista || tomando }}
                   disabled={!lista || tomando}
                   onPress={disparar}
-                  className="w-[84px] h-[84px] rounded-[42px] border-[5px] border-white items-center justify-center"
+                  className="w-[84px] h-[84px] rounded-[42px] border-[5px] border-white dark:border-noche-superficie items-center justify-center"
                 >
                   <View className="w-[62px] h-[62px] rounded-[31px] items-center justify-center">
                     <FondoDegradado colores={degradados.icono} radio={30} />

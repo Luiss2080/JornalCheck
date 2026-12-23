@@ -33,7 +33,7 @@ export function CuentasDemo({ cuentas, onElegir, elegida }: Props) {
     <View className="gap-[8px]">
       <View className="flex-row items-center gap-[6px]">
         <Ionicons name="flash" size={14} color={colores.secundario} />
-        <Text className="text-[12.5px] font-extra text-gris tracking-[0.3px]">Acceso rápido de prueba</Text>
+        <Text className="text-[12.5px] font-extra text-gris dark:text-noche-gris tracking-[0.3px]">Acceso rápido de prueba</Text>
       </View>
       {/* Fila que pasa a la línea siguiente si no caben (un ScrollView horizontal cortaba chips en web). */}
       <View className="flex-row flex-wrap gap-[8px]">
@@ -45,14 +45,14 @@ export function CuentasDemo({ cuentas, onElegir, elegida }: Props) {
               accessibilityLabel={`Rellenar con la cuenta de ${c.etiqueta}, ${c.detalle}`}
               accessibilityState={{ selected: activa }}
               onPress={() => onElegir(c)}
-              className={`flex-row items-center gap-[8px] py-[7px] pl-[7px] pr-[14px] rounded-pildora border-[1.5px] ${activa ? 'border-primario bg-crema' : 'border-linea bg-white'}`}
+              className={`flex-row items-center gap-[8px] py-[7px] pl-[7px] pr-[14px] rounded-pildora border-[1.5px] ${activa ? 'border-primario bg-crema dark:bg-noche-crema' : 'border-linea dark:border-noche-linea bg-white dark:bg-noche-superficie'}`}
             >
-              <View className={`w-[30px] h-[30px] rounded-[15px] items-center justify-center ${activa ? 'bg-secundario' : 'bg-crema'}`}>
+              <View className={`w-[30px] h-[30px] rounded-[15px] items-center justify-center ${activa ? 'bg-secundario' : 'bg-crema dark:bg-noche-crema'}`}>
                 <Ionicons name={c.icono} size={16} color={activa ? colores.blanco : colores.secundario} />
               </View>
               <View>
-                <Text className={`text-[13.5px] font-extra ${activa ? 'text-secundario' : 'text-tinta'}`}>{c.etiqueta}</Text>
-                <Text className={`text-[11.5px] mt-[1px] ${activa ? 'text-secundario' : 'text-gris'}`} numberOfLines={1}>
+                <Text className={`text-[13.5px] font-extra ${activa ? 'text-secundario dark:text-noche-marca' : 'text-tinta dark:text-noche-tinta'}`}>{c.etiqueta}</Text>
+                <Text className={`text-[11.5px] mt-[1px] ${activa ? 'text-secundario dark:text-noche-marca' : 'text-gris dark:text-noche-gris'}`} numberOfLines={1}>
                   {c.detalle}
                 </Text>
               </View>

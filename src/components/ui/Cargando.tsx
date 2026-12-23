@@ -2,12 +2,14 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Animated, Easing, Platform, StyleSheet, View, type DimensionValue, type StyleProp, type ViewStyle } from 'react-native';
 
-import { espacios, neutros } from '../../ui/tokens';
+import { espacios } from '../../ui/tokens';
 import { Hoja } from './Hoja';
 import { useReducirMovimiento } from './movimiento';
+import { useTema } from '../../ui/tema';
 
 /** Bloque gris con un brillo que lo recorre (shimmer); con «reducir movimiento» queda quieto. */
 export function Esqueleto({ ancho = '100%', alto = 13, radio = 7, style }: { ancho?: DimensionValue; alto?: number; radio?: number; style?: StyleProp<ViewStyle> }) {
+  const { c, oscuro } = useTema();
   const reducir = useReducirMovimiento();
   const avance = useState(() => new Animated.Value(0))[0];
   const [medida, setMedida] = useState(0);
@@ -18,10 +20,10 @@ export function Esqueleto({ ancho = '100%', alto = 13, radio = 7, style }: { anc
     return () => a.stop();
   }, [avance, medida, reducir]);
   return (
-    <View style={[{ width: ancho, height: alto, borderRadius: radio, backgroundColor: neutros.fondoClaro, overflow: 'hidden' }, style]} onLayout={(e) => setMedida(e.nativeEvent.layout.width)}>
+    <View style={[{ width: ancho, height: alto, borderRadius: radio, backgroundColor: c.fondo, overflow: 'hidden' }, style]} onLayout={(e) => setMedida(e.nativeEvent.layout.width)}>
       {!reducir && medida ? (
         <Animated.View style={[StyleSheet.absoluteFill, { width: medida * 0.6, transform: [{ translateX: avance.interpolate({ inputRange: [0, 1], outputRange: [-medida * 0.6, medida] }) }] }]}>
-          <LinearGradient colors={['rgba(255,255,255,0)', 'rgba(255,255,255,0.85)', 'rgba(255,255,255,0)']} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={StyleSheet.absoluteFill} />
+          <LinearGradient colors={['rgba(255,255,255,0)', oscuro ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.85)', 'rgba(255,255,255,0)']} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={StyleSheet.absoluteFill} />
         </Animated.View>
       ) : null}
     </View>

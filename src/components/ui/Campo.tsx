@@ -3,8 +3,8 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, View, type TextInputProps } from 'react-native';
 
 import { colores } from '../../theme';
-import { neutros } from '../../ui/tokens';
 import { Text, TextInput } from '../Texto';
+import { useTema } from '../../ui/tema';
 
 type Props = Omit<TextInputProps, 'style'> & {
   etiqueta: string;
@@ -20,24 +20,25 @@ type Props = Omit<TextInputProps, 'style'> & {
 
 /** Campo en píldora con etiqueta, ícono en círculo y error visible (equivale a `Campo`). */
 export function Campo({ etiqueta, icono, error, secreto, ayuda, sufijo, ...resto }: Props) {
+  const { c } = useTema();
   const [visible, setVisible] = useState(false);
   const [enfocado, setEnfocado] = useState(false);
-  const borde = error ? colores.peligro : enfocado ? colores.primario : neutros.linea;
+  const borde = error ? colores.peligro : enfocado ? colores.primario : c.linea;
   const varias = !!resto.multiline;
 
   return (
     <View className="gap-[6px]">
-      <Text className="text-[13px] font-negrita text-tinta ml-[4px]">{etiqueta}</Text>
+      <Text className="text-[13px] font-negrita text-tinta dark:text-noche-tinta ml-[4px]">{etiqueta}</Text>
       <View
-        className={`flex-row border-[1.5px] pl-[6px] pr-[14px] ${varias ? 'min-h-[110px] items-start rounded-boton py-[8px]' : 'h-[54px] items-center rounded-pildora'} ${enfocado ? 'bg-white' : 'bg-fondo-claro'}`}
+        className={`flex-row border-[1.5px] pl-[6px] pr-[14px] ${varias ? 'min-h-[110px] items-start rounded-boton py-[8px]' : 'h-[54px] items-center rounded-pildora'} ${enfocado ? 'bg-white dark:bg-noche-superficie' : 'bg-fondo-claro dark:bg-noche-fondo'}`}
         style={{ borderColor: borde }}
       >
-        <View className="w-[40px] h-[40px] rounded-[20px] bg-crema items-center justify-center">
-          <Ionicons name={icono} size={18} color={colores.secundario} />
+        <View className="w-[40px] h-[40px] rounded-[20px] bg-crema dark:bg-noche-crema items-center justify-center">
+          <Ionicons name={icono} size={18} color={c.marca} />
         </View>
         <TextInput
           accessibilityLabel={etiqueta}
-          placeholderTextColor={neutros.gris}
+          placeholderTextColor={c.gris}
           secureTextEntry={secreto && !visible}
           autoCorrect={false}
           {...resto}
@@ -50,10 +51,10 @@ export function Campo({ etiqueta, icono, error, secreto, ayuda, sufijo, ...resto
             setEnfocado(false);
             resto.onBlur?.(e);
           }}
-          className={`flex-1 text-[15px] text-tinta ml-[10px] min-w-0 ${varias ? 'min-h-[90px] pt-[10px] pb-0' : 'py-0'}`}
+          className={`flex-1 text-[15px] text-tinta dark:text-noche-tinta ml-[10px] min-w-0 ${varias ? 'min-h-[90px] pt-[10px] pb-0' : 'py-0'}`}
           style={varias ? estilos.varias : null}
         />
-        {sufijo ? <Text className="text-[14px] font-extra text-gris ml-[6px]">{sufijo}</Text> : null}
+        {sufijo ? <Text className="text-[14px] font-extra text-gris dark:text-noche-gris ml-[6px]">{sufijo}</Text> : null}
         {secreto ? (
           <Pressable
             accessibilityRole="button"
@@ -62,17 +63,17 @@ export function Campo({ etiqueta, icono, error, secreto, ayuda, sufijo, ...resto
             hitSlop={10}
             className="p-[4px]"
           >
-            <Ionicons name={visible ? 'eye-off-outline' : 'eye-outline'} size={20} color={neutros.gris} />
+            <Ionicons name={visible ? 'eye-off-outline' : 'eye-outline'} size={20} color={c.gris} />
           </Pressable>
         ) : null}
       </View>
       {error ? (
         <View className="flex-row items-center gap-[4px] ml-[12px]" accessibilityLiveRegion="polite">
           <Ionicons name="alert-circle" size={14} color={colores.peligro} />
-          <Text className="text-peligro text-[12.5px] font-negrita flex-1">{error}</Text>
+          <Text className="text-peligro dark:text-noche-peligro text-[12.5px] font-negrita flex-1">{error}</Text>
         </View>
       ) : ayuda ? (
-        <Text className="text-gris text-[12.5px] ml-[12px]">{ayuda}</Text>
+        <Text className="text-gris dark:text-noche-gris text-[12.5px] ml-[12px]">{ayuda}</Text>
       ) : null}
     </View>
   );

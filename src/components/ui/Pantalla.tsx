@@ -26,7 +26,7 @@ export function Pantalla({ encabezado, children, solape = 30, refreshControl, pi
   const abajo = Math.max(bottom, 10);
   const reservado = barra ? ALTO_TOTAL_BARRA + abajo + espacios.l : pie ? espacios.l : espacios.xxl + bottom;
   return (
-    <View className="flex-1 bg-fondo-claro">
+    <View className="flex-1 bg-fondo-claro dark:bg-noche-fondo">
       {/* La cabecera va dentro del scroll y se desplaza con el contenido, como en CrucePass:
           fija, los títulos sin tarjeta pasaban por encima de su borde inferior. zIndex: la
           hoja que la solapa se pinta encima de sus capas absolutas. */}
@@ -45,7 +45,7 @@ export function Pantalla({ encabezado, children, solape = 30, refreshControl, pi
       {/* Franja de marca bajo la barra de estado: al irse la cabecera, los íconos claros siguen legibles. */}
       {top > 0 ? <View className="absolute top-0 left-0 right-0 z-[4] bg-secundario" style={{ height: top }} pointerEvents="none" /> : null}
       {pie ? (
-        <View className="z-[2] px-[20px] pt-[12px] bg-white rounded-tl-[24px] rounded-tr-[24px]" style={[estilos.pie, { paddingBottom: bottom + espacios.m }]}>
+        <View className="z-[2] px-[20px] pt-[12px] bg-white dark:bg-noche-superficie rounded-tl-[24px] rounded-tr-[24px]" style={[estilos.pie, { paddingBottom: bottom + espacios.m }]}>
           <View className="w-full max-w-[960px] self-center">{pie}</View>
         </View>
       ) : null}
