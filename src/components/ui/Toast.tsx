@@ -4,7 +4,6 @@ import { Animated, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { colores } from '../../theme';
-import { espacios, fuentes, radios } from '../../ui/tokens';
 import { Text } from '../Texto';
 import { useReducirMovimiento } from './movimiento';
 
@@ -32,11 +31,11 @@ export function Toast({ datos, onCerrar }: { datos: DatosToast | null; onCerrar:
     <Animated.View
       pointerEvents="box-none"
       accessibilityLiveRegion="polite"
-      style={[estilos.raiz, { bottom: bottom + 110, opacity: p, transform: [{ translateY: p.interpolate({ inputRange: [0, 1], outputRange: [60, 0] }) }] }]}
+      className="absolute left-[16px] right-[16px] z-[50] items-center" style={{ bottom: bottom + 110, opacity: p, transform: [{ translateY: p.interpolate({ inputRange: [0, 1], outputRange: [60, 0] }) }] }}
     >
-      <View style={estilos.caja}>
+      <View className="w-full max-w-[480px] flex-row items-center gap-[12px] bg-tinta rounded-boton py-[14px] px-[16px]" style={estilos.caja}>
         <Ionicons name={visible.icono ?? 'checkmark-circle'} size={22} color={colores.primario} />
-        <Text style={estilos.texto} numberOfLines={2}>
+        <Text className="flex-1 text-white text-[14.5px] font-negrita" numberOfLines={2}>
           {visible.texto}
         </Text>
         {visible.accion && visible.onAccion ? (
@@ -48,7 +47,7 @@ export function Toast({ datos, onCerrar }: { datos: DatosToast | null; onCerrar:
               onCerrar();
             }}
           >
-            <Text style={estilos.accion}>{visible.accion}</Text>
+            <Text className="text-primario text-[14.5px] font-extra">{visible.accion}</Text>
           </Pressable>
         ) : null}
       </View>
@@ -57,23 +56,5 @@ export function Toast({ datos, onCerrar }: { datos: DatosToast | null; onCerrar:
 }
 
 const estilos = StyleSheet.create({
-  raiz: { position: 'absolute', left: espacios.l, right: espacios.l, zIndex: 50, alignItems: 'center' },
-  caja: {
-    width: '100%',
-    maxWidth: 480,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: espacios.m,
-    backgroundColor: colores.oscuro,
-    borderRadius: radios.boton,
-    paddingVertical: 14,
-    paddingHorizontal: espacios.l,
-    shadowColor: '#000',
-    shadowOpacity: 0.25,
-    shadowRadius: 14,
-    shadowOffset: { width: 0, height: 6 },
-    elevation: 12,
-  },
-  texto: { flex: 1, color: colores.blanco, fontSize: 14.5, fontFamily: fuentes.negrita },
-  accion: { color: colores.primario, fontSize: 14.5, fontFamily: fuentes.extra },
+  caja: { shadowColor: '#000', shadowOpacity: 0.25, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 12 },
 });
