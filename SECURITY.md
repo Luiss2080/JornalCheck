@@ -4,7 +4,7 @@
 
 | Versión | Soporte |
 |---|---|
-| 0.x | ✅ |
+| 0.x | Sí |
 
 ## Reportar una vulnerabilidad
 

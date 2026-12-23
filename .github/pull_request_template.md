@@ -1,20 +1,20 @@
-## 📝 Descripción
+## Descripción
 
 <!-- ¿Qué cambia este PR y por qué? -->
 
-## 🔗 Issue relacionado
+## Issue relacionado
 
 Closes #
 
-## 🧩 Tipo de cambio
+## Tipo de cambio
 
-- [ ] 🐛 Corrección de bug
-- [ ] ✨ Nueva funcionalidad
-- [ ] ♻️ Refactor (sin cambio de comportamiento)
-- [ ] 📚 Documentación
-- [ ] 🔧 Configuración / CI
+- [ ] Corrección de bug
+- [ ] Nueva funcionalidad
+- [ ] Refactor (sin cambio de comportamiento)
+- [ ] Documentación
+- [ ] Configuración / CI
 
-## ✅ Checklist
+## Checklist
 
 - [ ] La app arranca sin errores (`npx expo start`)
 - [ ] Pasa el linter (`npm run lint`)
@@ -22,4 +22,4 @@ Closes #
 - [ ] Actualicé la documentación si corresponde
 - [ ] No subí credenciales ni archivos `.env`
 
-## 📸 Capturas (si aplica)
+## Capturas (si aplica)

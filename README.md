@@ -14,19 +14,19 @@
 <img src="https://img.shields.io/badge/Licencia-MIT-green?style=for-the-badge" alt="Licencia-MIT"/>
 </p>
 
-[💡 Propuesta](#-propuesta) · [🚀 Características](#-características) · [🧰 Stack](#-stack) · [📂 Estructura](#-estructura) · [🔧 Configuración](#-configuración) · [🧪 Pruebas](#-pruebas) · [🤝 Contribuir](#-contribuir) · [📄 Licencia](#-licencia)
+[Propuesta](#propuesta) · [Características](#características) · [Stack](#stack) · [Estructura](#estructura) · [Configuración](#configuración) · [Pruebas](#pruebas) · [Contribuir](#contribuir) · [Licencia](#licencia)
 
 </div>
 
 ---
 
-## 💡 Propuesta
+## Propuesta
 
 Asistencia con foto y ubicación, adelantos firmados y planilla semanal.
 
 **Para:** Contratistas y agroempresas · **Estado:** en desarrollo (base programada, sin probar en teléfono)
 
-## 🚀 Características
+## Características
 
 ### Ya programado
 - Lista y alta, pantalla de detalle y formularios: trabajadores con asistencias, adelantos y saldo por pagar.
@@ -39,7 +39,7 @@ Asistencia con foto y ubicación, adelantos firmados y planilla semanal.
 - [ ] Adelantos con firma
 - [ ] Planilla semanal
 
-## 🧰 Stack
+## Stack
 
 | Capa | Tecnología |
 |---|---|
@@ -48,16 +48,16 @@ Asistencia con foto y ubicación, adelantos firmados y planilla semanal.
 | Datos | SQLite local (expo-sqlite) |
 | Pruebas | Jest |
 
-## 🗺️ Roadmap
+## Roadmap
 
 1. Completar la base (4 días)
 2. Núcleo de la propuesta (9 días)
 3. Diferenciador (6 días)
 4. Piloto y lanzamiento (12 días)
 
-📋 [Propuesta](docs/PROPUESTA.md) · [Especificación base](docs/SPEC.md) · [Plan](docs/PLAN.md) · [Planning](docs/PLANNING.md) · [Roadmap](docs/ROADMAP.md) · [Backlog](docs/BACKLOG.md) · [Estado del código](docs/ESTADO.md)
+[Propuesta](docs/PROPUESTA.md) · [Especificación base](docs/SPEC.md) · [Plan](docs/PLAN.md) · [Planning](docs/PLANNING.md) · [Roadmap](docs/ROADMAP.md) · [Backlog](docs/BACKLOG.md) · [Estado del código](docs/ESTADO.md)
 
-## 📂 Estructura
+## Estructura
 
 ```
 JornalCheck/
@@ -67,7 +67,7 @@ JornalCheck/
 └── .github/    # CI y plantillas
 ```
 
-## 🔧 Configuración
+## Configuración
 
 Requisitos: Node.js 20+ y Expo Go o un emulador.
 
@@ -78,18 +78,18 @@ npm install
 npx expo start
 ```
 
-## 🧪 Pruebas
+## Pruebas
 
 ```bash
 npm test
 npx tsc --noEmit
 ```
 
-## 🤝 Contribuir
+## Contribuir
 
 Leé la [guía de contribución](CONTRIBUTING.md) y el [código de conducta](CODE_OF_CONDUCT.md). Seguridad: [SECURITY.md](SECURITY.md). Ayuda: [SUPPORT.md](SUPPORT.md).
 
-## 📄 Licencia
+## Licencia
 
 Licencia MIT. Ver [LICENSE](LICENSE).
 

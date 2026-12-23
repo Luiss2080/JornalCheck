@@ -135,7 +135,7 @@ export default function Ficha() {
       <Aparece indice={2} style={{ gap: espacios.m }}>
         <TituloSeccion titulo="Últimas marcas" subtitulo="Con foto, hora y ubicación" />
         {marcas.length === 0 ? (
-          <Aviso titulo="Sin marcas todavía" mensaje="Cuando se marque su asistencia, aparecerá acá con la foto y la ubicación." imagen={imagenes.vacios.fotos} />
+          <Aviso titulo="Sin marcas todavía" mensaje="Cuando se marque su asistencia, aparecerá aquí con la foto y la ubicación." imagen={imagenes.vacios.fotos} />
         ) : (
           <Hoja relleno={espacios.m}>
             {marcas.map((m, i) => (
@@ -162,9 +162,10 @@ export default function Ficha() {
                       {m.corregida ? ' · corregida' : ''}
                     </Text>
                     {m.lat != null && m.lon != null ? (
-                      <Pressable accessibilityRole="link" onPress={() => void Linking.openURL(enlaceMapa(m.lat!, m.lon!))} hitSlop={6}>
-                        <Text style={estilos.ubicacion} numberOfLines={1}>
-                          📍 {textoUbicacion(m.lat, m.lon, m.precision_m)}
+                      <Pressable accessibilityRole="link" onPress={() => void Linking.openURL(enlaceMapa(m.lat!, m.lon!))} hitSlop={6} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                        <Ionicons name="location" size={14} color={colores.secundario} />
+                        <Text style={[estilos.ubicacion, { flexShrink: 1 }]} numberOfLines={1}>
+                          {textoUbicacion(m.lat, m.lon, m.precision_m)}
                         </Text>
                       </Pressable>
                     ) : (
