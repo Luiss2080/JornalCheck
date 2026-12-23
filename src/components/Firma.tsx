@@ -5,7 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 
 import { leerFirma, trazoAPath, trazosATexto, type Trazo } from '../lib/firma';
 import { colores } from '../theme';
-import { espacios, fuentes, neutros, radios } from '../ui/tokens';
+import { neutros } from '../ui/tokens';
 import { Text } from './Texto';
 
 type Props = {
@@ -65,13 +65,13 @@ export function PanelFirma({ onCambio, error, etiqueta = 'Firma del trabajador' 
   );
 
   return (
-    <View style={estilos.bloque}>
-      <View style={estilos.cabeza}>
-        <Text style={estilos.etiqueta}>{etiqueta}</Text>
+    <View className="gap-[6px]">
+      <View className="flex-row justify-between items-center ml-[4px]">
+        <Text className="text-[13px] font-negrita text-tinta">{etiqueta}</Text>
         {trazos.length ? (
-          <Pressable accessibilityRole="button" accessibilityLabel="Borrar firma" onPress={() => publicar([])} hitSlop={8} style={estilos.borrar}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Borrar firma" onPress={() => publicar([])} hitSlop={8} className="flex-row items-center gap-[4px] min-h-[32px]">
             <Ionicons name="refresh" size={16} color={colores.secundario} />
-            <Text style={estilos.borrarTexto}>Borrar</Text>
+            <Text className="text-secundario font-extra text-[13.5px]">Borrar</Text>
           </Pressable>
         ) : null}
       </View>
@@ -79,7 +79,7 @@ export function PanelFirma({ onCambio, error, etiqueta = 'Firma del trabajador' 
         accessible
         accessibilityLabel="Recuadro de firma"
         accessibilityHint="Pídele al trabajador que firme con el dedo"
-        style={[estilos.panel, { borderColor: error ? colores.peligro : colores.claro }]}
+        className="rounded-boton border-[1.5px] border-dashed bg-[#FFFBEB] overflow-hidden" style={[estilos.panel, { borderColor: error ? colores.peligro : colores.claro }]}
         onLayout={(e) => {
           medida.current.ancho = e.nativeEvent.layout.width;
           setAncho(e.nativeEvent.layout.width);
@@ -94,14 +94,14 @@ export function PanelFirma({ onCambio, error, etiqueta = 'Firma del trabajador' 
           </Svg>
         ) : null}
         {trazos.length === 0 ? (
-          <View style={estilos.guia} pointerEvents="none">
+          <View className="absolute top-0 left-0 right-0 bottom-0 items-center justify-center gap-[4px]" pointerEvents="none">
             <Ionicons name="create-outline" size={22} color={neutros.gris} />
-            <Text style={estilos.guiaTexto}>Firma aquí con el dedo</Text>
+            <Text className="text-gris font-negrita">Firma aquí con el dedo</Text>
           </View>
         ) : null}
-        <View style={estilos.linea} pointerEvents="none" />
+        <View className="absolute left-[20px] right-[20px] bottom-[34px] h-[1px] bg-claro" pointerEvents="none" />
       </View>
-      {error ? <Text style={estilos.error}>{error}</Text> : null}
+      {error ? <Text className="text-peligro text-[12.5px] font-negrita ml-[12px]">{error}</Text> : null}
     </View>
   );
 }
@@ -110,9 +110,9 @@ export function PanelFirma({ onCambio, error, etiqueta = 'Firma del trabajador' 
 export function VerFirma({ firma, alto = 90 }: { firma: string | null; alto?: number }) {
   const datos = leerFirma(firma);
   const [ancho, setAncho] = useState(0);
-  if (!datos) return <Text style={estilos.sinFirma}>Sin firma</Text>;
+  if (!datos) return <Text className="text-gris italic">Sin firma</Text>;
   return (
-    <View style={[estilos.ver, { height: alto }]} onLayout={(e) => setAncho(e.nativeEvent.layout.width)} accessible accessibilityLabel="Firma del trabajador">
+    <View className="bg-[#FFFBEB] rounded-campo" style={{ height: alto }} onLayout={(e) => setAncho(e.nativeEvent.layout.width)} accessible accessibilityLabel="Firma del trabajador">
       {ancho > 0 ? (
         <Svg width={ancho} height={alto} viewBox={`0 0 ${datos.ancho} ${datos.alto}`} preserveAspectRatio="xMidYMid meet">
           {datos.trazos.map((t, i) => (
@@ -125,16 +125,5 @@ export function VerFirma({ firma, alto = 90 }: { firma: string | null; alto?: nu
 }
 
 const estilos = StyleSheet.create({
-  bloque: { gap: 6 },
-  cabeza: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginLeft: 4 },
-  etiqueta: { fontSize: 13, fontFamily: fuentes.negrita, color: neutros.tinta },
-  borrar: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 32 },
-  borrarTexto: { color: colores.secundario, fontFamily: fuentes.extra, fontSize: 13.5 },
-  panel: { height: ALTO, borderRadius: radios.boton, borderWidth: 1.5, borderStyle: 'dashed', backgroundColor: '#FFFBEB', overflow: 'hidden' },
-  guia: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center', gap: 4 },
-  guiaTexto: { color: neutros.gris, fontFamily: fuentes.negrita },
-  linea: { position: 'absolute', left: espacios.xl, right: espacios.xl, bottom: 34, height: 1, backgroundColor: colores.claro },
-  error: { color: colores.peligro, fontSize: 12.5, fontFamily: fuentes.negrita, marginLeft: 12 },
-  ver: { backgroundColor: '#FFFBEB', borderRadius: radios.campo },
-  sinFirma: { color: neutros.gris, fontStyle: 'italic' },
+  panel: { height: ALTO },
 });
