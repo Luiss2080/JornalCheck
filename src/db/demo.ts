@@ -30,9 +30,9 @@ export async function sembrarDemo(db: SQLiteDatabase, hoy: Date = new Date()): P
   for (const c of CUADRILLAS_DEMO) cuadrillas.push(await guardarCuadrilla(db, null, { nombre: c.nombre, obra_id: obras[c.obra] }));
   const ids: number[] = [];
   for (const t of TRABAJADORES_DEMO) {
-    ids.push(await guardarFicha(db, null, { nombre: t.nombre, telefono: t.telefono, jornal: t.jornal, oficio: t.oficio, cuadrilla_id: cuadrillas[t.cuadrilla], documento: t.documento }));
+    ids.push(await guardarFicha(db, null, { nombre: t.nombre, telefono: t.telefono, jornal: t.jornal, oficio: t.oficio, cuadrilla_id: cuadrillas[t.cuadrilla], documento: t.documento, consentimiento_en: hoy.toISOString() }));
   }
-  const baja = await guardarFicha(db, null, { nombre: 'Hugo Salvatierra', telefono: null, jornal: 110, oficio: 'ayudante' });
+  const baja = await guardarFicha(db, null, { nombre: 'Hugo Salvatierra', telefono: null, jornal: 110, oficio: 'ayudante', consentimiento_en: hoy.toISOString() });
 
   const hoyTexto = hoyISO(hoy);
   const { desde: lunesActual } = rangoSemana(hoy);

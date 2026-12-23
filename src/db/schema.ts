@@ -49,6 +49,9 @@ CREATE INDEX idx_avisos_creado ON avisos (borrado, creado_en);`,
   // v7: «leído» y «borrado» de cada aviso por usuario (antes eran de toda la empresa). La columna
   // avisos.leido queda para los avisos que el sistema da por resueltos (cuadrilla ya marcada).
   `CREATE TABLE avisos_usuario (aviso_id INTEGER NOT NULL REFERENCES avisos(id) ON DELETE CASCADE, usuario_id INTEGER NOT NULL, leido INTEGER NOT NULL DEFAULT 0, borrado INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (aviso_id, usuario_id));`,
+  // v8: constancia del consentimiento del trabajador (foto, ubicación y firma) y marca de datos personales borrados.
+  `ALTER TABLE trabajadores ADD COLUMN consentimiento_en TEXT;
+ALTER TABLE trabajadores ADD COLUMN anonimizado INTEGER NOT NULL DEFAULT 0;`,
 ];
 
 /** Tablas de datos de una empresa, en orden de inserción (respaldo y restauración). */

@@ -21,6 +21,13 @@ import {
   MENSAJE_CERRADA,
   MENSAJE_CON_MOVIMIENTOS,
   planillaCerrada,
+  anonimizarTrabajador,
+  documentoRepetido,
+  editarObra,
+  MENSAJE_ANONIMIZAR_ACTIVO,
+  MENSAJE_DOCUMENTO_REPETIDO,
+  MENSAJE_OBRA_REPETIDA,
+  MENSAJE_SIN_CONSENTIMIENTO,
 } from '../consultas';
 import { guardarAjuste } from '../ajustes';
 import { MIGRACIONES } from '../schema';
@@ -240,5 +247,60 @@ describe('cuadrillas (HU-01)', () => {
     const cerrada = (await planillaCerrada(db, LUNES))!;
     expect(cerrada.planilla).toMatchObject({ factor: 1.5, cerrada_por: 'contratista', total: 137.5 });
     expect(cerrada.filas[0].extras).toBe(37.5);
+  });
+});
+
+describe('datos repetidos, consentimiento y datos personales', () => {
+  const HOY_ISO = '2026-12-23T10:00:00.000Z';
+
+  it('no deja dos trabajadores con el mismo carnet, aunque cambien espacios o mayúsculas', async () => {
+    const db = crearBase();
+    const id = await guardarFicha(db, null, { nombre: 'Juan Mamani', telefono: null, jornal: 150, documento: '6234501 SC', consentimiento_en: HOY_ISO });
+    expect(await documentoRepetido(db, '6234501sc')).toBe('Juan Mamani');
+    expect(await documentoRepetido(db, '6234501sc', id)).toBeNull();
+    await expect(guardarFicha(db, null, { nombre: 'Otro', telefono: null, jornal: 150, documento: '6234501-SC', consentimiento_en: HOY_ISO })).rejects.toThrow(MENSAJE_DOCUMENTO_REPETIDO);
+    // Editar al mismo trabajador con su carnet sí se puede.
+    await expect(guardarFicha(db, id, { nombre: 'Juan Mamani', telefono: null, jornal: 160, documento: '6234501 SC' })).resolves.toBe(id);
+  });
+
+  it('el alta pide el consentimiento del trabajador', async () => {
+    const db = crearBase();
+    await expect(guardarFicha(db, null, { nombre: 'Sin permiso', telefono: null, jornal: 100 })).rejects.toThrow(MENSAJE_SIN_CONSENTIMIENTO);
+    const id = await guardarFicha(db, null, { nombre: 'Con permiso', telefono: null, jornal: 100, consentimiento_en: HOY_ISO });
+    expect(await db.getFirstAsync('SELECT consentimiento_en FROM trabajadores WHERE id = ?', id)).toEqual({ consentimiento_en: HOY_ISO });
+  });
+
+  it('no deja dos obras con el mismo nombre', async () => {
+    const db = crearBase();
+    const id = await crearObra(db, 'Mirador Norte', null);
+    await expect(crearObra(db, '  mirador   norte ', null)).rejects.toThrow(MENSAJE_OBRA_REPETIDA);
+    const otra = await crearObra(db, 'Urubó', null);
+    await expect(editarObra(db, otra, 'MIRADOR NORTE', null)).rejects.toThrow(MENSAJE_OBRA_REPETIDA);
+    await expect(editarObra(db, id, 'Mirador Norte', 'Av. Banzer')).resolves.toBeUndefined();
+  });
+
+  it('borra los datos personales de un trabajador de baja y conserva sus montos', async () => {
+    const db = crearBase();
+    const id = await guardarFicha(db, null, { nombre: 'Hugo Salvatierra', telefono: '71234567', jornal: 100, documento: '555 LP', consentimiento_en: HOY_ISO });
+    await guardarAsistencias(db, null, '2026-12-14', [{ trabajador_id: id, estado: 'presente', horas: 8 }]);
+    const filas = await calcularPlanilla(db, '2026-12-14', '2026-12-20');
+    await cerrarPlanilla(db, '2026-12-14', '2026-12-20', filas);
+    await db.runAsync('INSERT INTO favoritos (trabajador_id, creado_en) VALUES (?, ?)', id, HOY_ISO);
+    await expect(anonimizarTrabajador(db, id)).rejects.toThrow(MENSAJE_ANONIMIZAR_ACTIVO);
+    await cambiarActivo(db, id, false);
+    await anonimizarTrabajador(db, id);
+    expect(await db.getFirstAsync('SELECT nombre, telefono, documento, anonimizado FROM trabajadores WHERE id = ?', id)).toEqual({ nombre: `Trabajador ${id}`, telefono: null, documento: null, anonimizado: 1 });
+    expect(await db.getAllAsync('SELECT nombre, neto FROM planilla_detalle WHERE trabajador_id = ?', id)).toEqual([{ nombre: `Trabajador ${id}`, neto: 100 }]);
+    expect(await db.getFirstAsync('SELECT COUNT(*) AS n FROM favoritos')).toEqual({ n: 0 });
+    expect(await db.getFirstAsync('SELECT COUNT(*) AS n FROM asistencias WHERE trabajador_id = ?', id)).toEqual({ n: 1 });
+  });
+
+  it('lista 1.000 trabajadores rápido (lista fluida con 1.000 registros)', async () => {
+    const db = crearBase();
+    for (let i = 0; i < 1000; i++) await db.runAsync('INSERT INTO trabajadores (nombre, jornal_diario) VALUES (?, 100)', `Trabajador de prueba ${i}`);
+    const inicio = Date.now();
+    const lista = await listarTrabajadores(db);
+    expect(lista.length).toBeGreaterThanOrEqual(1000);
+    expect(Date.now() - inicio).toBeLessThan(1000);
   });
 });
