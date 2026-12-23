@@ -16,7 +16,7 @@ import { formatearDias } from '../src/lib/pago';
 import { colores } from '../src/theme';
 import { ESTADOS } from '../src/ui/estados';
 import { imagenes, imagenOficio } from '../src/ui/imagenes';
-import { espacios } from '../src/ui/tokens';
+import { espacios, sombra } from '../src/ui/tokens';
 import { useTema } from '../src/ui/tema';
 
 type Pendiente = { id: number; nombre: string; obra: string | null; miembros: number; marcados: number };
@@ -383,7 +383,7 @@ function Atajo({ icono, texto, onPress }: { icono: keyof typeof Ionicons.glyphMa
 }
 
 const estilos = StyleSheet.create({
-  atajos: { shadowColor: '#0F172A', shadowOpacity: 0.07, shadowRadius: 16, shadowOffset: { width: 0, height: 4 }, elevation: 3 },
+  atajos: sombra,
   favorito: { shadowColor: '#0F172A', shadowOpacity: 0.06, shadowRadius: 10, shadowOffset: { width: 0, height: 3 }, elevation: 2 },
   logo: { width: 56, height: 56, borderRadius: 16 },
 });
