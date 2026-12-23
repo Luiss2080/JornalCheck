@@ -1,19 +1,19 @@
 import { Ionicons } from '@expo/vector-icons';
-import { StyleSheet, Switch, View } from 'react-native';
+import { Switch, View } from 'react-native';
 
 import { colores } from '../../theme';
-import { espacios, fuentes, neutros } from '../../ui/tokens';
+import { neutros } from '../../ui/tokens';
 import { Text } from '../Texto';
 import { IconoMarca } from './IconoMarca';
 
 /** Fila con ícono, texto y un interruptor (preferencias). */
 export function Interruptor({ icono, texto, detalle, valor, onCambiar }: { icono: keyof typeof Ionicons.glyphMap; texto: string; detalle?: string; valor: boolean; onCambiar: (v: boolean) => void }) {
   return (
-    <View style={estilos.fila}>
+    <View className="flex-row items-center gap-[12px] min-h-[60px] py-[8px]">
       <IconoMarca icono={icono} tamano={44} variante={valor ? 'marca' : 'suave'} />
       <View style={{ flex: 1 }}>
-        <Text style={estilos.texto}>{texto}</Text>
-        {detalle ? <Text style={estilos.detalle}>{detalle}</Text> : null}
+        <Text className="text-[15.5px] font-extra text-tinta">{texto}</Text>
+        {detalle ? <Text className="text-[13px] text-gris mt-[1px]">{detalle}</Text> : null}
       </View>
       <Switch
         accessibilityLabel={texto}
@@ -26,9 +26,3 @@ export function Interruptor({ icono, texto, detalle, valor, onCambiar }: { icono
     </View>
   );
 }
-
-const estilos = StyleSheet.create({
-  fila: { flexDirection: 'row', alignItems: 'center', gap: espacios.m, minHeight: 60, paddingVertical: espacios.s },
-  texto: { fontSize: 15.5, fontFamily: fuentes.extra, color: neutros.tinta },
-  detalle: { fontSize: 13, color: neutros.gris, marginTop: 1 },
-});
