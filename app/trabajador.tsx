@@ -5,21 +5,12 @@ import { Image, KeyboardAvoidingView, Platform, StyleSheet, View } from 'react-n
 
 import { Text } from '../src/components/Texto';
 import { Aparece, BotonDegradado, Campo, Cargando, Chips, EncabezadoApp, Hoja, Pantalla, Pulsa, TituloSeccion, useDialogos } from '../src/components/ui';
-import {
-  borrarFicha,
-  cambiarActivo,
-  guardarFicha,
-  listarCuadrillas,
-  obtenerFicha,
-  tieneMovimientos,
-  type Cuadrilla,
-  type TrabajadorFicha,
-} from '../src/db/consultas';
+import { borrarFicha, cambiarActivo, guardarFicha, listarCuadrillas, obtenerFicha, tieneMovimientos, type Cuadrilla, type TrabajadorFicha } from '../src/db/consultas';
 import { leerMonto, validarTrabajador, type DatosTrabajador } from '../src/lib/validacion';
 import { colores } from '../src/theme';
 import { OFICIOS } from '../src/ui/estados';
 import { imagenOficio } from '../src/ui/imagenes';
-import { espacios, fuentes, neutros, radios } from '../src/ui/tokens';
+import { espacios } from '../src/ui/tokens';
 
 function volver() {
   if (router.canGoBack()) router.back();
@@ -155,13 +146,13 @@ export default function Trabajador() {
         <Aparece indice={1}>
           <Hoja relleno={espacios.xl} style={{ gap: espacios.m }}>
             <TituloSeccion titulo="Oficio" subtitulo="Elige del catálogo" />
-            <View style={estilos.catalogo} accessibilityRole="radiogroup" accessibilityLabel="Oficio">
+            <View className="flex-row flex-wrap gap-[8px]" accessibilityRole="radiogroup" accessibilityLabel="Oficio">
               {OFICIOS.map((o) => {
                 const activo = oficio === o.valor;
                 return (
-                  <Pulsa key={o.valor} accessibilityRole="radio" accessibilityState={{ selected: activo }} accessibilityLabel={o.texto} onPress={() => setOficio(o.valor)} style={[estilos.oficio, activo && estilos.oficioActivo]}>
+                  <Pulsa key={o.valor} accessibilityRole="radio" accessibilityState={{ selected: activo }} accessibilityLabel={o.texto} onPress={() => setOficio(o.valor)} className={`w-[23%] grow min-w-[72px] items-center py-[8px] rounded-boton border-[1.5px] ${activo ? 'border-primario bg-crema' : 'border-linea bg-white'}`}>
                     <Image source={imagenOficio(o.valor)} style={estilos.oficioImagen} accessibilityIgnoresInvertColors />
-                    <Text style={[estilos.oficioTexto, activo && { color: colores.secundario }]} numberOfLines={1}>
+                    <Text className="text-[12px] font-extra text-tinta mt-[2px]" style={activo && { color: colores.secundario }} numberOfLines={1}>
                       {o.texto}
                     </Text>
                   </Pulsa>
@@ -198,9 +189,5 @@ export default function Trabajador() {
 }
 
 const estilos = StyleSheet.create({
-  catalogo: { flexDirection: 'row', flexWrap: 'wrap', gap: espacios.s },
-  oficio: { width: '23%', flexGrow: 1, minWidth: 72, alignItems: 'center', paddingVertical: espacios.s, borderRadius: radios.boton, borderWidth: 1.5, borderColor: neutros.linea, backgroundColor: neutros.blanco },
-  oficioActivo: { borderColor: colores.primario, backgroundColor: colores.crema },
   oficioImagen: { width: 52, height: 52 },
-  oficioTexto: { fontSize: 12, fontFamily: fuentes.extra, color: neutros.tinta, marginTop: 2 },
 });
