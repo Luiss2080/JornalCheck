@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { useSesion } from '../../auth';
 import { colores } from '../../theme';
-import { degradados, fuentes } from '../../ui/tokens';
+import { degradados } from '../../ui/tokens';
 import { Text } from '../Texto';
 import { FondoDegradado } from './FondoDegradado';
 import { Pulsa } from './Pulsa';
@@ -39,10 +39,10 @@ export function BarraInferior({ activa }: { activa: string }) {
         onPress={() => {
           if (!esActiva) router.navigate(i.ruta);
         }}
-        style={estilos.item}
+        className="flex-1 items-center justify-center gap-[3px]" style={estilos.item}
       >
         <Ionicons name={esActiva ? i.iconoActivo : i.icono} size={24} color={esActiva ? colores.primario : '#CBD5E1'} />
-        <Text style={[estilos.titulo, esActiva && estilos.tituloActivo]} numberOfLines={1}>
+        <Text className={`text-[12px] ${esActiva ? 'text-primario font-extra' : 'font-media text-[#CBD5E1]'}`} numberOfLines={1}>
           {i.titulo}
         </Text>
       </Pressable>
@@ -50,18 +50,18 @@ export function BarraInferior({ activa }: { activa: string }) {
   };
 
   return (
-    <View style={estilos.contenedor} accessibilityRole="tablist">
-      <View style={estilos.fondo}>
+    <View className="w-full max-w-[560px] self-center" style={estilos.contenedor} accessibilityRole="tablist">
+      <View className="absolute left-0 right-0 bottom-0 rounded-[28px] bg-tinta" style={estilos.fondo}>
         <FondoDegradado colores={degradados.oscuro} radio={28} direccion="vertical" />
       </View>
-      <View style={estilos.fila}>
+      <View className="flex-1 flex-row items-end px-[6px]">
         {izquierda.map(item)}
-        <Pulsa accessibilityLabel="Marcar asistencia" accessibilityState={{ selected: activa === 'asistencia' }} onPress={() => activa !== 'asistencia' && router.navigate('/asistencia')} style={estilos.centro}>
-          <View style={estilos.boton}>
+        <Pulsa accessibilityLabel="Marcar asistencia" accessibilityState={{ selected: activa === 'asistencia' }} onPress={() => activa !== 'asistencia' && router.navigate('/asistencia')} className="flex-[1.15] items-center justify-end pb-[9px] gap-[3px]" style={estilos.centro}>
+          <View className="w-[62px] h-[62px] rounded-[31px] items-center justify-center border-[4px] border-fondo-claro bg-primario" style={estilos.boton}>
             <FondoDegradado colores={degradados.icono} radio={31} />
             <Ionicons name="camera" size={28} color={colores.blanco} />
           </View>
-          <Text style={[estilos.titulo, estilos.tituloActivo]}>Asistencia</Text>
+          <Text className="text-[12px] text-primario font-extra">Asistencia</Text>
         </Pulsa>
         {derecha.map(item)}
       </View>
@@ -70,39 +70,9 @@ export function BarraInferior({ activa }: { activa: string }) {
 }
 
 const estilos = StyleSheet.create({
-  contenedor: { height: ALTO_TOTAL_BARRA, width: '100%', maxWidth: 560, alignSelf: 'center' },
-  fondo: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-    height: ALTO_BARRA,
-    borderRadius: 28,
-    backgroundColor: colores.oscuro,
-    shadowColor: '#000',
-    shadowOpacity: 0.25,
-    shadowRadius: 16,
-    shadowOffset: { width: 0, height: 6 },
-    elevation: 10,
-  },
-  fila: { flex: 1, flexDirection: 'row', alignItems: 'flex-end', paddingHorizontal: 6 },
-  item: { flex: 1, height: ALTO_BARRA, alignItems: 'center', justifyContent: 'center', gap: 3 },
-  centro: { flex: 1.15, height: ALTO_TOTAL_BARRA, alignItems: 'center', justifyContent: 'flex-end', paddingBottom: 9, gap: 3 },
-  boton: {
-    width: 62,
-    height: 62,
-    borderRadius: 31,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 4,
-    borderColor: '#F1F4F7',
-    backgroundColor: colores.primario,
-    shadowColor: colores.secundario,
-    shadowOpacity: 0.45,
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 12,
-  },
-  titulo: { fontSize: 12, fontFamily: fuentes.media, color: '#CBD5E1' },
-  tituloActivo: { color: colores.primario, fontFamily: fuentes.extra },
+  contenedor: { height: ALTO_TOTAL_BARRA },
+  fondo: { height: ALTO_BARRA, shadowColor: '#000', shadowOpacity: 0.25, shadowRadius: 16, shadowOffset: { width: 0, height: 6 }, elevation: 10 },
+  item: { height: ALTO_BARRA },
+  centro: { height: ALTO_TOTAL_BARRA },
+  boton: { shadowColor: colores.secundario, shadowOpacity: 0.45, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 12 },
 });
