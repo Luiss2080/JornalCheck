@@ -36,13 +36,28 @@ react-native-web, solo para probar (`npx expo start --web --port 8086`).
   - Animaciones: entrada escalonada, escala al tocar, contadores, esqueletos con brillo, hoja inferior con
     resorte, toast con «Deshacer», fundido entre pestañas, gráficos que crecen; todas respetan «reducir movimiento».
 
+- **Tercera vuelta** (migraciones v7 y v8 de empresa; ver [AUDITORIA.md](AUDITORIA.md)):
+  - **Tema oscuro** Claro / Oscuro / Sistema (NativeWind `darkMode: 'class'`, variantes `dark:` y paleta `noche`;
+    `src/ui/tema.ts` para estilos en línea), guardado por usuario y recordado en el teléfono.
+  - La cabecera se desplaza con el contenido (como CrucePass) y cambiar una preferencia ya no devuelve al Inicio.
+  - Avisos con «leído» y «borrado» por usuario; el capataz no ve los de cierre de semana.
+  - **Recordatorios del teléfono** con expo-notifications (asistencia 9:00, cierre viernes 17:00), con permiso.
+  - **Respaldo v2** con las fotos de asistencia en base64 (tope 1,5 MB por foto y 40 MB en total).
+  - Límite de 5 intentos de acceso (60 s de espera), carnet y obra sin repetir, consentimiento al dar de alta,
+    borrar datos personales de un trabajador de baja y borrar la cuenta de un capataz.
+  - Formularios en dos columnas en tablet (trabajador, perfil, ajustes, adelanto, registro); Personal de a 50.
+
 ## Verificación
 - `npx tsc --noEmit`, `npx expo lint` y `npm test` (pruebas de reglas de pago, asistencia, firma, roles,
-  validaciones, exportación, respaldo y consultas sobre SQLite en memoria).
+  validaciones, exportación, respaldo con fotos, intentos de acceso, recordatorios, tema y consultas y
+  migraciones sobre SQLite en memoria).
+- Capturas en el navegador a 412×915 y 820×1180 en tema claro y oscuro, y una marca de asistencia hecha con la
+  red cortada.
 
 ## Pendiente
-- Probar en un teléfono Android real la cámara, el GPS y compartir el PDF.
-- Tema oscuro (los colores son constantes en los estilos) y notificaciones del sistema (expo-notifications).
+- Probar en un teléfono Android real la cámara, el GPS, la firma, compartir el PDF y los recordatorios
+  (expo-notifications y expo-system-ui piden un build nuevo: el APK lo genera el usuario).
+- Piloto con clientes y publicación (decisión del usuario).
 
 ## Cómo empezar
 ```bash
