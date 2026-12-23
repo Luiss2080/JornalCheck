@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useState } from 'react';
 import { Animated, Platform, StyleSheet, View } from 'react-native';
 
 import { espacios, neutros } from '../../ui/tokens';
@@ -8,7 +8,7 @@ import { useReducirMovimiento } from './movimiento';
 /** Esqueleto de una lista mientras carga (sin bloquear el botón volver). */
 export function Cargando({ filas = 4 }: { filas?: number }) {
   const reducir = useReducirMovimiento();
-  const pulso = useRef(new Animated.Value(0.5)).current;
+  const pulso = useState(() => new Animated.Value(0.5))[0];
   useEffect(() => {
     if (reducir) return;
     const a = Animated.loop(

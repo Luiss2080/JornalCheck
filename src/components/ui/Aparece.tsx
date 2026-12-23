@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Animated, Platform, type StyleProp, type ViewStyle } from 'react-native';
 
 import { useReducirMovimiento } from './movimiento';
@@ -13,7 +13,7 @@ type Props = {
 /** Entra con fundido y un desplazamiento de 16 px hacia arriba; respeta «reducir movimiento». */
 export function Aparece({ children, indice = 0, style }: Props) {
   const reducir = useReducirMovimiento();
-  const progreso = useRef(new Animated.Value(0)).current;
+  const progreso = useState(() => new Animated.Value(0))[0];
 
   useEffect(() => {
     if (reducir) {

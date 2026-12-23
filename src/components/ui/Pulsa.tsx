@@ -1,4 +1,4 @@
-import { useRef, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Animated, Platform, Pressable, StyleSheet, type PressableProps, type StyleProp, type ViewStyle } from 'react-native';
 
 import { useReducirMovimiento } from './movimiento';
@@ -33,7 +33,7 @@ function separar(style: StyleProp<ViewStyle>) {
 /** Botón que se achica un 4 % al presionarlo; respeta «reducir movimiento». */
 export function Pulsa({ children, style, onPressIn, onPressOut, ...resto }: Props) {
   const reducir = useReducirMovimiento();
-  const escala = useRef(new Animated.Value(1)).current;
+  const escala = useState(() => new Animated.Value(1))[0];
   const animar = (valor: number) =>
     Animated.spring(escala, { toValue: valor, useNativeDriver: Platform.OS !== 'web', speed: 40, bounciness: 6 }).start();
 
