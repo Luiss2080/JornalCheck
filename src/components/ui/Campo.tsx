@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, View, type TextInputProps } from 'react-native';
 
 import { colores } from '../../theme';
-import { fuentes, neutros, radios } from '../../ui/tokens';
+import { neutros, radios } from '../../ui/tokens';
 import { Text, TextInput } from '../Texto';
 
 type Props = Omit<TextInputProps, 'style'> & {
@@ -26,10 +26,10 @@ export function Campo({ etiqueta, icono, error, secreto, ayuda, sufijo, ...resto
   const varias = !!resto.multiline;
 
   return (
-    <View style={estilos.bloque}>
-      <Text style={estilos.etiqueta}>{etiqueta}</Text>
+    <View className="gap-[6px]">
+      <Text className="text-[13px] font-negrita text-tinta ml-[4px]">{etiqueta}</Text>
       <View style={[estilos.caja, varias && estilos.cajaVarias, { borderColor: borde }, enfocado && estilos.cajaEnfocada]}>
-        <View style={estilos.circulo}>
+        <View className="w-[40px] h-[40px] rounded-[20px] bg-crema items-center justify-center">
           <Ionicons name={icono} size={18} color={colores.secundario} />
         </View>
         <TextInput
@@ -49,34 +49,32 @@ export function Campo({ etiqueta, icono, error, secreto, ayuda, sufijo, ...resto
           }}
           style={[estilos.entrada, varias && estilos.entradaVarias]}
         />
-        {sufijo ? <Text style={estilos.sufijo}>{sufijo}</Text> : null}
+        {sufijo ? <Text className="text-[14px] font-extra text-gris ml-[6px]">{sufijo}</Text> : null}
         {secreto ? (
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={visible ? 'Ocultar contraseña' : 'Mostrar contraseña'}
             onPress={() => setVisible((v) => !v)}
             hitSlop={10}
-            style={estilos.ojo}
+            className="p-[4px]"
           >
             <Ionicons name={visible ? 'eye-off-outline' : 'eye-outline'} size={20} color={neutros.gris} />
           </Pressable>
         ) : null}
       </View>
       {error ? (
-        <View style={estilos.errorFila} accessibilityLiveRegion="polite">
+        <View className="flex-row items-center gap-[4px] ml-[12px]" accessibilityLiveRegion="polite">
           <Ionicons name="alert-circle" size={14} color={colores.peligro} />
-          <Text style={estilos.error}>{error}</Text>
+          <Text className="text-peligro text-[12.5px] font-negrita flex-1">{error}</Text>
         </View>
       ) : ayuda ? (
-        <Text style={estilos.ayuda}>{ayuda}</Text>
+        <Text className="text-gris text-[12.5px] ml-[12px]">{ayuda}</Text>
       ) : null}
     </View>
   );
 }
 
 const estilos = StyleSheet.create({
-  bloque: { gap: 6 },
-  etiqueta: { fontSize: 13, fontFamily: fuentes.negrita, color: neutros.tinta, marginLeft: 4 },
   caja: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -88,14 +86,7 @@ const estilos = StyleSheet.create({
     height: 54,
   },
   cajaEnfocada: { backgroundColor: neutros.blanco },
-  // Texto largo: la caja crece y deja de ser una píldora.
   cajaVarias: { height: undefined, minHeight: 110, alignItems: 'flex-start', borderRadius: radios.boton, paddingVertical: 8 },
-  circulo: { width: 40, height: 40, borderRadius: 20, backgroundColor: colores.crema, alignItems: 'center', justifyContent: 'center' },
   entrada: { flex: 1, fontSize: 15, color: neutros.tinta, marginLeft: 10, paddingVertical: 0, minWidth: 0 },
   entradaVarias: { minHeight: 90, textAlignVertical: 'top', paddingTop: 10 },
-  sufijo: { fontSize: 14, fontFamily: fuentes.extra, color: neutros.gris, marginLeft: 6 },
-  ojo: { padding: 4 },
-  errorFila: { flexDirection: 'row', alignItems: 'center', gap: 4, marginLeft: 12 },
-  error: { color: colores.peligro, fontSize: 12.5, fontFamily: fuentes.negrita, flex: 1 },
-  ayuda: { color: neutros.gris, fontSize: 12.5, marginLeft: 12 },
 });
