@@ -12,7 +12,7 @@ import { agruparPorFecha, tituloFecha } from '../src/lib/listas';
 import { hoyISO } from '../src/lib/format';
 import { colores } from '../src/theme';
 import { imagenes } from '../src/ui/imagenes';
-import { espacios, fuentes, neutros } from '../src/ui/tokens';
+import { espacios } from '../src/ui/tokens';
 
 type Filtro = 'todas' | 'sin_leer' | TipoAviso;
 
@@ -126,7 +126,7 @@ export default function Notificaciones() {
       ) : (
         grupos.map((g, gi) => (
           <Aparece key={g.fecha} indice={gi + 1} style={{ gap: espacios.s }}>
-            <Text style={estilos.grupo}>{tituloFecha(g.fecha, hoy)}</Text>
+            <Text className="text-[13px] font-extra text-gris uppercase tracking-[0.6px] ml-[4px]">{tituloFecha(g.fecha, hoy)}</Text>
             <Grilla separacion={espacios.s}>
             {g.items.map((a) => (
               <Deslizable
@@ -146,20 +146,20 @@ export default function Notificaciones() {
                     ])
                   }
                   accessibilityLabel={`${a.leido ? '' : 'Sin leer. '}${a.titulo}. ${a.mensaje}`}
-                  style={estilos.fila}
+                  className=""
                 >
                   <Hoja relleno={espacios.m} style={[estilos.tarjeta, !a.leido && estilos.noLeido]}>
                     <IconoMarca icono={TIPOS_AVISO[a.tipo]?.icono as keyof typeof Ionicons.glyphMap} tamano={46} variante={a.leido ? 'suave' : a.tipo === 'semana' ? 'oscuro' : 'marca'} />
                     <View style={{ flex: 1 }}>
-                      <Text style={[estilos.titulo, !!a.leido && estilos.leido]} numberOfLines={2}>
+                      <Text className={`text-[15.5px] ${!!a.leido ? 'font-negrita text-[#334155]' : 'font-extra text-tinta'}`} numberOfLines={2}>
                         {a.titulo}
                       </Text>
-                      <Text style={estilos.mensaje} numberOfLines={3}>
+                      <Text className="text-[13.5px] text-gris mt-[2px] leading-[18px]" numberOfLines={3}>
                         {a.mensaje}
                       </Text>
-                      <Text style={estilos.hora}>{new Date(a.creado_en).toTimeString().slice(0, 5)}</Text>
+                      <Text className="text-[12px] text-gris mt-[4px]">{new Date(a.creado_en).toTimeString().slice(0, 5)}</Text>
                     </View>
-                    {!a.leido ? <View style={estilos.punto} accessibilityElementsHidden /> : null}
+                    {!a.leido ? <View className="w-[10px] h-[10px] rounded-[5px] bg-primario" accessibilityElementsHidden /> : null}
                   </Hoja>
                 </Pulsa>
               </Deslizable>
@@ -168,20 +168,12 @@ export default function Notificaciones() {
           </Aparece>
         ))
       )}
-      {visibles.length > 0 ? <Text style={estilos.ayuda}>Desliza un aviso a la izquierda o mantenlo presionado para ver más opciones.</Text> : null}
+      {visibles.length > 0 ? <Text className="text-[12.5px] text-gris text-center">Desliza un aviso a la izquierda o mantenlo presionado para ver más opciones.</Text> : null}
     </Pantalla>
   );
 }
 
 const estilos = StyleSheet.create({
-  grupo: { fontSize: 13, fontFamily: fuentes.extra, color: neutros.gris, textTransform: 'uppercase', letterSpacing: 0.6, marginLeft: 4 },
-  fila: {},
   tarjeta: { flexDirection: 'row', alignItems: 'center', gap: espacios.m, shadowOpacity: 0.04 },
   noLeido: { borderLeftWidth: 4, borderLeftColor: colores.primario },
-  titulo: { fontSize: 15.5, fontFamily: fuentes.extra, color: neutros.tinta },
-  leido: { fontFamily: fuentes.negrita, color: '#334155' },
-  mensaje: { fontSize: 13.5, color: neutros.gris, marginTop: 2, lineHeight: 18 },
-  hora: { fontSize: 12, color: neutros.gris, marginTop: 4 },
-  punto: { width: 10, height: 10, borderRadius: 5, backgroundColor: colores.primario },
-  ayuda: { fontSize: 12.5, color: neutros.gris, textAlign: 'center' },
 });
