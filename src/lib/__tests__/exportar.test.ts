@@ -30,6 +30,13 @@ describe('exportar', () => {
     expect(htmlPlanilla('2026-12-14', '2026-12-20', filas, false)).toContain('Borrador');
   });
 
+  it('el HTML muestra la empresa, el cierre y el factor', () => {
+    const html = htmlPlanilla('2026-12-14', '2026-12-20', filas, true, { empresa: 'Constructora Suárez', cerradaEn: '2026-12-19T18:30:00Z', cerradaPor: 'contratista', factor: 1.5 });
+    expect(html).toContain('Constructora Suárez · Planilla semanal');
+    expect(html).toContain('Planilla cerrada el 19/12/2026 por contratista');
+    expect(html).toContain('Horas extra × 1,5');
+  });
+
   it('el HTML escapa nombres con caracteres especiales', () => {
     const html = htmlPlanilla('2026-12-14', '2026-12-20', [{ ...filas[0], nombre: '<b>Pepe</b>' }], false);
     expect(html).not.toContain('<b>Pepe</b>');
