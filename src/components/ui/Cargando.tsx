@@ -35,7 +35,7 @@ export function Cargando({ filas = 4, children }: { filas?: number; children?: R
       <View style={{ gap: espacios.m }} accessibilityLabel="Cargando" accessibilityRole="progressbar">
         {children ??
           Array.from({ length: filas }, (_, i) => (
-            <View key={i} style={estilos.fila}>
+            <View key={i} className="flex-row items-center gap-[12px]">
               <Esqueleto ancho={44} alto={44} radio={14} />
               <View style={{ flex: 1, gap: 6 }}>
                 <Esqueleto ancho="60%" />
@@ -47,7 +47,3 @@ export function Cargando({ filas = 4, children }: { filas?: number; children?: R
     </Hoja>
   );
 }
-
-const estilos = StyleSheet.create({
-  fila: { flexDirection: 'row', alignItems: 'center', gap: espacios.m },
-});
