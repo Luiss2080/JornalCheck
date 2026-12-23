@@ -2,7 +2,14 @@ import { useSQLiteContext, type SQLiteDatabase } from 'expo-sqlite';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
 import {
+  bienvenidaVista,
   cambiarClaveUsuario,
+  editarPerfil as editarPerfilDb,
+  guardarPreferencias,
+  leerPreferencias,
+  marcarBienvenida,
+  PREFERENCIAS_BASE,
+  type Preferencias,
   crearUsuario,
   guardarSesion,
   leerSesion,
@@ -30,6 +37,13 @@ type Sesion = {
   puede: (accion: Accion) => boolean;
   /** «Contratista» o «Capataz». */
   nombreRol: string;
+  /** Preferencias del usuario (avisos apagados, tamaño de texto). */
+  preferencias: Preferencias;
+  cambiarPreferencias: (p: Preferencias) => Promise<void>;
+  editarPerfil: (datos: { nombre: string; avatar: string | null }) => Promise<Resultado>;
+  /** La bienvenida de 3 pasos ya se vio en esta instalación. */
+  bienvenida: boolean;
+  terminarBienvenida: () => Promise<void>;
 };
 
 const Contexto = createContext<Sesion | null>(null);
@@ -48,10 +62,18 @@ export function SesionProvider({ children }: { children: ReactNode }) {
   const db = useSQLiteContext();
   const [cargando, setCargando] = useState(true);
   const [usuario, setUsuario] = useState<Usuario | null>(null);
+  const [preferencias, setPreferencias] = useState<Preferencias>(PREFERENCIAS_BASE);
+  const [bienvenida, setBienvenida] = useState(true);
+
+  useEffect(() => {
+    if (!usuario) return;
+    leerPreferencias(db, usuario.id).then(setPreferencias).catch(console.error);
+  }, [db, usuario]);
 
   useEffect(() => {
     (async () => {
       try {
+        setBienvenida(await bienvenidaVista(db));
         const id = await leerSesion(db);
         const guardado = id != null ? await obtenerUsuario(db, id) : null;
         if (guardado?.activo) setUsuario(guardado);
@@ -127,6 +149,33 @@ export function SesionProvider({ children }: { children: ReactNode }) {
     [db, usuario],
   );
 
+  const cambiarPreferencias = useCallback(
+    async (p: Preferencias) => {
+      setPreferencias(p);
+      if (usuario) await guardarPreferencias(db, usuario.id, p);
+    },
+    [db, usuario],
+  );
+
+  const editarPerfil = useCallback<Sesion['editarPerfil']>(
+    async (datos) => {
+      if (!usuario) return { ok: false, error: 'No hay sesión' };
+      try {
+        await editarPerfilDb(db, usuario.id, datos);
+        setUsuario(await obtenerUsuario(db, usuario.id));
+        return { ok: true };
+      } catch (e) {
+        return { ok: false, error: e instanceof Error ? e.message : 'No se pudo guardar', campo: 'nombre' };
+      }
+    },
+    [db, usuario],
+  );
+
+  const terminarBienvenida = useCallback(async () => {
+    await marcarBienvenida(db);
+    setBienvenida(true);
+  }, [db]);
+
   const valor = useMemo<Sesion>(
     () => ({
       cargando,
@@ -138,8 +187,13 @@ export function SesionProvider({ children }: { children: ReactNode }) {
       cambiarClave,
       puede: (accion) => puede(usuario?.rol, accion),
       nombreRol: usuario ? NOMBRE_ROL[usuario.rol] : '',
+      preferencias: usuario ? preferencias : PREFERENCIAS_BASE,
+      cambiarPreferencias,
+      editarPerfil,
+      bienvenida,
+      terminarBienvenida,
     }),
-    [cargando, usuario, db, entrar, registrar, salir, cambiarClave],
+    [cargando, usuario, db, entrar, registrar, salir, cambiarClave, preferencias, cambiarPreferencias, editarPerfil, bienvenida, terminarBienvenida],
   );
 
   return <Contexto.Provider value={valor}>{children}</Contexto.Provider>;
