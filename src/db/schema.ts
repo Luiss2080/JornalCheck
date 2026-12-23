@@ -17,6 +17,37 @@ CREATE INDEX idx_detalle_planilla ON planilla_detalle (planilla_id);`,
   `ALTER TABLE trabajadores ADD COLUMN activo INTEGER NOT NULL DEFAULT 1;
 ALTER TABLE asistencias ADD COLUMN jornal REAL;
 UPDATE asistencias SET jornal = (SELECT jornal_diario FROM trabajadores t WHERE t.id = asistencias.trabajador_id);`,
+  // v5: cuadrillas y oficios (HU-01), foto y ubicación de cada marca (HU-02), firma de adelantos (HU-04),
+  // datos del cierre de planilla (HU-05) y una sola marca por trabajador y día (RP-01).
+  `CREATE TABLE cuadrillas (id INTEGER PRIMARY KEY AUTOINCREMENT, nombre TEXT NOT NULL, obra_id INTEGER REFERENCES obras(id) ON DELETE SET NULL);
+ALTER TABLE trabajadores ADD COLUMN cuadrilla_id INTEGER REFERENCES cuadrillas(id) ON DELETE SET NULL;
+ALTER TABLE trabajadores ADD COLUMN oficio TEXT NOT NULL DEFAULT 'ayudante';
+ALTER TABLE trabajadores ADD COLUMN documento TEXT;
+ALTER TABLE asistencias ADD COLUMN hora TEXT;
+ALTER TABLE asistencias ADD COLUMN foto_uri TEXT;
+ALTER TABLE asistencias ADD COLUMN lat REAL;
+ALTER TABLE asistencias ADD COLUMN lon REAL;
+ALTER TABLE asistencias ADD COLUMN precision_m REAL;
+ALTER TABLE asistencias ADD COLUMN sin_ubicacion INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE asistencias ADD COLUMN marcado_por TEXT;
+ALTER TABLE asistencias ADD COLUMN corregida INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE adelantos ADD COLUMN tipo TEXT NOT NULL DEFAULT 'adelanto';
+ALTER TABLE adelantos ADD COLUMN firma TEXT;
+ALTER TABLE adelantos ADD COLUMN registrado_por TEXT;
+UPDATE adelantos SET tipo = 'descuento' WHERE nota LIKE 'descuento%';
+ALTER TABLE planillas ADD COLUMN cerrada_en TEXT;
+ALTER TABLE planillas ADD COLUMN cerrada_por TEXT;
+ALTER TABLE planillas ADD COLUMN factor REAL;
+DELETE FROM asistencias WHERE id NOT IN (SELECT MAX(id) FROM asistencias GROUP BY trabajador_id, fecha);
+CREATE UNIQUE INDEX idx_asistencia_unica ON asistencias (trabajador_id, fecha);
+CREATE INDEX idx_trabajadores_cuadrilla ON trabajadores (cuadrilla_id);`,
 ];
 
-export const TABLAS = ['obras', 'trabajadores', 'asistencias', 'adelantos', 'planillas'] as const;
+/** Tablas de datos de una empresa, en orden de inserción (respaldo y restauración). */
+export const TABLAS = ['obras', 'cuadrillas', 'trabajadores', 'asistencias', 'adelantos', 'planillas', 'planilla_detalle', 'ajustes'] as const;
+
+/** Base de cuentas (una por instalación): usuarios con rol y la sesión recordada. */
+export const MIGRACIONES_CUENTAS: string[] = [
+  `CREATE TABLE usuarios (id INTEGER PRIMARY KEY AUTOINCREMENT, usuario TEXT NOT NULL UNIQUE COLLATE NOCASE, nombre TEXT NOT NULL, rol TEXT NOT NULL CHECK (rol IN ('contratista','capataz')), empresa TEXT NOT NULL, sal TEXT NOT NULL, clave_hash TEXT NOT NULL, activo INTEGER NOT NULL DEFAULT 1, creado_en TEXT NOT NULL);
+CREATE TABLE sesion (clave TEXT PRIMARY KEY, valor TEXT NOT NULL);`,
+];
