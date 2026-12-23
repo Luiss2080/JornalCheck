@@ -1,24 +1,35 @@
-import { useSQLiteContext } from 'expo-sqlite';
+import { useSQLiteContext, type SQLiteDatabase } from 'expo-sqlite';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
-import { borrarAjuste, guardarAjuste, leerAjuste } from './db/ajustes';
-import { generarSal, hashClave } from './lib/hash';
+import {
+  cambiarClaveUsuario,
+  crearUsuario,
+  guardarSesion,
+  leerSesion,
+  MENSAJE_USUARIO_EXISTE,
+  obtenerUsuario,
+  verificarCredenciales,
+  type Usuario,
+} from './db/cuentas';
+import { NOMBRE_ROL, puede, validarClave, validarUsuario, type Accion } from './lib/roles';
 
-type Resultado = { ok: true } | { ok: false; error: string };
+export type Resultado = { ok: true } | { ok: false; error: string; campo?: 'usuario' | 'clave' | 'nombre' | 'actual' | 'nueva' };
 
 type Sesion = {
-  /** Cargando el estado guardado al abrir la app. */
+  /** Cargando la sesión recordada al abrir la app. */
   cargando: boolean;
-  /** Nombre del usuario con sesión activa, o null. */
-  usuario: string | null;
-  /** Nombre registrado en este teléfono (null si todavía no se creó la cuenta local). */
-  usuarioRegistrado: string | null;
-  crearCuenta: (usuario: string, clave: string, recordar: boolean) => Promise<Resultado>;
+  usuario: Usuario | null;
+  /** Base de cuentas (usuarios); las pantallas usan useSQLiteContext para los datos de la empresa. */
+  cuentas: SQLiteDatabase;
   entrar: (usuario: string, clave: string, recordar: boolean) => Promise<Resultado>;
+  /** Registra un contratista nuevo con su propia empresa (base de datos vacía) y entra. */
+  registrar: (datos: { nombre: string; usuario: string; clave: string }) => Promise<Resultado>;
   salir: () => Promise<void>;
   cambiarClave: (actual: string, nueva: string) => Promise<Resultado>;
-  /** Borra la cuenta y TODOS los datos del teléfono (única forma de recuperar el acceso sin servidor). */
-  restablecerTodo: () => Promise<Resultado>;
+  /** Permiso del rol actual. */
+  puede: (accion: Accion) => boolean;
+  /** «Contratista» o «Capataz». */
+  nombreRol: string;
 };
 
 const Contexto = createContext<Sesion | null>(null);
@@ -29,60 +40,38 @@ export function useSesion(): Sesion {
   return valor;
 }
 
-export const CLAVE_MIN = 4;
-
 /**
- * Acceso local: la cuenta vive solo en este teléfono (SQLite). No hay servidor ni nube.
- * Sirve para que nadie más abra la planilla; los datos no se cifran.
+ * Acceso local: las cuentas viven solo en este teléfono (SQLite, contraseña con hash y sal).
+ * Cada contratista tiene su empresa (su propia base de datos); sus capataces trabajan en la misma.
  */
 export function SesionProvider({ children }: { children: ReactNode }) {
   const db = useSQLiteContext();
   const [cargando, setCargando] = useState(true);
-  const [usuario, setUsuario] = useState<string | null>(null);
-  const [usuarioRegistrado, setUsuarioRegistrado] = useState<string | null>(null);
+  const [usuario, setUsuario] = useState<Usuario | null>(null);
 
   useEffect(() => {
     (async () => {
-      const registrado = await leerAjuste(db, 'usuario');
-      setUsuarioRegistrado(registrado);
-      if (registrado && (await leerAjuste(db, 'recordar')) === '1') setUsuario(registrado);
-      setCargando(false);
+      try {
+        const id = await leerSesion(db);
+        const guardado = id != null ? await obtenerUsuario(db, id) : null;
+        if (guardado?.activo) setUsuario(guardado);
+      } catch (e) {
+        console.error(e);
+      } finally {
+        setCargando(false);
+      }
     })();
   }, [db]);
 
-  const crearCuenta = useCallback<Sesion['crearCuenta']>(
-    async (nombre, clave, recordar) => {
-      const limpio = nombre.trim();
-      if (!limpio) return { ok: false, error: 'Completá este campo' };
-      if (clave.length < CLAVE_MIN) return { ok: false, error: `Usá al menos ${CLAVE_MIN} caracteres` };
-      try {
-        const sal = generarSal();
-        await guardarAjuste(db, 'usuario', limpio);
-        await guardarAjuste(db, 'sal', sal);
-        await guardarAjuste(db, 'clave_hash', hashClave(clave, sal));
-        await guardarAjuste(db, 'recordar', recordar ? '1' : '0');
-        setUsuarioRegistrado(limpio);
-        setUsuario(limpio);
-        return { ok: true };
-      } catch (e) {
-        console.error(e);
-        return { ok: false, error: 'No se pudo guardar. Intentá de nuevo' };
-      }
-    },
-    [db],
-  );
-
   const entrar = useCallback<Sesion['entrar']>(
     async (nombre, clave, recordar) => {
+      if (!nombre.trim()) return { ok: false, error: 'Completá este campo', campo: 'usuario' };
+      if (!clave) return { ok: false, error: 'Completá este campo', campo: 'clave' };
       try {
-        const registrado = await leerAjuste(db, 'usuario');
-        const sal = await leerAjuste(db, 'sal');
-        const guardado = await leerAjuste(db, 'clave_hash');
-        if (!registrado || !sal || !guardado) return { ok: false, error: 'Todavía no hay una cuenta en este teléfono' };
-        const coincide = nombre.trim().toLowerCase() === registrado.toLowerCase() && hashClave(clave, sal) === guardado;
-        if (!coincide) return { ok: false, error: 'Usuario o contraseña incorrectos' };
-        await guardarAjuste(db, 'recordar', recordar ? '1' : '0');
-        setUsuario(registrado);
+        const r = await verificarCredenciales(db, nombre, clave);
+        if (!r.ok) return r;
+        await guardarSesion(db, recordar ? r.usuario.id : null);
+        setUsuario(r.usuario);
         return { ok: true };
       } catch (e) {
         console.error(e);
@@ -92,23 +81,21 @@ export function SesionProvider({ children }: { children: ReactNode }) {
     [db],
   );
 
-  const salir = useCallback(async () => {
-    await borrarAjuste(db, 'recordar');
-    setUsuario(null);
-  }, [db]);
-
-  const cambiarClave = useCallback<Sesion['cambiarClave']>(
-    async (actual, nueva) => {
-      if (nueva.length < CLAVE_MIN) return { ok: false, error: `Usá al menos ${CLAVE_MIN} caracteres` };
+  const registrar = useCallback<Sesion['registrar']>(
+    async ({ nombre, usuario: nombreUsuario, clave }) => {
+      if (!nombre.trim()) return { ok: false, error: 'Completá este campo', campo: 'nombre' };
+      const errorUsuario = validarUsuario(nombreUsuario);
+      if (errorUsuario) return { ok: false, error: errorUsuario, campo: 'usuario' };
+      const errorClave = validarClave(clave);
+      if (errorClave) return { ok: false, error: errorClave, campo: 'clave' };
       try {
-        const sal = await leerAjuste(db, 'sal');
-        const guardado = await leerAjuste(db, 'clave_hash');
-        if (!sal || !guardado || hashClave(actual, sal) !== guardado) return { ok: false, error: 'La contraseña actual no es correcta' };
-        const salNueva = generarSal();
-        await guardarAjuste(db, 'sal', salNueva);
-        await guardarAjuste(db, 'clave_hash', hashClave(nueva, salNueva));
+        const empresa = `e${Date.now().toString(36)}`;
+        const id = await crearUsuario(db, { usuario: nombreUsuario, nombre, rol: 'contratista', empresa, clave });
+        await guardarSesion(db, id);
+        setUsuario(await obtenerUsuario(db, id));
         return { ok: true };
       } catch (e) {
+        if (e instanceof Error && e.message === MENSAJE_USUARIO_EXISTE) return { ok: false, error: e.message, campo: 'usuario' };
         console.error(e);
         return { ok: false, error: 'No se pudo guardar. Intentá de nuevo' };
       }
@@ -116,25 +103,43 @@ export function SesionProvider({ children }: { children: ReactNode }) {
     [db],
   );
 
-  const restablecerTodo = useCallback<Sesion['restablecerTodo']>(async () => {
-    try {
-      await db.withTransactionAsync(async () => {
-        for (const tabla of ['planilla_detalle', 'planillas', 'adelantos', 'asistencias', 'trabajadores', 'obras', 'ajustes']) {
-          await db.runAsync(`DELETE FROM ${tabla}`);
-        }
-      });
-      setUsuario(null);
-      setUsuarioRegistrado(null);
-      return { ok: true };
-    } catch (e) {
-      console.error(e);
-      return { ok: false, error: 'No se pudo borrar. Intentá de nuevo' };
-    }
+  const salir = useCallback(async () => {
+    await guardarSesion(db, null);
+    setUsuario(null);
   }, [db]);
 
-  const valor = useMemo(
-    () => ({ cargando, usuario, usuarioRegistrado, crearCuenta, entrar, salir, cambiarClave, restablecerTodo }),
-    [cargando, usuario, usuarioRegistrado, crearCuenta, entrar, salir, cambiarClave, restablecerTodo],
+  const cambiarClave = useCallback<Sesion['cambiarClave']>(
+    async (actual, nueva) => {
+      if (!usuario) return { ok: false, error: 'No hay sesión' };
+      if (!actual) return { ok: false, error: 'Escribí tu contraseña actual', campo: 'actual' };
+      const errorClave = validarClave(nueva);
+      if (errorClave) return { ok: false, error: errorClave, campo: 'nueva' };
+      try {
+        const r = await verificarCredenciales(db, usuario.usuario, actual);
+        if (!r.ok) return { ok: false, error: 'La contraseña actual no es correcta', campo: 'actual' };
+        await cambiarClaveUsuario(db, usuario.id, nueva);
+        return { ok: true };
+      } catch (e) {
+        console.error(e);
+        return { ok: false, error: 'No se pudo guardar. Intentá de nuevo' };
+      }
+    },
+    [db, usuario],
+  );
+
+  const valor = useMemo<Sesion>(
+    () => ({
+      cargando,
+      usuario,
+      cuentas: db,
+      entrar,
+      registrar,
+      salir,
+      cambiarClave,
+      puede: (accion) => puede(usuario?.rol, accion),
+      nombreRol: usuario ? NOMBRE_ROL[usuario.rol] : '',
+    }),
+    [cargando, usuario, db, entrar, registrar, salir, cambiarClave],
   );
 
   return <Contexto.Provider value={valor}>{children}</Contexto.Provider>;
