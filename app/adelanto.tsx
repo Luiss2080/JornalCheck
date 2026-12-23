@@ -13,7 +13,7 @@ import { formatearMonto, hoyISO } from '../src/lib/format';
 import { leerMonto, validarMonto } from '../src/lib/validacion';
 import { nombreOficio } from '../src/ui/estados';
 import { imagenes, imagenOficio } from '../src/ui/imagenes';
-import { espacios, fuentes, neutros } from '../src/ui/tokens';
+import { espacios } from '../src/ui/tokens';
 
 type Tipo = 'adelanto' | 'descuento';
 
@@ -123,7 +123,7 @@ export default function NuevoAdelanto() {
               }}
               etiqueta="Tipo de movimiento"
             />
-            <Text style={estilos.nota}>{tipo === 'adelanto' ? 'Dinero entregado al trabajador: firma obligatoria.' : 'Daño, pérdida o multa acordada: no lleva firma, pero sí el motivo.'}</Text>
+            <Text className="text-gris text-[13px]">{tipo === 'adelanto' ? 'Dinero entregado al trabajador: firma obligatoria.' : 'Daño, pérdida o multa acordada: no lleva firma, pero sí el motivo.'}</Text>
           </Hoja>
         </Aparece>
 
@@ -142,9 +142,9 @@ export default function NuevoAdelanto() {
                       <OpcionHoja icono="person" imagen={imagenOficio(t.oficio)} texto={t.nombre} detalle={nombreOficio(t.oficio)} onPress={() => elegir(t.id)} />
                     </View>
                   ))}
-                  {filtrados.length === 0 ? <Text style={estilos.nota}>Nadie coincide con «{busqueda}».</Text> : null}
+                  {filtrados.length === 0 ? <Text className="text-gris text-[13px]">Nadie coincide con «{busqueda}».</Text> : null}
                 </View>
-                {errores.trabajador ? <Text style={estilos.error}>{errores.trabajador}</Text> : null}
+                {errores.trabajador ? <Text className="text-peligro font-negrita text-[12.5px] ml-[12px]">{errores.trabajador}</Text> : null}
               </>
             )}
           </Hoja>
@@ -167,7 +167,7 @@ export default function NuevoAdelanto() {
         {tipo === 'adelanto' ? (
           <Aparece indice={3}>
             <Hoja relleno={espacios.xl} style={{ gap: espacios.m }}>
-              <View style={estilos.firmaCabeza}>
+              <View className="flex-row items-center gap-[8px]">
                 <Image source={imagenes.ilustraciones.firmaAdelanto} style={estilos.firmaImagen} resizeMode="contain" accessibilityIgnoresInvertColors />
                 <View style={{ flex: 1 }}>
                   <TituloSeccion titulo="Firma" subtitulo={trabajador ? `${trabajador.nombre} firma que recibió el dinero` : 'Firma del trabajador'} />
@@ -186,8 +186,5 @@ export default function NuevoAdelanto() {
 }
 
 const estilos = StyleSheet.create({
-  nota: { color: neutros.gris, fontSize: 13 },
-  error: { color: '#DC2626', fontFamily: fuentes.negrita, fontSize: 12.5, marginLeft: 12 },
-  firmaCabeza: { flexDirection: 'row', alignItems: 'center', gap: espacios.s },
   firmaImagen: { width: 84, height: 54 },
 });
