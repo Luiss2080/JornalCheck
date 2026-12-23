@@ -37,3 +37,5 @@ export { BarraProgreso, COLORES_PORCION, Dona, GraficoBarras } from './Graficos'
 export type { Barra, Porcion } from './Graficos';
 export { Interruptor } from './Interruptor';
 export { useProgreso } from './useProgreso';
+export { ANCHO_MAXIMO, ANCHO_TABLET, Grilla, usePantalla } from './responsive';
+export { ListaHojas } from './responsive';
