@@ -3,10 +3,10 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 import { generarSal, hashClave } from '../lib/hash';
 import { esRol, type Rol } from '../lib/roles';
 
-export type Usuario = { id: number; usuario: string; nombre: string; rol: Rol; empresa: string; activo: number };
+export type Usuario = { id: number; usuario: string; nombre: string; rol: Rol; empresa: string; activo: number; avatar?: string | null };
 type FilaUsuario = Usuario & { sal: string; clave_hash: string };
 
-const COLUMNAS = 'id, usuario, nombre, rol, empresa, activo';
+const COLUMNAS = 'id, usuario, nombre, rol, empresa, activo, avatar';
 
 export const MENSAJE_USUARIO_EXISTE = 'Ese usuario ya existe. Elegí otro';
 
@@ -73,4 +73,65 @@ export async function leerSesion(db: SQLiteDatabase): Promise<number | null> {
 export async function guardarSesion(db: SQLiteDatabase, id: number | null): Promise<void> {
   if (id == null) await db.runAsync("DELETE FROM sesion WHERE clave = 'usuario_id'");
   else await db.runAsync("INSERT INTO sesion (clave, valor) VALUES ('usuario_id', ?) ON CONFLICT(clave) DO UPDATE SET valor = excluded.valor", String(id));
+}
+
+/* ───────── Perfil y preferencias (migración de cuentas v2) ───────── */
+
+/** Colores del avatar (si no hay foto se muestra la inicial sobre este color). */
+export const COLORES_AVATAR = ['#B45309', '#F59E0B', '#0F172A', '#2563EB', '#16A34A', '#DB2777', '#7C3AED'] as const;
+
+/** Cambia el nombre visible y el avatar («color:#hex» o el uri de una foto). */
+export async function editarPerfil(db: SQLiteDatabase, id: number, datos: { nombre: string; avatar: string | null }): Promise<void> {
+  const nombre = datos.nombre.trim().replace(/\s+/g, ' ');
+  if (nombre.length < 3) throw new Error('Usá al menos 3 caracteres');
+  if (nombre.length > 60) throw new Error('Usá como máximo 60 caracteres');
+  await db.runAsync('UPDATE usuarios SET nombre = ?, avatar = ? WHERE id = ?', nombre, datos.avatar, id);
+}
+
+export type Preferencias = {
+  /** Tipos de aviso apagados, separados por coma. */
+  avisosApagados: string[];
+  /** Escala del texto: 1 normal, 1.15 grande, 1.3 muy grande. */
+  texto: number;
+};
+
+export const PREFERENCIAS_BASE: Preferencias = { avisosApagados: [], texto: 1 };
+export const ESCALAS_TEXTO = [
+  { valor: 1, texto: 'Normal' },
+  { valor: 1.15, texto: 'Grande' },
+  { valor: 1.3, texto: 'Muy grande' },
+] as const;
+
+export async function leerPreferencias(db: SQLiteDatabase, usuarioId: number): Promise<Preferencias> {
+  const filas = await db.getAllAsync<{ clave: string; valor: string }>('SELECT clave, valor FROM preferencias WHERE usuario_id = ?', usuarioId);
+  const mapa = new Map(filas.map((f) => [f.clave, f.valor]));
+  const escala = Number(mapa.get('texto'));
+  return {
+    avisosApagados: (mapa.get('avisos_apagados') ?? '').split(',').filter(Boolean),
+    texto: ESCALAS_TEXTO.some((e) => e.valor === escala) ? escala : 1,
+  };
+}
+
+export async function guardarPreferencias(db: SQLiteDatabase, usuarioId: number, p: Preferencias): Promise<void> {
+  const pares: [string, string][] = [
+    ['avisos_apagados', p.avisosApagados.join(',')],
+    ['texto', String(p.texto)],
+  ];
+  for (const [clave, valor] of pares) {
+    await db.runAsync(
+      'INSERT INTO preferencias (usuario_id, clave, valor) VALUES (?, ?, ?) ON CONFLICT(usuario_id, clave) DO UPDATE SET valor = excluded.valor',
+      usuarioId,
+      clave,
+      valor,
+    );
+  }
+}
+
+/** Bienvenida de 3 pasos: se muestra una sola vez por instalación. */
+export async function bienvenidaVista(db: SQLiteDatabase): Promise<boolean> {
+  return !!(await db.getFirstAsync("SELECT 1 AS si FROM sesion WHERE clave = 'bienvenida'"));
+}
+
+export async function marcarBienvenida(db: SQLiteDatabase): Promise<void> {
+  await db.runAsync("INSERT INTO sesion (clave, valor) VALUES ('bienvenida', '1') ON CONFLICT(clave) DO NOTHING");
 }

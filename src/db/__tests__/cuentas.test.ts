@@ -1,7 +1,23 @@
 /** Cuentas con rol sobre un SQLite en memoria (node:sqlite). */
 import type { SQLiteDatabase } from 'expo-sqlite';
 
-import { cambiarActivoUsuario, cambiarClaveUsuario, crearUsuario, guardarSesion, leerSesion, listarUsuarios, MENSAJE_USUARIO_EXISTE, verificarCredenciales } from '../cuentas';
+import {
+  bienvenidaVista,
+  cambiarActivoUsuario,
+  cambiarClaveUsuario,
+  crearUsuario,
+  editarPerfil,
+  guardarPreferencias,
+  guardarSesion,
+  leerPreferencias,
+  leerSesion,
+  listarUsuarios,
+  marcarBienvenida,
+  MENSAJE_USUARIO_EXISTE,
+  obtenerUsuario,
+  PREFERENCIAS_BASE,
+  verificarCredenciales,
+} from '../cuentas';
 import { MIGRACIONES_CUENTAS } from '../schema';
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -50,5 +66,27 @@ describe('cuentas locales con rol', () => {
     await guardarSesion(db, null);
     expect(await leerSesion(db)).toBeNull();
     expect(await listarUsuarios(db, 'demo')).toHaveLength(1);
+  });
+});
+
+describe('perfil y preferencias', () => {
+  it('edita nombre y avatar, guarda preferencias y recuerda la bienvenida', async () => {
+    const db = base();
+    const id = await crearUsuario(db, { usuario: 'ana', nombre: 'Ana', rol: 'capataz', empresa: 'demo', clave: 'obra2026' });
+    await editarPerfil(db, id, { nombre: '  Ana   Pérez ', avatar: 'color:#2563EB' });
+    expect(await obtenerUsuario(db, id)).toMatchObject({ nombre: 'Ana Pérez', avatar: 'color:#2563EB' });
+    await expect(editarPerfil(db, id, { nombre: 'A', avatar: null })).rejects.toThrow('al menos 3');
+
+    expect(await leerPreferencias(db, id)).toEqual(PREFERENCIAS_BASE);
+    await guardarPreferencias(db, id, { avisosApagados: ['adelanto', 'semana'], texto: 1.15 });
+    await guardarPreferencias(db, id, { avisosApagados: ['adelanto'], texto: 1.3 });
+    expect(await leerPreferencias(db, id)).toEqual({ avisosApagados: ['adelanto'], texto: 1.3 });
+    await db.runAsync("UPDATE preferencias SET valor = '7' WHERE clave = 'texto'");
+    expect((await leerPreferencias(db, id)).texto).toBe(1);
+
+    expect(await bienvenidaVista(db)).toBe(false);
+    await marcarBienvenida(db);
+    await marcarBienvenida(db);
+    expect(await bienvenidaVista(db)).toBe(true);
   });
 });
