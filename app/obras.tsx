@@ -18,7 +18,7 @@ import {
   TituloSeccion,
   useDialogos,
 } from '../src/components/ui';
-import { borrarObra, crearObra, editarObra, listarObras, type Obra } from '../src/db/consultas';
+import { borrarObra, crearObra, editarObra, listarObras, MENSAJE_OBRA_REPETIDA, type Obra } from '../src/db/consultas';
 import { hoyISO } from '../src/lib/format';
 import { validarNombre } from '../src/lib/validacion';
 import { imagenes } from '../src/ui/imagenes';
@@ -52,8 +52,8 @@ export default function Obras() {
       else await editarObra(db, form.id, form.nombre.trim(), form.direccion.trim() || null);
       setForm(null);
       await cargar();
-    } catch {
-      setError('No se pudo guardar. Intenta de nuevo');
+    } catch (e) {
+      setError(e instanceof Error && e.message === MENSAJE_OBRA_REPETIDA ? e.message : 'No se pudo guardar. Intenta de nuevo');
     } finally {
       setGuardando(false);
     }
