@@ -1,190 +1,144 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Redirect } from 'expo-router';
+import { router } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { CLAVE_MIN, useSesion } from '../src/auth';
-import { BotonDegradado } from '../src/components/BotonDegradado';
-import { Campo } from '../src/components/Campo';
-import { Hero } from '../src/components/Hero';
-import { Logo } from '../src/components/Logo';
-import { Redes } from '../src/components/Redes';
-import { ESLOGAN, colores, radios, sombra } from '../src/theme';
+import { useSesion } from '../src/auth';
 import { Text } from '../src/components/Texto';
+import { Aparece, BotonDegradado, Campo, CuentasDemo, Hoja, ImagenAncha, TituloSeccion, useDialogos, type CuentaDemo } from '../src/components/ui';
+import { CUENTAS_DEMO } from '../src/lib/demo';
+import { ESLOGAN, colores } from '../src/theme';
+import { imagenes, proporciones } from '../src/ui/imagenes';
+import { espacios, fuentes, neutros, radios } from '../src/ui/tokens';
 
-const HERO = require('../assets/images/login-hero.png');
-const ALTO_HERO = 262;
-/** Halo claro para que el texto oscuro se lea sobre la ilustración. */
-const halo = { textShadowColor: 'rgba(255,255,255,0.85)', textShadowRadius: 8, textShadowOffset: { width: 0, height: 0 } } as const;
+const CUENTAS: CuentaDemo[] = CUENTAS_DEMO.map((c) => ({ etiqueta: c.etiqueta, detalle: c.detalle, icono: c.icono, usuario: c.usuario, clave: c.clave }));
 
 export default function Login() {
-  const insets = useSafeAreaInsets();
-  const { cargando, usuario, usuarioRegistrado, crearCuenta, entrar, restablecerTodo } = useSesion();
-  const [nombre, setNombre] = useState('');
+  const { top } = useSafeAreaInsets();
+  const { entrar } = useSesion();
+  const { avisar } = useDialogos();
+  const [usuario, setUsuario] = useState('');
   const [clave, setClave] = useState('');
-  const [repetir, setRepetir] = useState('');
   const [recordar, setRecordar] = useState(true);
-  const [errores, setErrores] = useState<{ nombre?: string; clave?: string; repetir?: string; general?: string }>({});
+  const [elegida, setElegida] = useState<string | null>(null);
+  const [errores, setErrores] = useState<{ usuario?: string; clave?: string; general?: string }>({});
   const [enviando, setEnviando] = useState(false);
 
-  if (cargando) {
-    return (
-      <View style={estilos.centro}>
-        <ActivityIndicator size="large" color={colores.primario} />
-      </View>
-    );
+  function elegirCuenta(c: CuentaDemo) {
+    setUsuario(c.usuario);
+    setClave(c.clave);
+    setElegida(c.usuario);
+    setErrores({});
   }
-  if (usuario) return <Redirect href="/" />;
-
-  const esRegistro = !usuarioRegistrado;
 
   async function enviar() {
     const nuevos: typeof errores = {};
-    if (!nombre.trim()) nuevos.nombre = 'Completá este campo';
+    if (!usuario.trim()) nuevos.usuario = 'Completá este campo';
     if (!clave) nuevos.clave = 'Completá este campo';
-    else if (esRegistro && clave.length < CLAVE_MIN) nuevos.clave = `Usá al menos ${CLAVE_MIN} caracteres`;
-    if (esRegistro && clave && repetir !== clave) nuevos.repetir = 'Las contraseñas no coinciden';
     setErrores(nuevos);
     if (Object.keys(nuevos).length) return;
-
     setEnviando(true);
-    const resultado = esRegistro ? await crearCuenta(nombre, clave, recordar) : await entrar(nombre, clave, recordar);
+    const r = await entrar(usuario, clave, recordar);
     setEnviando(false);
-    if (!resultado.ok) setErrores({ general: resultado.error });
+    if (!r.ok) setErrores(r.campo === 'usuario' || r.campo === 'clave' ? { [r.campo]: r.error } : { general: r.error });
   }
 
-  function recuperarAcceso() {
-    Alert.alert(
-      'Recuperar acceso',
-      'Tus datos viven solo en este teléfono y no hay un servidor que pueda restablecer tu contraseña. La única forma es borrar la cuenta y TODOS los datos (obras, trabajadores, asistencia, adelantos y planillas) y empezar de nuevo.\n\nSi todavía recordás la contraseña, cancelá.',
-      [
-        { text: 'Cancelar', style: 'cancel' },
-        {
-          text: 'Borrar todo',
-          style: 'destructive',
-          onPress: async () => {
-            const r = await restablecerTodo();
-            if (!r.ok) Alert.alert(r.error);
-          },
-        },
-      ],
-    );
-  }
-
-  function conRedSocial(nombreRed: string) {
-    Alert.alert(
-      `Continuar con ${nombreRed}`,
-      'JornalCheck funciona sin internet y guarda tus datos solo en este teléfono, así que por ahora el acceso es con usuario y contraseña.',
-    );
+  function olvide() {
+    void avisar({
+      titulo: '¿Olvidaste tu contraseña?',
+      icono: 'key-outline',
+      mensaje:
+        'JornalCheck guarda las cuentas solo en este teléfono, sin servidor.\n\n• Si sos capataz: pedile al contratista que te ponga una contraseña nueva desde Ajustes → Usuarios.\n• Si sos el contratista: creá una cuenta nueva y, si tenés un respaldo, restauralo desde Ajustes → Respaldo.',
+      textoAceptar: 'Entendido',
+    });
   }
 
   return (
     <KeyboardAvoidingView style={estilos.raiz} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={estilos.scroll} bounces={false} showsVerticalScrollIndicator={false}>
-        <View style={{ height: ALTO_HERO + insets.top, overflow: 'hidden' }}>
-          <Hero fuente={HERO} proporcion={1080 / 900} />
-          <View style={[estilos.marca, { top: insets.top + 14 }]}>
-            <Logo tamano={76} />
-            <Text style={estilos.nombre}>
+        <View style={estilos.cabecera}>
+          <ImagenAncha source={imagenes.cabeceraLogin} proporcion={proporciones.cabeceraLogin} />
+          <View style={[estilos.marca, { top: top + espacios.xl }]}>
+            <Image source={imagenes.logo} style={estilos.logo} accessibilityLabel="Logo de JornalCheck" />
+            <Text style={estilos.nombre} accessibilityRole="header">
               Jornal<Text style={estilos.nombreAcento}>Check</Text>
             </Text>
             <Text style={estilos.eslogan}>{ESLOGAN}</Text>
           </View>
         </View>
 
-        <View style={[estilos.tarjeta, sombra]}>
-          <View style={estilos.encabezado}>
-            <View style={estilos.barraTitulo} />
-            <View style={{ flex: 1 }}>
-              <Text style={estilos.titulo}>{esRegistro ? 'Creá tu acceso' : 'Iniciar sesión'}</Text>
-              <Text style={estilos.subtitulo}>
-                {esRegistro ? 'Protegé tu planilla con una contraseña' : 'Accedé a tu cuenta para continuar'}
-              </Text>
-            </View>
-          </View>
-
-          <Campo
-            etiqueta="Usuario"
-            icono="person"
-            value={nombre}
-            onChangeText={setNombre}
-            error={errores.nombre}
-            textContentType="username"
-            returnKeyType="next"
-          />
-          <Campo
-            etiqueta="Contraseña"
-            icono="lock-closed"
-            secreto
-            value={clave}
-            onChangeText={setClave}
-            error={errores.clave}
-            textContentType={esRegistro ? 'newPassword' : 'password'}
-            returnKeyType={esRegistro ? 'next' : 'done'}
-            onSubmitEditing={esRegistro ? undefined : enviar}
-          />
-          {esRegistro ? (
+        <Aparece style={estilos.contenedorHoja}>
+          <Hoja relleno={espacios.xl} style={estilos.hoja}>
+            <TituloSeccion titulo="Iniciar sesión" subtitulo="Entrá para ver tu cuadrilla y tu planilla" />
             <Campo
-              etiqueta="Repetir contraseña"
-              icono="shield-checkmark"
+              etiqueta="Usuario"
+              icono="person"
+              placeholder="Tu usuario"
+              value={usuario}
+              onChangeText={(t) => {
+                setUsuario(t);
+                setElegida(null);
+              }}
+              error={errores.usuario}
+              autoCapitalize="none"
+              textContentType="username"
+              returnKeyType="next"
+            />
+            <Campo
+              etiqueta="Contraseña"
+              icono="lock-closed"
+              placeholder="Tu contraseña"
               secreto
-              value={repetir}
-              onChangeText={setRepetir}
-              error={errores.repetir}
+              value={clave}
+              onChangeText={(t) => {
+                setClave(t);
+                setElegida(null);
+              }}
+              error={errores.clave}
+              textContentType="password"
               returnKeyType="done"
               onSubmitEditing={enviar}
             />
-          ) : null}
 
-          <View style={estilos.opciones}>
-            <Pressable
-              accessibilityRole="checkbox"
-              accessibilityLabel="Recordarme"
-              accessibilityState={{ checked: recordar }}
-              onPress={() => setRecordar((v) => !v)}
-              style={estilos.recordar}
-            >
-              <View style={[estilos.casilla, recordar && estilos.casillaActiva]}>
-                {recordar ? <Ionicons name="checkmark" size={14} color={colores.blanco} /> : null}
-              </View>
-              <Text style={estilos.recordarTexto}>Recordarme</Text>
-            </Pressable>
-            {esRegistro ? null : (
-              <Pressable accessibilityRole="button" accessibilityLabel="Recuperar acceso" onPress={recuperarAcceso} hitSlop={8} style={estilos.recuperar}>
-                <Text style={estilos.recuperarTexto}>RECUPERAR ACCESO</Text>
+            <View style={estilos.opciones}>
+              <Pressable
+                accessibilityRole="checkbox"
+                accessibilityLabel="Recordarme"
+                accessibilityState={{ checked: recordar }}
+                onPress={() => setRecordar((v) => !v)}
+                style={estilos.recordar}
+              >
+                <View style={[estilos.casilla, recordar && estilos.casillaActiva]}>{recordar ? <Ionicons name="checkmark" size={14} color={colores.blanco} /> : null}</View>
+                <Text style={estilos.recordarTexto}>Recordarme</Text>
               </Pressable>
-            )}
-          </View>
-
-          {errores.general ? (
-            <View style={estilos.alerta} accessibilityLiveRegion="polite">
-              <Ionicons name="alert-circle" size={18} color={colores.peligro} />
-              <Text style={estilos.alertaTexto}>{errores.general}</Text>
+              <Pressable accessibilityRole="button" onPress={olvide} hitSlop={8} style={estilos.enlace}>
+                <Text style={estilos.enlaceTexto}>¿Olvidaste tu contraseña?</Text>
+              </Pressable>
             </View>
-          ) : null}
 
-          <BotonDegradado titulo={esRegistro ? 'Crear y entrar' : 'Entrar'} icono="log-in-outline" onPress={enviar} cargando={enviando} />
+            <CuentasDemo cuentas={CUENTAS} onElegir={elegirCuenta} elegida={elegida} />
 
-          {esRegistro ? null : (
-            <>
-              <View style={estilos.divisor}>
-                <View style={estilos.linea} />
-                <Text style={estilos.divisorTexto}>O CONTINÚA CON</Text>
-                <View style={estilos.linea} />
+            {errores.general ? (
+              <View style={estilos.alerta} accessibilityLiveRegion="polite">
+                <Ionicons name="alert-circle" size={18} color={colores.peligro} />
+                <Text style={estilos.alertaTexto}>{errores.general}</Text>
               </View>
-              <View style={estilos.sociales}>
-                <BotonSocial icono="logo-google" color="#ea4335" titulo="Google" onPress={() => conRedSocial('Google')} />
-                <BotonSocial icono="logo-facebook" color="#1877f2" titulo="Facebook" onPress={() => conRedSocial('Facebook')} />
-              </View>
-            </>
-          )}
+            ) : null}
 
-          <Redes />
-        </View>
+            <BotonDegradado texto="Iniciar sesión" icono="log-in-outline" onPress={enviar} cargando={enviando} />
+
+            <View style={estilos.registro}>
+              <Text style={estilos.registroTexto}>¿Primera vez como contratista?</Text>
+              <Pressable accessibilityRole="link" onPress={() => router.push('/registro')} hitSlop={8}>
+                <Text style={estilos.enlaceTexto}>Crear cuenta</Text>
+              </Pressable>
+            </View>
+          </Hoja>
+        </Aparece>
 
         <View style={estilos.pie}>
-          <Ionicons name="cloud-offline-outline" size={14} color={colores.textoSuave} />
+          <Ionicons name="cloud-offline-outline" size={14} color={neutros.gris} />
           <Text style={estilos.pieTexto}>Funciona sin internet · Tus datos quedan en este teléfono</Text>
         </View>
       </ScrollView>
@@ -192,61 +146,31 @@ export default function Login() {
   );
 }
 
-function BotonSocial({ icono, color, titulo, onPress }: { icono: 'logo-google' | 'logo-facebook'; color: string; titulo: string; onPress: () => void }) {
-  return (
-    <Pressable accessibilityRole="button" accessibilityLabel={`Continuar con ${titulo}`} onPress={onPress} style={({ pressed }) => [estilos.social, pressed && { backgroundColor: colores.superficieSuave }]}>
-      <Ionicons name={icono} size={20} color={color} />
-      <Text style={estilos.socialTexto}>{titulo}</Text>
-    </Pressable>
-  );
-}
+const halo = { textShadowColor: 'rgba(255,255,255,0.9)', textShadowRadius: 8, textShadowOffset: { width: 0, height: 0 } } as const;
 
 const estilos = StyleSheet.create({
-  raiz: { flex: 1, backgroundColor: colores.fondo },
-  centro: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colores.fondo },
-  scroll: { flexGrow: 1, paddingBottom: 20 },
-  marca: { position: 'absolute', left: 22, gap: 2, alignItems: 'flex-start' },
-  nombre: { fontSize: 32, fontFamily: 'Nunito_800ExtraBold', color: colores.oscuro, letterSpacing: -0.5, marginTop: 6, ...halo },
+  raiz: { flex: 1, backgroundColor: neutros.fondoClaro },
+  scroll: { flexGrow: 1, paddingBottom: espacios.xl },
+  cabecera: { overflow: 'hidden', maxHeight: 330 },
+  marca: { position: 'absolute', left: espacios.xl, gap: 2 },
+  logo: { width: 68, height: 68, borderRadius: 18, borderWidth: 3, borderColor: colores.blanco },
+  nombre: { fontSize: 32, fontFamily: fuentes.extra, color: colores.oscuro, letterSpacing: -0.5, marginTop: 8, ...halo },
   nombreAcento: { color: colores.secundario },
-  eslogan: { color: colores.oscuro, fontSize: 13, fontFamily: 'Nunito_700Bold', ...halo },
-  tarjeta: {
-    marginHorizontal: 16,
-    marginTop: -26,
-    backgroundColor: colores.superficie,
-    borderRadius: radios.tarjeta,
-    padding: 18,
-    gap: 12,
-  },
-  encabezado: { flexDirection: 'row', gap: 12, alignItems: 'center' },
-  barraTitulo: { width: 4, alignSelf: 'stretch', borderRadius: 2, backgroundColor: colores.primario },
-  titulo: { fontSize: 22, fontFamily: 'Nunito_800ExtraBold', color: colores.texto },
-  subtitulo: { fontSize: 13, color: colores.textoSuave },
-  opciones: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 40 },
+  eslogan: { color: colores.oscuro, fontSize: 13.5, fontFamily: fuentes.negrita, maxWidth: 210, ...halo },
+  // La hoja se monta sobre la cabecera (margen en una vista envolvente, con zIndex para web).
+  contenedorHoja: { marginTop: -34, marginHorizontal: espacios.l, zIndex: 1 },
+  hoja: { gap: espacios.l },
+  opciones: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: espacios.s },
   recordar: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 40 },
-  casilla: { width: 20, height: 20, borderRadius: 5, borderWidth: 2, borderColor: colores.primario, alignItems: 'center', justifyContent: 'center' },
-  casillaActiva: { backgroundColor: colores.primario },
-  recordarTexto: { color: colores.texto, fontSize: 13 },
-  recuperar: { minHeight: 40, justifyContent: 'center' },
-  recuperarTexto: { color: colores.secundario, fontSize: 12, fontFamily: 'Nunito_800ExtraBold' },
-  alerta: { flexDirection: 'row', gap: 8, alignItems: 'center', backgroundColor: '#fef2f2', borderRadius: 12, padding: 10 },
-  alertaTexto: { color: colores.peligro, flex: 1, fontSize: 13 },
-  divisor: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  linea: { flex: 1, height: 1, backgroundColor: colores.borde },
-  divisorTexto: { fontSize: 11, fontFamily: 'Nunito_700Bold', color: colores.textoSuave, letterSpacing: 0.8 },
-  sociales: { flexDirection: 'row', gap: 10 },
-  social: {
-    flex: 1,
-    flexDirection: 'row',
-    gap: 8,
-    minHeight: 48,
-    borderRadius: radios.campo,
-    borderWidth: 1,
-    borderColor: colores.borde,
-    backgroundColor: colores.superficie,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  socialTexto: { fontSize: 15, fontFamily: 'Nunito_700Bold', color: colores.texto },
-  pie: { flexDirection: 'row', gap: 6, alignItems: 'center', justifyContent: 'center', marginTop: 14 },
-  pieTexto: { color: colores.textoSuave, fontSize: 12 },
+  casilla: { width: 22, height: 22, borderRadius: 7, borderWidth: 2, borderColor: colores.primario, alignItems: 'center', justifyContent: 'center' },
+  casillaActiva: { backgroundColor: colores.secundario, borderColor: colores.secundario },
+  recordarTexto: { color: neutros.tinta, fontSize: 14, fontFamily: fuentes.media },
+  enlace: { minHeight: 40, justifyContent: 'center' },
+  enlaceTexto: { color: colores.secundario, fontSize: 14, fontFamily: fuentes.extra },
+  alerta: { flexDirection: 'row', gap: 8, alignItems: 'center', backgroundColor: '#FEF2F2', borderRadius: radios.campo, padding: 12 },
+  alertaTexto: { color: colores.peligro, flex: 1, fontSize: 13.5, fontFamily: fuentes.negrita },
+  registro: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 6, flexWrap: 'wrap' },
+  registroTexto: { color: neutros.gris, fontSize: 14 },
+  pie: { flexDirection: 'row', gap: 6, alignItems: 'center', justifyContent: 'center', marginTop: espacios.l, paddingHorizontal: espacios.l },
+  pieTexto: { color: neutros.gris, fontSize: 12 },
 });
