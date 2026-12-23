@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { colores } from '../theme';
 import { imagenes } from '../ui/imagenes';
-import { degradados, espacios, fuentes } from '../ui/tokens';
+import { degradados, espacios } from '../ui/tokens';
 import { Text } from './Texto';
 import { BotonDegradado, FondoDegradado, Hoja, TituloSeccion } from './ui';
 
@@ -51,11 +51,11 @@ export function Camara({ visible, onFoto, onCerrar, onSinFoto }: Props) {
 
   return (
     <Modal visible={visible} animationType="slide" onRequestClose={onCerrar} onShow={() => setLista(false)}>
-      <View style={estilos.raiz}>
+      <View className="flex-1 bg-tinta">
         {!permiso ? (
           <ActivityIndicator color={colores.blanco} style={{ flex: 1 }} />
         ) : sinPermiso ? (
-          <View style={[estilos.permiso, { paddingTop: top + espacios.xl }]}>
+          <View className="flex-1 p-[16px] justify-center" style={{ paddingTop: top + espacios.xl }}>
             <Hoja relleno={espacios.xl} style={{ gap: espacios.l }}>
               <Image source={imagenes.ilustraciones.marcadoCamara} style={estilos.ilustracion} resizeMode="contain" accessibilityIgnoresInvertColors />
               <TituloSeccion titulo="Permitir la cámara" subtitulo="La foto de la cuadrilla evita asistencias falsas." />
@@ -66,8 +66,8 @@ export function Camara({ visible, onFoto, onCerrar, onSinFoto }: Props) {
                 deshabilitado={!permiso.canAskAgain}
               />
               <BotonDegradado texto="Marcar sin foto" icono="eye-off-outline" variante="contorno" onPress={onSinFoto} />
-              <Pressable accessibilityRole="button" onPress={onCerrar} style={estilos.cancelar}>
-                <Text style={estilos.cancelarTexto}>Cancelar</Text>
+              <Pressable accessibilityRole="button" onPress={onCerrar} className="items-center p-[12px]">
+                <Text className="text-secundario font-extra text-[15px]">Cancelar</Text>
               </Pressable>
             </Hoja>
           </View>
@@ -80,21 +80,21 @@ export function Camara({ visible, onFoto, onCerrar, onSinFoto }: Props) {
               onCameraReady={() => setLista(true)}
               onMountError={() => setError('No hay una cámara disponible en este dispositivo')}
             />
-            <View style={[estilos.arriba, { paddingTop: top + espacios.m }]}>
-              <Pressable accessibilityRole="button" accessibilityLabel="Cerrar cámara" onPress={onCerrar} style={estilos.redondo}>
+            <View className="absolute top-0 left-0 right-0 flex-row items-center justify-between px-[16px]" style={{ paddingTop: top + espacios.m }}>
+              <Pressable accessibilityRole="button" accessibilityLabel="Cerrar cámara" onPress={onCerrar} className="w-[46px] h-[46px] rounded-[23px] bg-[rgba(15,23,42,0.6)] items-center justify-center">
                 <Ionicons name="close" size={24} color={colores.blanco} />
               </Pressable>
-              <View style={estilos.guia}>
-                <Text style={estilos.guiaTexto}>Que se vea toda la cuadrilla y la obra</Text>
+              <View className="flex-1 mx-[8px] bg-[rgba(15,23,42,0.6)] rounded-pildora py-[8px] px-[12px]">
+                <Text className="text-white text-center font-negrita text-[13px]">Que se vea toda la cuadrilla y la obra</Text>
               </View>
-              <Pressable accessibilityRole="button" accessibilityLabel="Cambiar de cámara" onPress={() => setLado((l) => (l === 'back' ? 'front' : 'back'))} style={estilos.redondo}>
+              <Pressable accessibilityRole="button" accessibilityLabel="Cambiar de cámara" onPress={() => setLado((l) => (l === 'back' ? 'front' : 'back'))} className="w-[46px] h-[46px] rounded-[23px] bg-[rgba(15,23,42,0.6)] items-center justify-center">
                 <Ionicons name="camera-reverse" size={24} color={colores.blanco} />
               </Pressable>
             </View>
-            <View style={[estilos.abajo, { paddingBottom: bottom + espacios.xl }]}>
+            <View className="absolute left-0 right-0 bottom-0 items-center px-[20px]" style={{ paddingBottom: bottom + espacios.xl }}>
               {error ? (
                 <View style={{ gap: espacios.s, alignItems: 'center' }}>
-                  <Text style={estilos.error}>{error}</Text>
+                  <Text className="text-white font-negrita text-center bg-[rgba(220,38,38,0.85)] p-[10px] rounded-[12px]">{error}</Text>
                   <BotonDegradado texto="Marcar sin foto" icono="eye-off-outline" variante="contorno" onPress={onSinFoto} />
                 </View>
               ) : (
@@ -104,9 +104,9 @@ export function Camara({ visible, onFoto, onCerrar, onSinFoto }: Props) {
                   accessibilityState={{ disabled: !lista || tomando }}
                   disabled={!lista || tomando}
                   onPress={disparar}
-                  style={estilos.disparador}
+                  className="w-[84px] h-[84px] rounded-[42px] border-[5px] border-white items-center justify-center"
                 >
-                  <View style={estilos.disparadorInterior}>
+                  <View className="w-[62px] h-[62px] rounded-[31px] items-center justify-center">
                     <FondoDegradado colores={degradados.icono} radio={30} />
                     {tomando || !lista ? <ActivityIndicator color={colores.blanco} /> : <Ionicons name="camera" size={28} color={colores.blanco} />}
                   </View>
@@ -121,18 +121,6 @@ export function Camara({ visible, onFoto, onCerrar, onSinFoto }: Props) {
 }
 
 const estilos = StyleSheet.create({
-  raiz: { flex: 1, backgroundColor: colores.oscuro },
-  permiso: { flex: 1, padding: espacios.l, justifyContent: 'center' },
   ilustracion: { width: '100%', height: 170 },
-  cancelar: { alignItems: 'center', padding: espacios.m },
-  cancelarTexto: { color: colores.secundario, fontFamily: fuentes.extra, fontSize: 15 },
-  arriba: { position: 'absolute', top: 0, left: 0, right: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: espacios.l },
-  redondo: { width: 46, height: 46, borderRadius: 23, backgroundColor: 'rgba(15,23,42,0.6)', alignItems: 'center', justifyContent: 'center' },
-  guia: { flex: 1, marginHorizontal: espacios.s, backgroundColor: 'rgba(15,23,42,0.6)', borderRadius: 999, paddingVertical: 8, paddingHorizontal: 12 },
-  guiaTexto: { color: colores.blanco, textAlign: 'center', fontFamily: fuentes.negrita, fontSize: 13 },
-  abajo: { position: 'absolute', left: 0, right: 0, bottom: 0, alignItems: 'center', paddingHorizontal: espacios.xl },
-  disparador: { width: 84, height: 84, borderRadius: 42, borderWidth: 5, borderColor: colores.blanco, alignItems: 'center', justifyContent: 'center' },
-  disparadorInterior: { width: 62, height: 62, borderRadius: 31, alignItems: 'center', justifyContent: 'center' },
-  error: { color: colores.blanco, fontFamily: fuentes.negrita, textAlign: 'center', backgroundColor: 'rgba(220,38,38,0.85)', padding: 10, borderRadius: 12 },
 });
 
