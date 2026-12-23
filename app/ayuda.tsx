@@ -2,34 +2,15 @@ import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { useSesion } from '../src/auth';
 import { Text } from '../src/components/Texto';
-import {
-  Acordeon,
-  Aparece,
-  Aviso,
-  BotonDegradado,
-  Campo,
-  Chips,
-  EncabezadoApp,
-  estilosAcordeon,
-  Hoja,
-  HojaApp,
-  IconoMarca,
-  Insignia,
-  OpcionHoja,
-  Grilla, Pantalla,
-  Redes,
-  Separador,
-  TituloSeccion,
-  useDialogos,
-} from '../src/components/ui';
+import { Acordeon, Aparece, Aviso, BotonDegradado, Campo, Chips, EncabezadoApp, estilosAcordeon, Hoja, HojaApp, IconoMarca, Insignia, OpcionHoja, Grilla, Pantalla, Redes, Separador, TituloSeccion, useDialogos } from '../src/components/ui';
 import { cambiarEstadoReporte, crearReporte, ESTADOS_REPORTE, listarReportes, TEMAS_REPORTE, validarReporte, type EstadoReporte, type Reporte } from '../src/db/extras';
 import { fechaCorta } from '../src/lib/fechas';
 import { imagenes } from '../src/ui/imagenes';
-import { espacios, fuentes, neutros } from '../src/ui/tokens';
+import { espacios } from '../src/ui/tokens';
 
 type Icono = keyof typeof Ionicons.glyphMap;
 
@@ -144,7 +125,7 @@ export default function Ayuda() {
 
       <Aparece indice={5}>
         <Hoja relleno={espacios.xl} style={{ alignItems: 'center', gap: espacios.m }}>
-          <Text style={estilos.redes}>Síguenos y escríbenos</Text>
+          <Text className="text-[17px] font-extra text-tinta">Síguenos y escríbenos</Text>
           <Redes />
         </Hoja>
       </Aparece>
@@ -152,7 +133,7 @@ export default function Ayuda() {
       <HojaApp visible={formulario} titulo="Reportar un problema" subtitulo="Queda guardado en este teléfono para el contratista" onCerrar={() => setFormulario(false)}>
         <View style={{ gap: espacios.l, paddingTop: espacios.m }}>
           <View style={{ gap: espacios.s }}>
-            <Text style={estilos.etiqueta}>Tema</Text>
+            <Text className="text-[14px] font-negrita text-tinta">Tema</Text>
             <Chips
               opciones={TEMAS_REPORTE.map((t) => ({ valor: t, texto: t }))}
               valor={tema || null}
@@ -162,7 +143,7 @@ export default function Ayuda() {
               }}
               etiqueta="Tema del reporte"
             />
-            {errores.tema ? <Text style={estilos.error}>{errores.tema}</Text> : null}
+            {errores.tema ? <Text className="text-[13px] text-peligro">{errores.tema}</Text> : null}
           </View>
           <Campo
             etiqueta="¿Qué pasó?"
@@ -196,23 +177,14 @@ export default function Ayuda() {
 
 function Encabezado({ icono, titulo, subtitulo }: { icono: Icono; titulo: string; subtitulo: string }) {
   return (
-    <View style={estilos.seccion}>
+    <View className="flex-row items-center gap-[12px]">
       <IconoMarca icono={icono} tamano={46} />
       <View style={{ flex: 1 }}>
-        <Text accessibilityRole="header" style={estilos.seccionTitulo}>
+        <Text accessibilityRole="header" className="text-[20px] font-extra text-tinta">
           {titulo}
         </Text>
-        <Text style={estilos.seccionSub}>{subtitulo}</Text>
+        <Text className="text-[13.5px] text-gris">{subtitulo}</Text>
       </View>
     </View>
   );
 }
-
-const estilos = StyleSheet.create({
-  seccion: { flexDirection: 'row', alignItems: 'center', gap: espacios.m },
-  seccionTitulo: { fontSize: 20, fontFamily: fuentes.extra, color: neutros.tinta },
-  seccionSub: { fontSize: 13.5, color: neutros.gris },
-  redes: { fontSize: 17, fontFamily: fuentes.extra, color: neutros.tinta },
-  etiqueta: { fontSize: 14, fontFamily: fuentes.negrita, color: neutros.tinta },
-  error: { fontSize: 13, color: '#dc2626' },
-});
