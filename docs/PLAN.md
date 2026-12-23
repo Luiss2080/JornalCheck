@@ -13,16 +13,22 @@ Asistencia con foto y ubicación, adelantos firmados y planilla semanal.
 
 ## Fase 1. Completar la base
 - [ ] Probar la base en un teléfono
-- [ ] Editar y borrar registros
+- [x] Editar y borrar registros
 
 ## Fase 2. Núcleo de la propuesta
-- [ ] Trabajadores y cuadrillas
-- [ ] Asistencia con foto y ubicación
-- [ ] Horas extra
+- [x] Trabajadores y cuadrillas
+- [x] Asistencia con foto y ubicación
+- [x] Horas extra
 
 ## Fase 3. Diferenciador
-- [ ] Adelantos con firma
-- [ ] Planilla semanal
+- [x] Adelantos con firma
+- [x] Planilla semanal
+
+## Extras ya hechos
+- [x] Avisos dentro de la app, estadísticas con gráficos, historial con filtros, favoritos
+- [x] Centro de ayuda con preguntas y reportes, perfil con avatar, preferencias y bienvenida
+- [x] Varios usuarios con permisos (contratista y capataz), respaldo y restauración
+- [x] Diseño adaptable a celular y tablet
 
 ## Fase 4. Piloto y lanzamiento
 - [ ] Piloto con 1 a 3 clientes

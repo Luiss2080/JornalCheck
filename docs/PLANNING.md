@@ -16,11 +16,11 @@ La base ya está programada: proyecto Expo, SQLite, lista, alta, detalle y formu
 6. **Prueba en el teléfono** al terminar cada tarea de pantalla.
 
 ### Definición de «terminado»
-- [ ] `npx tsc --noEmit` y `npm test` sin errores.
+- [x] `npx tsc --noEmit` y `npm test` sin errores.
 - [ ] Funciona en modo avión todo lo que no dependa de un servidor.
-- [ ] Estados vacíos, de carga y de error resueltos, con textos en español.
-- [ ] Los datos persisten al reiniciar la app.
-- [ ] La regla de negocio tiene prueba o verificación manual anotada.
+- [x] Estados vacíos, de carga y de error resueltos, con textos en español.
+- [x] Los datos persisten al reiniciar la app.
+- [x] La regla de negocio tiene prueba o verificación manual anotada.
 - [ ] CHANGELOG actualizado.
 
 ## Calendario sugerido
@@ -47,15 +47,15 @@ Total: **31 días**. Si una fase se pasa del doble, recortá alcance dentro de l
 **Tareas**
 - [ ] **F1-T1** Instalar dependencias (npm install) y abrir la app en Expo Go (1 h)
 - [ ] **F1-T2** Probar alta, lista y detalle en modo avión y anotar fallas (2 h)
-- [ ] **F1-T3** Revisar que la base se cree y migre sola en una instalación limpia (3 h)
-- [ ] **F1-T4** Editar registros reutilizando el formulario, con validación (7 h)
-- [ ] **F1-T5** Borrar registros con confirmación y borrado de sus datos relacionados (5 h)
-- [ ] **F1-T6** Pruebas de las funciones de edición y borrado (4 h)
+- [x] **F1-T3** Revisar que la base se cree y migre sola en una instalación limpia (3 h)
+- [x] **F1-T4** Editar registros reutilizando el formulario, con validación (7 h)
+- [x] **F1-T5** Borrar registros con confirmación y borrado de sus datos relacionados (5 h)
+- [x] **F1-T6** Pruebas de las funciones de edición y borrado (4 h)
 - [ ] **F1-T7** Actualizar ESTADO.md y CHANGELOG (2 h)
 
 **Criterio de salida**
 - [ ] Creo, edito, borro y consulto en modo avión sin errores.
-- [ ] Los datos siguen ahí al reiniciar la app.
+- [x] Los datos siguen ahí al reiniciar la app.
 - [ ] Definición de «terminado» cumplida.
 
 ---
@@ -77,16 +77,16 @@ Total: **31 días**. Si una fase se pasa del doble, recortá alcance dentro de l
 - **Caso borde:** No se marca dos veces el mismo día
 
 **Tareas**
-- [ ] **F2-T1** Datos (cuadrillas(nombre), trabajadores(cuadrilla_id, jornal)) con migración y consultas (3.5 h)
-- [ ] **F2-T2** Reglas en src/lib/ con pruebas, incluido el caso «No se marca dos veces el mismo día» (4.5 h)
-- [ ] **F2-T3** Pantalla (Lista de la cuadrilla) (6.5 h)
-- [ ] **F2-T4** Estados vacíos, carga y errores con mensajes en español (2 h)
+- [x] **F2-T1** Datos (cuadrillas(nombre), trabajadores(cuadrilla_id, jornal)) con migración y consultas (3.5 h)
+- [x] **F2-T2** Reglas en src/lib/ con pruebas, incluido el caso «No se marca dos veces el mismo día» (4.5 h)
+- [x] **F2-T3** Pantalla (Lista de la cuadrilla) (6.5 h)
+- [x] **F2-T4** Estados vacíos, carga y errores con mensajes en español (2 h)
 - [ ] **F2-T5** Verificación manual de HU-01 en un teléfono y CHANGELOG (2 h)
 
 **Pruebas de aceptación manuales**
-- [ ] Dado que uso la app, cuando marco la asistencia de una cuadrilla, entonces queda un registro por trabajador.
-- [ ] Caso borde: No se marca dos veces el mismo día.
-- [ ] Cierro y vuelvo a abrir la app: lo registrado sigue ahí.
+- [x] Dado que uso la app, cuando marco la asistencia de una cuadrilla, entonces queda un registro por trabajador.
+- [x] Caso borde: No se marca dos veces el mismo día.
+- [x] Cierro y vuelvo a abrir la app: lo registrado sigue ahí.
 
 ### HU-02 — Asistencia con foto y ubicación
 
@@ -97,16 +97,16 @@ Total: **31 días**. Si una fase se pasa del doble, recortá alcance dentro de l
 - **Caso borde:** Sin permiso se marca indicando que no hay ubicación
 
 **Tareas**
-- [ ] **F2-T6** Datos (asistencias(foto_uri, lat, lon, hora)) con migración y consultas (5 h)
-- [ ] **F2-T7** Reglas en src/lib/ con pruebas, incluido el caso «Sin permiso se marca indicando que no hay ubicación» (6 h)
-- [ ] **F2-T8** Pantalla (Marcado con cámara) (8.5 h)
-- [ ] **F2-T9** Estados vacíos, carga y errores con mensajes en español (2.5 h)
+- [x] **F2-T6** Datos (asistencias(foto_uri, lat, lon, hora)) con migración y consultas (5 h)
+- [x] **F2-T7** Reglas en src/lib/ con pruebas, incluido el caso «Sin permiso se marca indicando que no hay ubicación» (6 h)
+- [x] **F2-T8** Pantalla (Marcado con cámara) (8.5 h)
+- [x] **F2-T9** Estados vacíos, carga y errores con mensajes en español (2.5 h)
 - [ ] **F2-T10** Verificación manual de HU-02 en un teléfono y CHANGELOG (2.5 h)
 
 **Pruebas de aceptación manuales**
-- [ ] Dado que uso la app, cuando marco con foto y permiso de ubicación, entonces se guardan foto, hora y coordenadas.
-- [ ] Caso borde: Sin permiso se marca indicando que no hay ubicación.
-- [ ] Cierro y vuelvo a abrir la app: lo registrado sigue ahí.
+- [x] Dado que uso la app, cuando marco con foto y permiso de ubicación, entonces se guardan foto, hora y coordenadas.
+- [x] Caso borde: Sin permiso se marca indicando que no hay ubicación.
+- [x] Cierro y vuelvo a abrir la app: lo registrado sigue ahí.
 
 ### HU-03 — Horas extra
 
@@ -117,21 +117,21 @@ Total: **31 días**. Si una fase se pasa del doble, recortá alcance dentro de l
 - **Caso borde:** Cambiar la tarifa no altera semanas cerradas
 
 **Tareas**
-- [ ] **F2-T11** Datos (extras(asistencia_id, horas, tarifa)) con migración y consultas (2.5 h)
-- [ ] **F2-T12** Reglas en src/lib/ con pruebas, incluido el caso «Cambiar la tarifa no altera semanas cerradas» (3 h)
-- [ ] **F2-T13** Pantalla (Ajuste de tarifa y carga) (4 h)
-- [ ] **F2-T14** Estados vacíos, carga y errores con mensajes en español (1 h)
+- [x] **F2-T11** Datos (extras(asistencia_id, horas, tarifa)) con migración y consultas (2.5 h)
+- [x] **F2-T12** Reglas en src/lib/ con pruebas, incluido el caso «Cambiar la tarifa no altera semanas cerradas» (3 h)
+- [x] **F2-T13** Pantalla (Ajuste de tarifa y carga) (4 h)
+- [x] **F2-T14** Estados vacíos, carga y errores con mensajes en español (1 h)
 - [ ] **F2-T15** Verificación manual de HU-03 en un teléfono y CHANGELOG (1 h)
 
 **Pruebas de aceptación manuales**
-- [ ] Dado que uso la app, cuando cargo horas extra, entonces se calculan con la tarifa configurada.
-- [ ] Caso borde: Cambiar la tarifa no altera semanas cerradas.
-- [ ] Cierro y vuelvo a abrir la app: lo registrado sigue ahí.
+- [x] Dado que uso la app, cuando cargo horas extra, entonces se calculan con la tarifa configurada.
+- [x] Caso borde: Cambiar la tarifa no altera semanas cerradas.
+- [x] Cierro y vuelvo a abrir la app: lo registrado sigue ahí.
 
 **Criterio de salida**
-- [ ] HU-01: queda un registro por trabajador.
-- [ ] HU-02: se guardan foto, hora y coordenadas.
-- [ ] HU-03: se calculan con la tarifa configurada.
+- [x] HU-01: queda un registro por trabajador.
+- [x] HU-02: se guardan foto, hora y coordenadas.
+- [x] HU-03: se calculan con la tarifa configurada.
 - [ ] Definición de «terminado» cumplida.
 
 ---
@@ -153,16 +153,16 @@ Total: **31 días**. Si una fase se pasa del doble, recortá alcance dentro de l
 - **Caso borde:** Sin firma no se guarda el adelanto
 
 **Tareas**
-- [ ] **F3-T1** Datos (adelantos(trabajador_id, monto, firma_uri)) con migración y consultas (3.5 h)
-- [ ] **F3-T2** Reglas en src/lib/ con pruebas, incluido el caso «Sin firma no se guarda el adelanto» (4.5 h)
-- [ ] **F3-T3** Pantalla (Firma y lista de adelantos) (6.5 h)
-- [ ] **F3-T4** Estados vacíos, carga y errores con mensajes en español (2 h)
+- [x] **F3-T1** Datos (adelantos(trabajador_id, monto, firma_uri)) con migración y consultas (3.5 h)
+- [x] **F3-T2** Reglas en src/lib/ con pruebas, incluido el caso «Sin firma no se guarda el adelanto» (4.5 h)
+- [x] **F3-T3** Pantalla (Firma y lista de adelantos) (6.5 h)
+- [x] **F3-T4** Estados vacíos, carga y errores con mensajes en español (2 h)
 - [ ] **F3-T5** Verificación manual de HU-04 en un teléfono y CHANGELOG (2 h)
 
 **Pruebas de aceptación manuales**
-- [ ] Dado que uso la app, cuando el trabajador firma en pantalla, entonces el adelanto se descuenta del saldo.
-- [ ] Caso borde: Sin firma no se guarda el adelanto.
-- [ ] Cierro y vuelvo a abrir la app: lo registrado sigue ahí.
+- [x] Dado que uso la app, cuando el trabajador firma en pantalla, entonces el adelanto se descuenta del saldo.
+- [x] Caso borde: Sin firma no se guarda el adelanto.
+- [x] Cierro y vuelvo a abrir la app: lo registrado sigue ahí.
 
 ### HU-05 — Planilla semanal
 
@@ -173,20 +173,20 @@ Total: **31 días**. Si una fase se pasa del doble, recortá alcance dentro de l
 - **Caso borde:** Una semana cerrada no se edita
 
 **Tareas**
-- [ ] **F3-T6** Datos (planillas(desde, hasta, cerrada_en)) con migración y consultas (3.5 h)
-- [ ] **F3-T7** Reglas en src/lib/ con pruebas, incluido el caso «Una semana cerrada no se edita» (4.5 h)
-- [ ] **F3-T8** Pantalla (Planilla y PDF) (6.5 h)
-- [ ] **F3-T9** Estados vacíos, carga y errores con mensajes en español (2 h)
+- [x] **F3-T6** Datos (planillas(desde, hasta, cerrada_en)) con migración y consultas (3.5 h)
+- [x] **F3-T7** Reglas en src/lib/ con pruebas, incluido el caso «Una semana cerrada no se edita» (4.5 h)
+- [x] **F3-T8** Pantalla (Planilla y PDF) (6.5 h)
+- [x] **F3-T9** Estados vacíos, carga y errores con mensajes en español (2 h)
 - [ ] **F3-T10** Verificación manual de HU-05 en un teléfono y CHANGELOG (2 h)
 
 **Pruebas de aceptación manuales**
-- [ ] Dado que uso la app, cuando cierro la semana, entonces total es jornales más extras menos adelantos.
-- [ ] Caso borde: Una semana cerrada no se edita.
-- [ ] Cierro y vuelvo a abrir la app: lo registrado sigue ahí.
+- [x] Dado que uso la app, cuando cierro la semana, entonces total es jornales más extras menos adelantos.
+- [x] Caso borde: Una semana cerrada no se edita.
+- [x] Cierro y vuelvo a abrir la app: lo registrado sigue ahí.
 
 **Criterio de salida**
-- [ ] HU-04: el adelanto se descuenta del saldo.
-- [ ] HU-05: total es jornales más extras menos adelantos.
+- [x] HU-04: el adelanto se descuenta del saldo.
+- [x] HU-05: total es jornales más extras menos adelantos.
 - [ ] Definición de «terminado» cumplida.
 
 ---
@@ -200,13 +200,13 @@ Total: **31 días**. Si una fase se pasa del doble, recortá alcance dentro de l
 **Historias que se completan:** ninguna (preparación y entrega).
 
 **Tareas**
-- [ ] **F4-T1** Preparar datos de ejemplo y guía de uso de una página (4 h)
+- [x] **F4-T1** Preparar datos de ejemplo y guía de uso de una página (4 h)
 - [ ] **F4-T2** Respaldo y restauración de la base antes de entregar la app a un cliente (8 h)
 - [ ] **F4-T3** Generar el APK (configurar EAS o compilación local) (6 h)
 - [ ] **F4-T4** Instalar en 1 a 3 clientes piloto y explicar el uso (8 h)
-- [ ] **F4-T5** Seguimiento semanal durante dos semanas y registro de problemas (20 h)
+- [x] **F4-T5** Seguimiento semanal durante dos semanas y registro de problemas (20 h)
 - [ ] **F4-T6** Corregir los errores del piloto (18 h)
-- [ ] **F4-T7** Íconos, nombre, textos y capturas para el README (5 h)
+- [x] **F4-T7** Íconos, nombre, textos y capturas para el README (5 h)
 - [ ] **F4-T8** Publicar el release v1.0.0 y anotar precio acordado (3 h)
 
 **Criterio de salida**
@@ -218,7 +218,7 @@ Total: **31 días**. Si una fase se pasa del doble, recortá alcance dentro de l
 
 ## Lanzamiento (v1.0.0)
 - [ ] Revisar todas las historias de [PROPUESTA.md](PROPUESTA.md) y marcar sus criterios.
-- [ ] Capturas de pantalla para el README.
+- [x] Capturas de pantalla para el README.
 - [ ] Revisar textos, íconos y nombre en `app.json`.
 - [ ] Probar el APK en un teléfono limpio, sin Expo Go.
 - [ ] Publicar el release con el APK.

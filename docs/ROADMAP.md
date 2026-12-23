@@ -107,5 +107,5 @@ La base ya está programada: proyecto Expo, SQLite, lista, alta, detalle y formu
 ## Después de la 1.0
 - Versión iOS y publicación en tiendas.
 - Sincronización y respaldo en la nube.
-- Varios usuarios con permisos.
+- Varios usuarios con permisos (hecho: contratista y capataz, cada uno con lo suyo).
 - Lo que pidan los clientes del piloto y no haya entrado.
