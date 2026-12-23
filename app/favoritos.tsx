@@ -1,7 +1,7 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Text } from '../src/components/Texto';
 import { Aparece, Aviso, Cargando, Deslizable, EncabezadoApp, Hoja, Insignia, OpcionHoja, Grilla, Pantalla, useDialogos } from '../src/components/ui';
@@ -9,7 +9,7 @@ import { alternarFavorito, listarFavoritos, type Favorito } from '../src/db/extr
 import { formatearMonto } from '../src/lib/format';
 import { colores } from '../src/theme';
 import { imagenes, imagenOficio } from '../src/ui/imagenes';
-import { espacios, neutros } from '../src/ui/tokens';
+import { espacios } from '../src/ui/tokens';
 
 export default function Favoritos() {
   const db = useSQLiteContext();
@@ -83,14 +83,10 @@ export default function Favoritos() {
             ))}
           </Grilla>
           <View>
-            <Text style={estilos.ayuda}>Desliza a la izquierda para quitar uno, o tócalo para ver las acciones.</Text>
+            <Text className="text-[12.5px] text-gris text-center">Desliza a la izquierda para quitar uno, o tócalo para ver las acciones.</Text>
           </View>
         </>
       )}
     </Pantalla>
   );
 }
-
-const estilos = StyleSheet.create({
-  ayuda: { fontSize: 12.5, color: neutros.gris, textAlign: 'center' },
-});
