@@ -19,7 +19,7 @@ import {
   GraficoBarras,
   Hoja,
   IconoMarca,
-  Pantalla,
+  Grilla, Pantalla,
 } from '../src/components/ui';
 import { asistenciaPorDia, costoPorObra, horasExtraPorSemana, masJornales, type DiaAsistencia } from '../src/db/extras';
 import { fechaCorta, fechaDeISO, rangoSemana, sumarDias } from '../src/lib/fechas';
@@ -120,7 +120,7 @@ export default function Estadisticas() {
           <Cargando filas={3} />
         </>
       ) : (
-        <>
+        <Grilla>
           <Seccion indice={1} icono="analytics" titulo="Resumen" subtitulo="Un vistazo al período">
             <Hoja relleno={espacios.l} curva>
               <View style={estilos.fila2}>
@@ -182,7 +182,7 @@ export default function Estadisticas() {
               )}
             </Hoja>
           </Seccion>
-        </>
+        </Grilla>
       )}
     </Pantalla>
   );
