@@ -11,6 +11,7 @@ import { StatusBar } from 'expo-status-bar';
 import { ActivityIndicator, View } from 'react-native';
 
 import { SesionProvider, useSesion } from '../src/auth';
+import { EscalaTexto } from '../src/components/Texto';
 import { DialogosProvider } from '../src/components/ui';
 import { archivoEmpresa, DB_CUENTAS } from '../src/db';
 import { prepararCuentas, prepararEmpresa } from '../src/db/preparar';
@@ -30,21 +31,31 @@ function Cargando() {
  * administración (planilla, obras, cuadrillas, altas, usuarios y respaldo) son del contratista.
  */
 function Raiz() {
-  const { cargando, usuario, puede } = useSesion();
+  const { cargando, usuario, puede, bienvenida, preferencias } = useSesion();
   if (cargando) return <Cargando />;
 
+  // Las pestañas de la barra inferior cambian con un fundido; el resto entra deslizando.
+  const pestana = { animation: 'fade' as const };
   const pila = (
-    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: neutros.fondoClaro } }}>
+    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: neutros.fondoClaro }, animation: 'slide_from_right' }}>
       <Stack.Protected guard={!!usuario}>
-        <Stack.Screen name="index" />
-        <Stack.Screen name="asistencia" />
-        <Stack.Screen name="adelantos" />
+        <Stack.Screen name="index" options={pestana} />
+        <Stack.Screen name="asistencia" options={pestana} />
+        <Stack.Screen name="adelantos" options={pestana} />
         <Stack.Screen name="adelanto" />
-        <Stack.Screen name="trabajadores" />
+        <Stack.Screen name="trabajadores" options={pestana} />
         <Stack.Screen name="ficha/[id]" />
-        <Stack.Screen name="ajustes" />
+        <Stack.Screen name="ajustes" options={pestana} />
+        <Stack.Screen name="notificaciones" />
+        <Stack.Screen name="historial" />
+        <Stack.Screen name="estadisticas" />
+        <Stack.Screen name="favoritos" />
+        <Stack.Screen name="ayuda" />
+        <Stack.Screen name="perfil" />
+        <Stack.Screen name="preferencias" />
+        <Stack.Screen name="legal" />
         <Stack.Protected guard={puede('gestionar_personal')}>
-          <Stack.Screen name="planilla" />
+          <Stack.Screen name="planilla" options={pestana} />
           <Stack.Screen name="obras" />
           <Stack.Screen name="cuadrillas" />
           <Stack.Screen name="trabajador" />
@@ -52,7 +63,11 @@ function Raiz() {
           <Stack.Screen name="respaldo" />
         </Stack.Protected>
       </Stack.Protected>
-      <Stack.Protected guard={!usuario}>
+      {/* La bienvenida se ve la primera vez antes del acceso, y luego desde Ayuda. */}
+      <Stack.Protected guard={!bienvenida || !!usuario}>
+        <Stack.Screen name="bienvenida" options={{ animation: 'fade' }} />
+      </Stack.Protected>
+      <Stack.Protected guard={!usuario && bienvenida}>
         <Stack.Screen name="login" />
         <Stack.Screen name="registro" />
       </Stack.Protected>
@@ -63,9 +78,11 @@ function Raiz() {
   const archivo = archivoEmpresa(usuario.empresa);
   // Cada empresa tiene su base: al cambiar de cuenta se abre la que corresponde.
   return (
-    <SQLiteProvider key={archivo} databaseName={archivo} onInit={(db) => prepararEmpresa(db, usuario.empresa)}>
-      {pila}
-    </SQLiteProvider>
+    <EscalaTexto.Provider value={preferencias.texto}>
+      <SQLiteProvider key={archivo} databaseName={archivo} onInit={(db) => prepararEmpresa(db, usuario.empresa)}>
+        {pila}
+      </SQLiteProvider>
+    </EscalaTexto.Provider>
   );
 }
 
