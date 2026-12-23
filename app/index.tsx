@@ -16,7 +16,7 @@ import { formatearDias } from '../src/lib/pago';
 import { colores } from '../src/theme';
 import { ESTADOS } from '../src/ui/estados';
 import { imagenes, imagenOficio } from '../src/ui/imagenes';
-import { espacios, fuentes, neutros } from '../src/ui/tokens';
+import { espacios } from '../src/ui/tokens';
 
 type Pendiente = { id: number; nombre: string; obra: string | null; miembros: number; marcados: number };
 type Ultima = { id: number; nombre: string; fecha: string; hora: string | null; estado: string; foto_uri: string | null; sin_ubicacion: number };
@@ -191,10 +191,10 @@ export default function Inicio() {
                 </View>
               </View>
               {contratista ? (
-                <Contador valor={datos.aPagar} formato={formatearMonto} decimales={2} style={estilos.grande} adjustsFontSizeToFit numberOfLines={1} />
+                <Contador valor={datos.aPagar} formato={formatearMonto} decimales={2} className="text-[42px] font-extra text-tinta -tracking-[1px]" adjustsFontSizeToFit numberOfLines={1} />
               ) : (
                 <Text className="text-[42px] font-extra text-tinta -tracking-[1px]" adjustsFontSizeToFit numberOfLines={1}>
-                  <Contador valor={datos.marcadosHoy} style={estilos.grande} /> de {datos.trabajadores}
+                  <Contador valor={datos.marcadosHoy} className="text-[42px] font-extra text-tinta -tracking-[1px]" /> de {datos.trabajadores}
                 </Text>
               )}
               <View className="flex-row gap-[8px]">
@@ -383,5 +383,4 @@ const estilos = StyleSheet.create({
   atajos: { shadowColor: '#0F172A', shadowOpacity: 0.07, shadowRadius: 16, shadowOffset: { width: 0, height: 4 }, elevation: 3 },
   favorito: { shadowColor: '#0F172A', shadowOpacity: 0.06, shadowRadius: 10, shadowOffset: { width: 0, height: 3 }, elevation: 2 },
   logo: { width: 56, height: 56, borderRadius: 16 },
-  grande: { fontSize: 42, fontFamily: fuentes.extra, color: neutros.tinta, letterSpacing: -1 },
 });
