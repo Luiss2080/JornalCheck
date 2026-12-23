@@ -7,11 +7,22 @@ import { useSesion } from '../src/auth';
 import { Camara } from '../src/components/Camara';
 import { HojaClave } from '../src/components/HojaClave';
 import { Text } from '../src/components/Texto';
-import { Aparece, Avatar, BotonDegradado, Campo, EncabezadoApp, Hoja, Insignia, leerAvatar, OpcionHoja, Pantalla, Pulsa, Separador, TituloSeccion, useDialogos } from '../src/components/ui';
+import { Aparece, Avatar, BotonDegradado, Campo, EncabezadoApp, Grilla, Hoja, Insignia, leerAvatar, OpcionHoja, Pantalla, Pulsa, Separador, TituloSeccion, useDialogos } from '../src/components/ui';
 import { COLORES_AVATAR } from '../src/db/cuentas';
 import { guardarFoto } from '../src/lib/archivos';
 import { colores } from '../src/theme';
 import { espacios } from '../src/ui/tokens';
+
+/** Nombre de cada color del avatar para el lector de pantalla. */
+const NOMBRES_COLOR: Record<string, string> = {
+  '#B45309': 'ámbar oscuro',
+  '#F59E0B': 'ámbar',
+  '#0F172A': 'azul noche',
+  '#2563EB': 'azul',
+  '#16A34A': 'verde',
+  '#DB2777': 'rosado',
+  '#7C3AED': 'violeta',
+};
 
 export default function Perfil() {
   const { usuario, nombreRol, editarPerfil, salir } = useSesion();
@@ -56,6 +67,8 @@ export default function Perfil() {
 
   return (
     <Pantalla encabezado={encabezado} solape={60}>
+      <Grilla alinear="inicio">
+      <View style={{ gap: espacios.l }}>
       <Aparece>
         <Hoja relleno={espacios.xl} curva style={{ alignItems: 'center', gap: espacios.m }}>
           <Pulsa accessibilityLabel="Cambiar foto de perfil" onPress={opcionesFoto} className="self-center">
@@ -70,6 +83,19 @@ export default function Perfil() {
           </View>
         </Hoja>
       </Aparece>
+
+      <Aparece indice={2}>
+        <Hoja relleno={espacios.m}>
+          <OpcionHoja icono="key" texto="Cambiar contraseña" detalle="Pide la contraseña actual" onPress={() => setHojaClave(true)} />
+          <Separador />
+          <OpcionHoja icono="options" texto="Preferencias" detalle="Avisos, tema y tamaño del texto" onPress={() => router.push('/preferencias')} />
+          <Separador />
+          <OpcionHoja icono="shield-checkmark" texto="Términos y privacidad" onPress={() => router.push('/legal')} />
+          <Separador />
+          <OpcionHoja icono="log-out" texto="Cerrar sesión" peligro onPress={() => void salirDeTodo()} />
+        </Hoja>
+      </Aparece>
+      </View>
 
       <Aparece indice={1}>
         <Hoja relleno={espacios.xl} style={{ gap: espacios.l }}>
@@ -92,7 +118,7 @@ export default function Perfil() {
               {COLORES_AVATAR.map((c) => {
                 const elegido = !foto && c === color;
                 return (
-                  <Pulsa key={c} accessibilityRole="radio" accessibilityLabel={`Color ${c}`} accessibilityState={{ selected: elegido }} onPress={() => setAvatar(`color:${c}`)} className={`w-[40px] h-[40px] rounded-[20px] items-center justify-center ${elegido ? 'border-[3px] border-claro' : ''}`} style={{ backgroundColor: c }}>
+                  <Pulsa key={c} accessibilityRole="radio" accessibilityLabel={`Color ${NOMBRES_COLOR[c] ?? c}`} accessibilityState={{ selected: elegido }} onPress={() => setAvatar(`color:${c}`)} hitSlop={4} className={`w-[40px] h-[40px] rounded-[20px] items-center justify-center ${elegido ? 'border-[3px] border-claro' : 'dark:border dark:border-noche-linea'}`} style={{ backgroundColor: c }}>
                     {elegido ? <Ionicons name="checkmark" size={18} color={colores.blanco} /> : <View />}
                   </Pulsa>
                 );
@@ -103,17 +129,7 @@ export default function Perfil() {
         </Hoja>
       </Aparece>
 
-      <Aparece indice={2}>
-        <Hoja relleno={espacios.m}>
-          <OpcionHoja icono="key" texto="Cambiar contraseña" detalle="Pide la contraseña actual" onPress={() => setHojaClave(true)} />
-          <Separador />
-          <OpcionHoja icono="options" texto="Preferencias" detalle="Avisos, tema y tamaño del texto" onPress={() => router.push('/preferencias')} />
-          <Separador />
-          <OpcionHoja icono="shield-checkmark" texto="Términos y privacidad" onPress={() => router.push('/legal')} />
-          <Separador />
-          <OpcionHoja icono="log-out" texto="Cerrar sesión" peligro onPress={() => void salirDeTodo()} />
-        </Hoja>
-      </Aparece>
+      </Grilla>
 
       <HojaClave visible={hojaClave} onCerrar={() => setHojaClave(false)} />
       <Camara
