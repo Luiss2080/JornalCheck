@@ -4,7 +4,7 @@ import { View } from 'react-native';
 
 import { useSesion } from '../src/auth';
 import { Aparece, Aviso, BotonDegradado, BotonRedondo, Campo, Cargando, EncabezadoApp, HojaApp, Insignia, OpcionHoja, ListaHojas, Pantalla, TituloSeccion, useDialogos } from '../src/components/ui';
-import { cambiarActivoUsuario, cambiarClaveUsuario, crearUsuario, listarUsuarios, MENSAJE_USUARIO_EXISTE, type Usuario } from '../src/db/cuentas';
+import { borrarUsuario, cambiarActivoUsuario, cambiarClaveUsuario, crearUsuario, listarUsuarios, MENSAJE_USUARIO_EXISTE, type Usuario } from '../src/db/cuentas';
 import { NOMBRE_ROL, validarClave, validarUsuario } from '../src/lib/roles';
 import { validarNombre } from '../src/lib/validacion';
 import { imagenes } from '../src/ui/imagenes';
@@ -71,6 +71,24 @@ export default function Usuarios() {
     await cambiarActivoUsuario(cuentas, u.id, !desactivar);
     setElegido(null);
     await cargar();
+  }
+
+  async function borrar(u: Usuario) {
+    const ok = await confirmar({
+      titulo: `¿Borrar la cuenta de ${u.nombre}?`,
+      mensaje: 'Se borran su usuario, su contraseña y sus preferencias. Las marcas y los adelantos que registró se conservan. No se puede deshacer.',
+      icono: 'trash-outline',
+      textoAceptar: 'Borrar cuenta',
+      peligro: true,
+    });
+    if (!ok) return;
+    try {
+      await borrarUsuario(cuentas, u.id);
+      setElegido(null);
+      await cargar();
+    } catch (e) {
+      void avisar({ titulo: 'No se pudo borrar', mensaje: e instanceof Error ? e.message : undefined, tipo: 'error' });
+    }
   }
 
   async function nuevaClave() {
@@ -155,6 +173,7 @@ export default function Usuarios() {
             <Campo etiqueta="Contraseña nueva" icono="key" placeholder="Mínimo 6 caracteres" value={claveNueva} onChangeText={setClaveNueva} error={errorClave} secreto />
             <BotonDegradado texto="Cambiar contraseña" icono="key" onPress={nuevaClave} />
             <BotonDegradado texto={elegido.activo ? 'Desactivar cuenta' : 'Activar cuenta'} icono={elegido.activo ? 'person-remove-outline' : 'person-add-outline'} variante={elegido.activo ? 'peligro' : 'contorno'} onPress={() => void alternar(elegido)} />
+            {elegido.rol === 'capataz' ? <BotonDegradado texto="Borrar la cuenta" icono="trash-outline" variante="contorno" onPress={() => void borrar(elegido)} /> : null}
           </View>
         ) : null}
       </HojaApp>
