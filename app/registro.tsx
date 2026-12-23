@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, View } from 'react-native';
 
 import { useSesion } from '../src/auth';
 import { Text } from '../src/components/Texto';
@@ -47,7 +47,7 @@ export default function Registro() {
             />
             <Campo etiqueta="Contraseña" icono="lock-closed" placeholder="Mínimo 6 caracteres" secreto value={clave} onChangeText={setClave} error={errores.clave} />
             <Campo etiqueta="Repetir contraseña" icono="shield-checkmark" placeholder="Escríbela de nuevo" secreto value={repetir} onChangeText={setRepetir} error={errores.repetir} onSubmitEditing={enviar} />
-            {errores.general ? <Text className="text-peligro" style={estilos.error}>{errores.general}</Text> : null}
+            {errores.general ? <Text className="text-peligro font-negrita">{errores.general}</Text> : null}
             <BotonDegradado texto="Crear cuenta y entrar" icono="person-add-outline" onPress={enviar} cargando={enviando} />
             <View className="items-center">
               <Text className="text-gris text-[12.5px] text-center">La cuenta y los datos quedan solo en este teléfono. Haz respaldos desde Ajustes.</Text>
@@ -58,7 +58,3 @@ export default function Registro() {
     </KeyboardAvoidingView>
   );
 }
-
-const estilos = StyleSheet.create({
-  error: { fontFamily: 'Nunito_700Bold' },
-});
