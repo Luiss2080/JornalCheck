@@ -7,7 +7,8 @@ import { Image, Linking, Pressable, ScrollView, StyleSheet, View } from 'react-n
 import { useSesion } from '../../src/auth';
 import { VerFirma } from '../../src/components/Firma';
 import { Text } from '../../src/components/Texto';
-import { Aparece, Aviso, BotonRedondo, Cargando, EncabezadoApp, FilaDato, Hoja, Insignia, Pantalla, Separador, TituloSeccion } from '../../src/components/ui';
+import { Aparece, Aviso, BotonRedondo, Cargando, EncabezadoApp, FilaDato, Hoja, Insignia, Pantalla, Separador, TituloSeccion, useDialogos } from '../../src/components/ui';
+import { alternarFavorito, esFavorito } from '../../src/db/extras';
 import { asistenciasDeTrabajador, calcularPlanilla, listarAdelantos, obtenerFicha, type Adelanto, type MarcaGuardada, type TrabajadorFicha } from '../../src/db/consultas';
 import { enlaceMapa, textoUbicacion } from '../../src/lib/asistencia';
 import { fechaCorta, rangoSemana } from '../../src/lib/fechas';
@@ -30,6 +31,8 @@ export default function Ficha() {
   const [adelantos, setAdelantos] = useState<Adelanto[]>([]);
   const [semana, setSemana] = useState<LineaPlanilla | null>(null);
   const [fotoGrande, setFotoGrande] = useState<string | null>(null);
+  const [favorito, setFavorito] = useState(false);
+  const { toast } = useDialogos();
 
   useFocusEffect(
     useCallback(() => {
@@ -41,9 +44,22 @@ export default function Ficha() {
         setMarcas(m);
         setAdelantos(a);
         setSemana(p.find((x) => x.trabajador_id === n) ?? null);
+        setFavorito(await esFavorito(db, n));
       })();
     }, [db, id]),
   );
+
+  async function alternar() {
+    if (!ficha) return;
+    const ahora = await alternarFavorito(db, ficha.id);
+    setFavorito(ahora);
+    toast({
+      texto: ahora ? `${ficha.nombre} está en tus favoritos` : `${ficha.nombre} salió de favoritos`,
+      icono: ahora ? 'star' : 'star-outline',
+      accion: 'Deshacer',
+      onAccion: async () => setFavorito(await alternarFavorito(db, ficha.id)),
+    });
+  }
 
   const volver = () => (router.canGoBack() ? router.back() : router.replace('/trabajadores'));
   const encabezado = (
@@ -51,7 +67,14 @@ export default function Ficha() {
       titulo={ficha?.nombre ?? 'Trabajador'}
       subtitulo={ficha ? `${nombreOficio(ficha.oficio)} · ${ficha.cuadrilla ?? 'Sin cuadrilla'}` : undefined}
       onAtras={volver}
-      acciones={ficha && puede('gestionar_personal') ? <BotonRedondo icono="create-outline" etiqueta="Editar" onPress={() => router.push({ pathname: '/trabajador', params: { id: String(ficha.id) } })} /> : undefined}
+      acciones={
+        ficha ? (
+          <>
+            <BotonRedondo icono={favorito ? 'star' : 'star-outline'} etiqueta={favorito ? 'Quitar de favoritos' : 'Agregar a favoritos'} onPress={() => void alternar()} />
+            {puede('gestionar_personal') ? <BotonRedondo icono="create-outline" etiqueta="Editar" onPress={() => router.push({ pathname: '/trabajador', params: { id: String(ficha.id) } })} /> : null}
+          </>
+        ) : undefined
+      }
     />
   );
 
