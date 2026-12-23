@@ -8,35 +8,8 @@ import { useSesion } from '../src/auth';
 import { Camara } from '../src/components/Camara';
 import { SelectorFecha } from '../src/components/SelectorFecha';
 import { Text } from '../src/components/Texto';
-import {
-  Aparece,
-  Aviso,
-  BotonDegradado,
-  Cargando,
-  Chips,
-  EncabezadoApp,
-  Hoja,
-  Insignia,
-  Pantalla,
-  Separador,
-  TituloSeccion,
-  useDialogos,
-  type OpcionChip,
-} from '../src/components/ui';
-import {
-  corregirAsistencia,
-  guardarAsistencias,
-  listarCuadrillas,
-  listarObras,
-  listarTrabajadores,
-  marcasDelDia,
-  planillaQueContiene,
-  MENSAJE_CERRADA,
-  type Cuadrilla,
-  type MarcaGuardada,
-  type Obra,
-  type Trabajador,
-} from '../src/db/consultas';
+import { Aparece, Aviso, BotonDegradado, Cargando, Chips, EncabezadoApp, Hoja, Insignia, Pantalla, Separador, TituloSeccion, useDialogos, type OpcionChip } from '../src/components/ui';
+import { corregirAsistencia, guardarAsistencias, listarCuadrillas, listarObras, listarTrabajadores, marcasDelDia, planillaQueContiene, MENSAJE_CERRADA, type Cuadrilla, type MarcaGuardada, type Obra, type Trabajador } from '../src/db/consultas';
 import { guardarFoto } from '../src/lib/archivos';
 import { ajustarHoras, horaActual, horasPorEstado, MENSAJE_DOBLE, MENSAJE_SIN_UBICACION, textoUbicacion, validarMarcado } from '../src/lib/asistencia';
 import { fechaLarga, sumarDias } from '../src/lib/fechas';
@@ -46,7 +19,7 @@ import { obtenerUbicacion, type Ubicacion } from '../src/lib/ubicacion';
 import { colores } from '../src/theme';
 import { ESTADOS, nombreOficio } from '../src/ui/estados';
 import { imagenes, imagenOficio } from '../src/ui/imagenes';
-import { espacios, fuentes, neutros, radios } from '../src/ui/tokens';
+import { espacios, neutros, radios } from '../src/ui/tokens';
 
 type Borrador = Record<number, { estado: string; horas: number }>;
 type Filtro = number | 'todas' | 'sin';
@@ -286,17 +259,17 @@ export default function Asistencia() {
             onSiguiente={() => setFecha((f) => sumarDias(f, 1))}
             sinSiguiente={fecha >= hoy}
           />
-          <Text style={estilos.subtitulo}>Cuadrilla</Text>
+          <Text className="text-[13px] font-negrita text-tinta ml-[4px]">Cuadrilla</Text>
           <Chips opciones={chipsCuadrilla} valor={filtro} onCambiar={setFiltro} etiqueta="Filtrar por cuadrilla" />
           {!cuadrillaActual?.obra_id && obras.length > 1 ? (
             <>
-              <Text style={estilos.subtitulo}>Obra</Text>
+              <Text className="text-[13px] font-negrita text-tinta ml-[4px]">Obra</Text>
               <Chips opciones={obras.map((o) => ({ valor: o.id, texto: o.nombre, icono: 'business' as const }))} valor={obraElegida} onCambiar={setObraElegida} etiqueta="Obra" />
             </>
           ) : (
-            <View style={estilos.obraFila}>
+            <View className="flex-row items-center gap-[6px] ml-[4px]">
               <Ionicons name="business" size={16} color={colores.secundario} />
-              <Text style={estilos.obraTexto}>{obras.find((o) => o.id === obraId)?.nombre ?? 'Sin obra'}</Text>
+              <Text className="font-negrita text-gris">{obras.find((o) => o.id === obraId)?.nombre ?? 'Sin obra'}</Text>
             </View>
           )}
         </Hoja>
@@ -311,56 +284,56 @@ export default function Asistencia() {
             {foto ? (
               <View>
                 <Image source={{ uri: foto }} style={estilos.foto} resizeMode="cover" accessibilityLabel="Foto de la cuadrilla" />
-                <Pressable accessibilityRole="button" onPress={() => setCamara(true)} style={estilos.repetir}>
+                <Pressable accessibilityRole="button" onPress={() => setCamara(true)} className="absolute right-[10px] bottom-[10px] flex-row items-center gap-[6px] bg-[rgba(15,23,42,0.75)] rounded-pildora px-[12px] py-[8px]">
                   <Ionicons name="camera-reverse" size={16} color={colores.blanco} />
-                  <Text style={estilos.repetirTexto}>Repetir foto</Text>
+                  <Text className="text-white font-extra text-[13px]">Repetir foto</Text>
                 </Pressable>
               </View>
             ) : sinFoto ? (
-              <View style={estilos.sinFoto}>
+              <View className="flex-row items-center gap-[8px] bg-crema rounded-campo p-[12px]">
                 <Ionicons name="eye-off-outline" size={20} color={colores.secundario} />
-                <Text style={estilos.sinFotoTexto}>Se marcará sin foto (cámara no disponible). Quedará señalado.</Text>
+                <Text className="flex-1 text-secundario font-negrita text-[13px]">Se marcará sin foto (cámara no disponible). Quedará señalado.</Text>
                 <Pressable accessibilityRole="button" onPress={() => setSinFoto(false)} hitSlop={8}>
-                  <Text style={estilos.enlace}>Usar cámara</Text>
+                  <Text className="text-secundario font-extra text-[14px]">Usar cámara</Text>
                 </Pressable>
               </View>
             ) : (
-              <Pressable accessibilityRole="button" accessibilityLabel="Tomar foto de la cuadrilla" onPress={() => setCamara(true)} style={[estilos.zonaFoto, error && !foto ? { borderColor: colores.peligro } : null]}>
+              <Pressable accessibilityRole="button" accessibilityLabel="Tomar foto de la cuadrilla" onPress={() => setCamara(true)} className="border-[1.5px] border-dashed border-claro rounded-boton bg-[#FFFBEB] p-[12px] items-center gap-[8px]" style={error && !foto ? { borderColor: colores.peligro } : null}>
                 <Image source={imagenes.ilustraciones.marcadoCamara} style={estilos.ilustracion} resizeMode="contain" accessibilityIgnoresInvertColors />
-                <View style={estilos.tomarFila}>
+                <View className="flex-row items-center gap-[8px]">
                   <Ionicons name="camera" size={20} color={colores.secundario} />
-                  <Text style={estilos.tomarTexto}>Tomar foto de la cuadrilla</Text>
+                  <Text className="font-extra text-secundario text-[15px]">Tomar foto de la cuadrilla</Text>
                 </View>
               </Pressable>
             )}
-            <View style={estilos.datoFila}>
-              <View style={[estilos.datoIcono, ubicacion.estado === 'ok' ? { backgroundColor: '#DCFCE7' } : null]}>
+            <View className="flex-row items-center gap-[12px]">
+              <View className="w-[36px] h-[36px] rounded-boton bg-crema items-center justify-center" style={ubicacion.estado === 'ok' ? { backgroundColor: '#DCFCE7' } : null}>
                 <Ionicons name={ubicacion.estado === 'ok' ? 'location' : 'location-outline'} size={18} color={ubicacion.estado === 'ok' ? colores.exito : colores.secundario} />
               </View>
               <View style={{ flex: 1 }}>
-                <Text style={estilos.datoTitulo}>
+                <Text className="font-extra text-tinta text-[14px]">
                   {ubicacion.estado === 'buscando' ? 'Buscando ubicación…' : ubicacion.estado === 'ok' ? 'Ubicación lista' : ubicacion.estado === 'denegada' ? 'Sin permiso de ubicación' : 'Sin ubicación'}
                 </Text>
-                <Text style={estilos.datoTexto}>
+                <Text className="text-gris text-[12.5px]">
                   {ubicacion.estado === 'ok' ? textoUbicacion(ubicacion.lat, ubicacion.lon, ubicacion.precision) : ubicacion.estado === 'buscando' ? 'Esperando al GPS' : MENSAJE_SIN_UBICACION}
                 </Text>
               </View>
               {ubicacion.estado !== 'ok' && ubicacion.estado !== 'buscando' ? (
                 <Pressable accessibilityRole="button" onPress={() => void buscarUbicacion()} hitSlop={8}>
-                  <Text style={estilos.enlace}>Reintentar</Text>
+                  <Text className="text-secundario font-extra text-[14px]">Reintentar</Text>
                 </Pressable>
               ) : null}
             </View>
-            <View style={estilos.datoFila}>
-              <View style={estilos.datoIcono}>
+            <View className="flex-row items-center gap-[12px]">
+              <View className="w-[36px] h-[36px] rounded-boton bg-crema items-center justify-center">
                 <Ionicons name="time-outline" size={18} color={colores.secundario} />
               </View>
-              <Text style={[estilos.datoTitulo, { flex: 1 }]}>Hora de la marca: {horaActual()}</Text>
+              <Text className="font-extra text-tinta text-[14px]" style={{ flex: 1 }}>Hora de la marca: {horaActual()}</Text>
             </View>
             {error ? (
-              <View style={estilos.error} accessibilityLiveRegion="polite">
+              <View className="flex-row items-center gap-[6px] bg-peligro-claro rounded-campo p-[10px]" accessibilityLiveRegion="polite">
                 <Ionicons name="alert-circle" size={16} color={colores.peligro} />
-                <Text style={estilos.errorTexto}>{error}</Text>
+                <Text className="flex-1 text-peligro font-negrita text-[13px]">{error}</Text>
               </View>
             ) : null}
           </Hoja>
@@ -385,23 +358,23 @@ export default function Asistencia() {
               return (
                 <View key={t.id}>
                   {i > 0 ? <Separador /> : null}
-                  <View style={estilos.fila}>
-                    <View style={estilos.cabezaFila}>
-                      <View style={estilos.avatar}>
+                  <View className="py-[12px] gap-[8px]">
+                    <View className="flex-row items-center gap-[12px]">
+                      <View className="w-[46px] h-[46px] rounded-icono bg-crema items-center justify-center">
                         <Image source={imagenOficio(t.oficio)} style={estilos.avatarImagen} accessibilityIgnoresInvertColors />
                       </View>
                       <View style={{ flex: 1 }}>
-                        <Text style={estilos.nombre} numberOfLines={1}>
+                        <Text className="text-[15.5px] font-extra text-tinta" numberOfLines={1}>
                           {t.nombre}
                         </Text>
-                        <Text style={estilos.detalle} numberOfLines={1}>
+                        <Text className="text-[12.5px] text-gris" numberOfLines={1}>
                           {nombreOficio(t.oficio)} · Bs {t.jornal_diario}/día
                         </Text>
                       </View>
                       {marca ? (
-                        <Pressable accessibilityRole="button" accessibilityLabel={`${t.nombre}: ${ESTADOS[marca.estado]?.texto}. Ya marcado`} onPress={() => corregir(t, marca)} style={estilos.marcado}>
+                        <Pressable accessibilityRole="button" accessibilityLabel={`${t.nombre}: ${ESTADOS[marca.estado]?.texto}. Ya marcado`} onPress={() => corregir(t, marca)} className="items-end gap-[3px]">
                           <Insignia texto={ESTADOS[marca.estado]?.texto ?? marca.estado} tono={ESTADOS[marca.estado]?.tono ?? 'neutro'} icono="lock-closed" />
-                          <Text style={estilos.hora}>
+                          <Text className="text-[11.5px] text-gris">
                             {marca.hora ?? 'Manual'}
                             {marca.horas > HORAS_JORNADA ? ` · +${marca.horas - HORAS_JORNADA} h` : ''}
                             {marca.corregida ? ' · corregida' : ''}
@@ -411,7 +384,7 @@ export default function Asistencia() {
                     </View>
                     {!marca && !cerrada && puedeMarcarDia ? (
                       <>
-                        <View style={estilos.estados} accessibilityRole="radiogroup" accessibilityLabel={`Estado de ${t.nombre}`}>
+                        <View className="flex-row gap-[6px]" accessibilityRole="radiogroup" accessibilityLabel={`Estado de ${t.nombre}`}>
                           {OPCIONES_ESTADO.map((o) => {
                             const activo = b.estado === o.valor;
                             return (
@@ -421,23 +394,23 @@ export default function Asistencia() {
                                 accessibilityLabel={`${t.nombre}: ${o.texto}`}
                                 accessibilityState={{ selected: activo }}
                                 onPress={() => poner(t.id, o.valor)}
-                                style={[estilos.estado, activo && { backgroundColor: o.color, borderColor: o.color }]}
+                                className="flex-1 min-h-[42px] rounded-pildora border-[1.5px] border-linea bg-fondo-claro items-center justify-center" style={activo && { backgroundColor: o.color, borderColor: o.color }}
                               >
-                                <Text style={[estilos.estadoTexto, activo && { color: colores.blanco }]}>{o.texto}</Text>
+                                <Text className="font-extra text-gris text-[13px]" style={activo && { color: colores.blanco }}>{o.texto}</Text>
                               </Pressable>
                             );
                           })}
                         </View>
                         {b.estado === 'presente' ? (
-                          <View style={estilos.horas}>
-                            <Text style={estilos.horasTexto}>
-                              {b.horas} h{extra > 0 ? <Text style={estilos.extra}>{`  +${extra} h extra`}</Text> : null}
+                          <View className="flex-row items-center justify-between">
+                            <Text className="text-tinta font-negrita">
+                              {b.horas} h{extra > 0 ? <Text className="text-secundario font-extra">{`  +${extra} h extra`}</Text> : null}
                             </Text>
-                            <View style={estilos.paso}>
-                              <Pressable accessibilityRole="button" accessibilityLabel={`Menos horas para ${t.nombre}`} onPress={() => horas(t.id, -1)} style={estilos.pasoBoton}>
+                            <View className="flex-row gap-[8px]">
+                              <Pressable accessibilityRole="button" accessibilityLabel={`Menos horas para ${t.nombre}`} onPress={() => horas(t.id, -1)} className="w-[44px] h-[38px] rounded-pildora bg-crema items-center justify-center">
                                 <Ionicons name="remove" size={20} color={colores.secundario} />
                               </Pressable>
-                              <Pressable accessibilityRole="button" accessibilityLabel={`Más horas para ${t.nombre}`} onPress={() => horas(t.id, 1)} style={estilos.pasoBoton}>
+                              <Pressable accessibilityRole="button" accessibilityLabel={`Más horas para ${t.nombre}`} onPress={() => horas(t.id, 1)} className="w-[44px] h-[38px] rounded-pildora bg-crema items-center justify-center">
                                 <Ionicons name="add" size={20} color={colores.secundario} />
                               </Pressable>
                             </View>
@@ -473,39 +446,7 @@ export default function Asistencia() {
 }
 
 const estilos = StyleSheet.create({
-  subtitulo: { fontSize: 13, fontFamily: fuentes.negrita, color: neutros.tinta, marginLeft: 4 },
-  obraFila: { flexDirection: 'row', alignItems: 'center', gap: 6, marginLeft: 4 },
-  obraTexto: { fontFamily: fuentes.negrita, color: neutros.gris },
-  zonaFoto: { borderWidth: 1.5, borderStyle: 'dashed', borderColor: colores.claro, borderRadius: radios.boton, backgroundColor: '#FFFBEB', padding: espacios.m, alignItems: 'center', gap: espacios.s },
   ilustracion: { width: '100%', height: 130 },
-  tomarFila: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  tomarTexto: { fontFamily: fuentes.extra, color: colores.secundario, fontSize: 15 },
   foto: { width: '100%', height: 200, borderRadius: radios.boton, backgroundColor: neutros.fondoClaro },
-  repetir: { position: 'absolute', right: 10, bottom: 10, flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: 'rgba(15,23,42,0.75)', borderRadius: 999, paddingHorizontal: 12, paddingVertical: 8 },
-  repetirTexto: { color: colores.blanco, fontFamily: fuentes.extra, fontSize: 13 },
-  sinFoto: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colores.crema, borderRadius: radios.campo, padding: espacios.m },
-  sinFotoTexto: { flex: 1, color: colores.secundario, fontFamily: fuentes.negrita, fontSize: 13 },
-  enlace: { color: colores.secundario, fontFamily: fuentes.extra, fontSize: 14 },
-  datoFila: { flexDirection: 'row', alignItems: 'center', gap: espacios.m },
-  datoIcono: { width: 36, height: 36, borderRadius: 18, backgroundColor: colores.crema, alignItems: 'center', justifyContent: 'center' },
-  datoTitulo: { fontFamily: fuentes.extra, color: neutros.tinta, fontSize: 14 },
-  datoTexto: { color: neutros.gris, fontSize: 12.5 },
-  error: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#FEF2F2', borderRadius: radios.campo, padding: 10 },
-  errorTexto: { flex: 1, color: colores.peligro, fontFamily: fuentes.negrita, fontSize: 13 },
-  fila: { paddingVertical: espacios.m, gap: espacios.s },
-  cabezaFila: { flexDirection: 'row', alignItems: 'center', gap: espacios.m },
-  avatar: { width: 46, height: 46, borderRadius: radios.icono, backgroundColor: colores.crema, alignItems: 'center', justifyContent: 'center' },
   avatarImagen: { width: 40, height: 40 },
-  nombre: { fontSize: 15.5, fontFamily: fuentes.extra, color: neutros.tinta },
-  detalle: { fontSize: 12.5, color: neutros.gris },
-  marcado: { alignItems: 'flex-end', gap: 3 },
-  hora: { fontSize: 11.5, color: neutros.gris },
-  estados: { flexDirection: 'row', gap: 6 },
-  estado: { flex: 1, minHeight: 42, borderRadius: radios.pildora, borderWidth: 1.5, borderColor: neutros.linea, backgroundColor: neutros.fondoClaro, alignItems: 'center', justifyContent: 'center' },
-  estadoTexto: { fontFamily: fuentes.extra, color: neutros.gris, fontSize: 13 },
-  horas: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  horasTexto: { color: neutros.tinta, fontFamily: fuentes.negrita },
-  extra: { color: colores.secundario, fontFamily: fuentes.extra },
-  paso: { flexDirection: 'row', gap: 8 },
-  pasoBoton: { width: 44, height: 38, borderRadius: radios.pildora, backgroundColor: colores.crema, alignItems: 'center', justifyContent: 'center' },
 });
