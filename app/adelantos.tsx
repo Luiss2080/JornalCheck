@@ -37,7 +37,7 @@ export default function Adelantos() {
   const { puede } = useSesion();
   const { confirmar, avisar } = useDialogos();
   const [lista, setLista] = useState<Adelanto[] | null>(null);
-  const [filtro, setFiltro] = useState<Filtro>('semana');
+  const [filtro, setFiltro] = useState<Filtro>('todos');
   const [detalle, setDetalle] = useState<(Adelanto & { cerrada: boolean }) | null>(null);
   const { desde, hasta } = rangoSemana();
 
