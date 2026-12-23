@@ -1,94 +1,116 @@
 import { Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
 import { router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, Alert, Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Image, RefreshControl, StyleSheet, View } from 'react-native';
 
 import { useSesion } from '../src/auth';
-import { BarraInferior } from '../src/components/BarraInferior';
-import { BotonCabecera } from '../src/components/Marco';
-import { Tarjeta } from '../src/components/Tarjeta';
+import { Text } from '../src/components/Texto';
+import {
+  AccesoRapido,
+  Aparece,
+  Aviso,
+  BotonRedondo,
+  Cargando,
+  EncabezadoApp,
+  FondoDegradado,
+  Hoja,
+  IconoMarca,
+  Insignia,
+  OpcionHoja,
+  Pantalla,
+  Separador,
+  TituloSeccion,
+  useDialogos,
+} from '../src/components/ui';
+import { leerAjuste } from '../src/db/ajustes';
 import { calcularPlanilla, planillaCerrada } from '../src/db/consultas';
 import { fechaCorta, rangoSemana, saludo, sumarDias } from '../src/lib/fechas';
 import { formatearMonto, hoyISO } from '../src/lib/format';
 import { formatearDias } from '../src/lib/pago';
-import { NOMBRE, colores, degradadoMarca, radios } from '../src/theme';
-import { Text } from '../src/components/Texto';
+import { colores } from '../src/theme';
+import { ESTADOS } from '../src/ui/estados';
+import { imagenes } from '../src/ui/imagenes';
+import { degradados, espacios, fuentes, neutros, radios } from '../src/ui/tokens';
 
-const HERO = require('../assets/images/home-hero.png');
-const ICONO = require('../assets/images/icon.png');
-
-type Ultima = { id: number; nombre: string; fecha: string; estado: string };
+type Pendiente = { id: number; nombre: string; obra: string | null; miembros: number; marcados: number };
+type Ultima = { id: number; nombre: string; fecha: string; hora: string | null; estado: string; foto_uri: string | null; sin_ubicacion: number };
 type Resumen = {
-  obras: number;
+  empresa: string;
   trabajadores: number;
   presentes: number;
+  marcadosHoy: number;
   adelantos: number;
   dias: number;
-  jornalProm: number;
   aPagar: number;
+  cerrada: boolean;
   porDia: number[];
+  pendientes: Pendiente[];
   ultimas: Ultima[];
 };
 
-const VACIO: Resumen = { obras: 0, trabajadores: 0, presentes: 0, adelantos: 0, dias: 0, jornalProm: 0, aPagar: 0, porDia: [0, 0, 0, 0, 0, 0, 0], ultimas: [] };
 const INICIALES = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
 
-const ESTADOS: Record<string, { texto: string; color: string }> = {
-  presente: { texto: 'Presente', color: colores.exito },
-  medio_dia: { texto: 'Medio día', color: colores.primario },
-  falta: { texto: 'Falta', color: colores.peligro },
-};
-
-const corto = (iso: string) => fechaCorta(iso).slice(0, 5);
-
 export default function Inicio() {
-  const { usuario, salir } = useSesion();
   const db = useSQLiteContext();
-  const insets = useSafeAreaInsets();
-  const [datos, setDatos] = useState<Resumen>(VACIO);
-  const [cargando, setCargando] = useState(true);
+  const { usuario, salir, puede, nombreRol } = useSesion();
+  const { confirmar } = useDialogos();
+  const [datos, setDatos] = useState<Resumen | null>(null);
   const [error, setError] = useState(false);
+  const [refrescando, setRefrescando] = useState(false);
 
   const cargar = useCallback(async () => {
-    setCargando(true);
     setError(false);
     try {
       const { desde, hasta } = rangoSemana();
+      const hoy = hoyISO();
       const numero = async (sql: string, ...params: string[]) => (await db.getFirstAsync<{ n: number }>(sql, ...params))?.n ?? 0;
-      const [obras, trabajadores, presentes, adelantos, dias, jornalProm, cerrada, filasDia, ultimas] = await Promise.all([
-        numero('SELECT COUNT(*) AS n FROM obras'),
+      const [empresa, trabajadores, presentes, marcadosHoy, adelantos, dias, cerrada, filasDia, pendientes, ultimas] = await Promise.all([
+        leerAjuste(db, 'empresa_nombre'),
         numero('SELECT COUNT(*) AS n FROM trabajadores WHERE activo = 1'),
-        numero("SELECT COUNT(*) AS n FROM asistencias WHERE fecha = ? AND estado IN ('presente','medio_dia')", hoyISO()),
+        numero("SELECT COUNT(*) AS n FROM asistencias WHERE fecha = ? AND estado IN ('presente','medio_dia')", hoy),
+        numero('SELECT COUNT(*) AS n FROM asistencias WHERE fecha = ?', hoy),
         numero('SELECT COALESCE(SUM(monto), 0) AS n FROM adelantos WHERE fecha BETWEEN ? AND ?', desde, hasta),
         numero("SELECT COALESCE(SUM(CASE estado WHEN 'presente' THEN 1 WHEN 'medio_dia' THEN 0.5 ELSE 0 END), 0) AS n FROM asistencias WHERE fecha BETWEEN ? AND ?", desde, hasta),
-        numero('SELECT COALESCE(AVG(jornal_diario), 0) AS n FROM trabajadores WHERE activo = 1'),
         planillaCerrada(db, desde),
         db.getAllAsync<{ fecha: string; n: number }>(
           "SELECT fecha, COUNT(*) AS n FROM asistencias WHERE fecha BETWEEN ? AND ? AND estado IN ('presente','medio_dia') GROUP BY fecha",
           desde,
           hasta,
         ),
+        db.getAllAsync<Pendiente>(
+          `SELECT c.id, c.nombre, o.nombre AS obra,
+             (SELECT COUNT(*) FROM trabajadores t WHERE t.cuadrilla_id = c.id AND t.activo = 1) AS miembros,
+             (SELECT COUNT(*) FROM asistencias a JOIN trabajadores t ON t.id = a.trabajador_id WHERE t.cuadrilla_id = c.id AND t.activo = 1 AND a.fecha = ?) AS marcados
+           FROM cuadrillas c LEFT JOIN obras o ON o.id = c.obra_id ORDER BY c.nombre COLLATE NOCASE`,
+          hoy,
+        ),
         db.getAllAsync<Ultima>(
-          `SELECT a.id, t.nombre, a.fecha, a.estado FROM asistencias a
-           JOIN trabajadores t ON t.id = a.trabajador_id
-           ORDER BY a.fecha DESC, a.id DESC LIMIT 4`,
+          `SELECT a.id, t.nombre, a.fecha, a.hora, a.estado, a.foto_uri, a.sin_ubicacion FROM asistencias a
+           JOIN trabajadores t ON t.id = a.trabajador_id ORDER BY a.fecha DESC, a.hora DESC, a.id DESC LIMIT 4`,
         ),
       ]);
       const aPagar = cerrada ? cerrada.planilla.total : (await calcularPlanilla(db, desde, hasta)).reduce((s, f) => s + f.neto, 0);
       const porDia = INICIALES.map((_, i) => filasDia.find((f) => f.fecha === sumarDias(desde, i))?.n ?? 0);
-      setDatos({ obras, trabajadores, presentes, adelantos, dias, jornalProm, aPagar: Math.round(aPagar * 100) / 100, porDia, ultimas });
+      setDatos({
+        empresa: empresa ?? 'Mi empresa',
+        trabajadores,
+        presentes,
+        marcadosHoy,
+        adelantos,
+        dias,
+        aPagar: Math.round(aPagar * 100) / 100,
+        cerrada: !!cerrada,
+        porDia,
+        pendientes: pendientes.filter((p) => p.miembros > 0),
+        ultimas,
+      });
     } catch (e) {
       console.error(e);
       setError(true);
-    } finally {
-      setCargando(false);
     }
   }, [db]);
 
-  // Recarga al volver desde otra pantalla (por ejemplo, tras marcar asistencia).
   useFocusEffect(
     useCallback(() => {
       void cargar();
@@ -96,211 +118,193 @@ export default function Inicio() {
   );
 
   if (!usuario) return null;
-
   const semana = rangoSemana();
-  const inicial = usuario.trim().charAt(0).toUpperCase() || '?';
-  const maximo = Math.max(1, ...datos.porDia);
-  const hoyIndice = (new Date().getDay() + 6) % 7;
+  const inicial = usuario.nombre.trim().charAt(0).toUpperCase() || '?';
+  const contratista = puede('ver_planilla');
 
-  function confirmarSalida() {
-    Alert.alert('Cerrar sesión', '¿Querés salir de JornalCheck? Tus datos quedan guardados en el teléfono.', [
-      { text: 'Cancelar', style: 'cancel' },
-      { text: 'Salir', style: 'destructive', onPress: () => void salir() },
-    ]);
+  async function confirmarSalida() {
+    if (await confirmar({ titulo: 'Cerrar sesión', mensaje: '¿Querés salir de JornalCheck? Tus datos quedan guardados en el teléfono.', icono: 'log-out-outline', textoAceptar: 'Salir' })) void salir();
   }
 
-  return (
-    <View style={estilos.raiz}>
-      <ScrollView contentContainerStyle={{ paddingBottom: 110 + Math.max(insets.bottom, 10) }} showsVerticalScrollIndicator={false}>
-        {/* Cabecera con la ilustración */}
-        <View style={estilos.cabecera}>
-          <Image source={HERO} style={estilos.hero} resizeMode="cover" accessibilityIgnoresInvertColors />
-          <View style={[estilos.saludoFila, { top: insets.top + 10 }]}>
-            <View style={estilos.avatar} accessibilityLabel={`Usuario ${usuario}`}>
-              <Text style={estilos.avatarTexto}>{inicial}</Text>
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text style={estilos.saludo}>
-                {saludo()} · @{usuario.toLowerCase().replace(/\s+/g, '')}
-              </Text>
-              <View style={estilos.nombreFila}>
-                <Text style={estilos.usuario} numberOfLines={1}>
-                  {usuario}
-                </Text>
-                <Ionicons name="checkmark-circle" size={18} color={colores.exito} />
-              </View>
-            </View>
-            <BotonCabecera icono="refresh" etiqueta="Actualizar" onPress={() => void cargar()} />
-            <BotonCabecera icono="log-out-outline" etiqueta="Cerrar sesión" onPress={confirmarSalida} />
-          </View>
+  const encabezado = (
+    <EncabezadoApp
+      titulo={usuario.nombre.split(' ')[0]}
+      subtitulo={`${saludo()} · ${nombreRol}`}
+      solape={36}
+      altoMinimo={150}
+      izquierda={
+        <View style={estilos.avatar} accessibilityLabel={`Usuario ${usuario.nombre}`}>
+          <Text style={estilos.avatarTexto}>{inicial}</Text>
         </View>
+      }
+      acciones={
+        <>
+          <BotonRedondo icono="refresh" etiqueta="Actualizar" onPress={() => void cargar()} />
+          <BotonRedondo icono="log-out-outline" etiqueta="Cerrar sesión" onPress={confirmarSalida} />
+        </>
+      }
+    />
+  );
 
-        <View style={estilos.cuerpo}>
-          {/* A pagar esta semana */}
-          <Tarjeta estilo={estilos.resumen}>
-            <View style={estilos.resumenTop}>
-              <Image source={ICONO} style={estilos.logo} accessibilityIgnoresInvertColors />
-              <View style={{ flex: 1 }}>
-                <Text style={estilos.marca}>{NOMBRE}</Text>
-                <Text style={estilos.marcaSub}>A pagar esta semana</Text>
-              </View>
-            </View>
-
-            {cargando ? (
-              <ActivityIndicator color={colores.primario} style={{ marginVertical: 22 }} />
-            ) : error ? (
-              <View style={estilos.errorCaja}>
-                <Text style={estilos.errorTexto}>No se pudo cargar. Intentá de nuevo</Text>
-                <Pressable accessibilityRole="button" onPress={() => void cargar()} style={estilos.reintentar}>
-                  <Text style={estilos.reintentarTexto}>Reintentar</Text>
-                </Pressable>
-              </View>
-            ) : (
-              <>
-                <View style={estilos.grandeFila}>
-                  <Text style={estilos.grande} accessibilityLabel={`A pagar esta semana ${formatearMonto(datos.aPagar)}`} adjustsFontSizeToFit numberOfLines={1}>
-                    {formatearMonto(datos.aPagar)}
+  return (
+    <Pantalla
+      encabezado={encabezado}
+      solape={36}
+      barra="inicio"
+      refreshControl={
+        <RefreshControl
+          refreshing={refrescando}
+          onRefresh={async () => {
+            setRefrescando(true);
+            await cargar();
+            setRefrescando(false);
+          }}
+          tintColor={colores.secundario}
+        />
+      }
+    >
+      {error ? (
+        <Aviso titulo="No se pudo cargar" mensaje="Revisá el espacio del teléfono e intentá de nuevo." icono="alert-circle-outline" accion="Reintentar" iconoAccion="refresh" onAccion={() => void cargar()} />
+      ) : !datos ? (
+        <Cargando filas={3} />
+      ) : (
+        <>
+          {/* Resumen principal, como el saldo de CrucePass */}
+          <Aparece>
+            <Hoja relleno={espacios.xl} curva style={{ gap: espacios.m }}>
+              <View style={estilos.resumenTop}>
+                <Image source={imagenes.logo} style={estilos.logo} accessibilityIgnoresInvertColors />
+                <View style={{ flex: 1 }}>
+                  <Text style={estilos.marca} numberOfLines={1}>
+                    {datos.empresa}
                   </Text>
-                  <Ionicons name="cash" size={34} color={colores.claro} />
+                  <Text style={estilos.marcaSub}>{contratista ? (datos.cerrada ? 'Planilla cerrada esta semana' : 'A pagar esta semana') : 'Asistencia de hoy'}</Text>
                 </View>
-                <View style={estilos.chips}>
-                  <Chip icono="people" etiqueta="Presentes hoy" valor={`${datos.presentes} de ${datos.trabajadores}`} />
-                  <Chip icono="calendar" etiqueta="Semana" valor={`${corto(semana.desde)} al ${corto(semana.hasta)}`} />
-                </View>
-              </>
-            )}
-          </Tarjeta>
+              </View>
+              <Text style={estilos.grande} adjustsFontSizeToFit numberOfLines={1}>
+                {contratista ? formatearMonto(datos.aPagar) : `${datos.marcadosHoy} de ${datos.trabajadores}`}
+              </Text>
+              <View style={estilos.chips}>
+                <DatoChip icono="people" etiqueta="Presentes hoy" valor={`${datos.presentes} de ${datos.trabajadores}`} />
+                <DatoChip icono="calendar" etiqueta="Semana" valor={`${fechaCorta(semana.desde).slice(0, 5)} al ${fechaCorta(semana.hasta).slice(0, 5)}`} />
+              </View>
+            </Hoja>
+          </Aparece>
 
           {/* Accesos rápidos */}
-          <View style={estilos.accesos}>
-            <Acceso icono="business" titulo="Obras" sub={`${datos.obras} ${datos.obras === 1 ? 'activa' : 'activas'}`} onPress={() => router.push('/obras')} />
-            <Acceso icono="people" titulo="Personal" sub={`${datos.trabajadores} trabajadores`} onPress={() => router.push('/trabajadores')} />
-            <Acceso icono="cash" titulo="Adelantos" sub="y descuentos" onPress={() => router.push('/adelantos')} />
-          </View>
+          <Aparece indice={1} style={estilos.accesos}>
+            {contratista ? (
+              <>
+                <AccesoRapido icono="business" titulo="Obras" detalle="y cuadrillas" onPress={() => router.push('/obras')} />
+                <AccesoRapido icono="people" titulo="Cuadrillas" detalle="por grupo" onPress={() => router.push('/cuadrillas')} />
+                <AccesoRapido icono="create" titulo="Adelantos" detalle="con firma" onPress={() => router.push('/adelantos')} />
+              </>
+            ) : (
+              <>
+                <AccesoRapido icono="camera" titulo="Marcar" detalle="con foto" onPress={() => router.push('/asistencia')} />
+                <AccesoRapido icono="create" titulo="Adelanto" detalle="con firma" onPress={() => router.push('/adelanto')} />
+                <AccesoRapido icono="people" titulo="Personal" detalle={`${datos.trabajadores} activos`} onPress={() => router.push('/trabajadores')} />
+              </>
+            )}
+          </Aparece>
+
+          {/* Cuadrillas pendientes de hoy */}
+          {datos.pendientes.length > 0 ? (
+            <Aparece indice={2} style={{ gap: espacios.m }}>
+              <TituloSeccion titulo="Asistencia de hoy" subtitulo="Tocá una cuadrilla para marcarla" accion="Marcar" onAccion={() => router.push('/asistencia')} />
+              <Hoja relleno={espacios.m}>
+                {datos.pendientes.map((p, i) => {
+                  const completa = p.marcados >= p.miembros;
+                  return (
+                    <View key={p.id}>
+                      {i > 0 ? <Separador /> : null}
+                      <OpcionHoja
+                        icono={completa ? 'checkmark-done' : 'people'}
+                        texto={p.nombre}
+                        detalle={`${p.obra ?? 'Sin obra'} · ${p.marcados} de ${p.miembros} marcados`}
+                        derecha={<Insignia texto={completa ? 'Lista' : 'Pendiente'} tono={completa ? 'exito' : 'marca'} />}
+                        onPress={() => router.push({ pathname: '/asistencia', params: { cuadrilla: String(p.id) } })}
+                      />
+                    </View>
+                  );
+                })}
+              </Hoja>
+            </Aparece>
+          ) : null}
 
           {/* Tu actividad */}
-          <View style={estilos.seccion}>
-            <LinearGradient colors={degradadoMarca} start={{ x: 0, y: 1 }} end={{ x: 1, y: 0 }} style={estilos.seccionIcono}>
-              <Ionicons name="pulse" size={22} color={colores.blanco} />
-            </LinearGradient>
-            <View style={{ flex: 1 }}>
-              <Text style={estilos.seccionTitulo}>Tu actividad</Text>
-              <Text style={estilos.seccionSub}>Cómo va tu cuadrilla</Text>
+          <Aparece indice={3} style={{ gap: espacios.m }}>
+            <View style={estilos.seccion}>
+              <IconoMarca icono="pulse" tamano={46} />
+              <View style={{ flex: 1 }}>
+                <Text style={estilos.seccionTitulo}>Tu actividad</Text>
+                <Text style={estilos.seccionSub}>Cómo va tu cuadrilla esta semana</Text>
+              </View>
             </View>
-            <View style={estilos.pildora}>
-              <Text style={estilos.pildoraTexto}>Jornal prom. {formatearMonto(datos.jornalProm)}</Text>
-            </View>
-          </View>
+            <Hoja relleno={espacios.l} curva>
+              <View style={estilos.fila2}>
+                <Estadistica icono="calendar" valor={formatearDias(datos.dias)} etiqueta="jornales" />
+                <Estadistica icono="today" valor={String(datos.presentes)} etiqueta="presentes hoy" oscuro />
+              </View>
+              <View style={estilos.linea} />
+              <View style={estilos.fila2}>
+                <Estadistica icono="people" valor={String(datos.trabajadores)} etiqueta="trabajadores" oscuro />
+                <Estadistica icono="cash" valor={formatearMonto(datos.adelantos)} etiqueta="adelantado" />
+              </View>
+            </Hoja>
+          </Aparece>
 
-          <Tarjeta estilo={estilos.estadisticas}>
-            <View style={estilos.fila2}>
-              <Estadistica icono="calendar" valor={formatearDias(datos.dias)} etiqueta="días trabajados" />
-              <Estadistica icono="today" valor={String(datos.presentes)} etiqueta="presentes hoy" oscuro />
-            </View>
-            <View style={estilos.separador} />
-            <View style={estilos.fila2}>
-              <Estadistica icono="people" valor={String(datos.trabajadores)} etiqueta="trabajadores" />
-              <Estadistica icono="cash" valor={formatearMonto(datos.adelantos)} etiqueta="adelantado" oscuro />
-            </View>
-          </Tarjeta>
+          {/* Gráfico de la semana */}
+          <Aparece indice={4}>
+            <Hoja relleno={espacios.l} style={{ gap: espacios.m }}>
+              <TituloSeccion titulo="Presentes por día" subtitulo="Lunes a domingo" accion={contratista ? 'Planilla' : undefined} onAccion={() => router.push('/planilla')} />
+              <Grafico porDia={datos.porDia} />
+            </Hoja>
+          </Aparece>
 
-          {/* Actividad de la semana */}
-          <View style={estilos.seccion}>
-            <LinearGradient colors={degradadoMarca} start={{ x: 0, y: 1 }} end={{ x: 1, y: 0 }} style={estilos.seccionIcono}>
-              <Ionicons name="bar-chart" size={22} color={colores.blanco} />
-            </LinearGradient>
-            <View style={{ flex: 1 }}>
-              <Text style={estilos.seccionTitulo}>Actividad de la semana</Text>
-              <Text style={estilos.seccionSub}>Presentes por día</Text>
-            </View>
-            <Pressable accessibilityRole="button" onPress={() => router.push('/planilla')} hitSlop={10} style={estilos.verTodas}>
-              <Text style={estilos.verTodasTexto}>Planilla ›</Text>
-            </Pressable>
-          </View>
-
-          <Tarjeta estilo={estilos.grafico}>
-            <View style={estilos.barras}>
-              {datos.porDia.map((n, i) => (
-                <View key={i} style={estilos.barraCol} accessibilityLabel={`${INICIALES[i]}: ${n} presentes`}>
-                  <Text style={estilos.barraValor}>{n > 0 ? n : ''}</Text>
-                  <View style={estilos.barraPista}>
-                    <LinearGradient
-                      colors={i === hoyIndice ? degradadoMarca : [colores.claro, colores.crema]}
-                      style={[estilos.barra, { height: Math.max(6, (n / maximo) * 64) }]}
+          {/* Últimas marcas */}
+          <Aparece indice={5} style={{ gap: espacios.m }}>
+            <TituloSeccion titulo="Últimas marcas" accion="Personal" onAccion={() => router.push('/trabajadores')} />
+            {datos.ultimas.length === 0 ? (
+              <Aviso
+                titulo="Todavía no hay marcas"
+                mensaje={datos.trabajadores === 0 ? 'Empezá registrando a tu cuadrilla.' : 'Marcá la asistencia de hoy con foto y ubicación.'}
+                imagen={imagenes.vacios.asistencia}
+                accion={datos.trabajadores === 0 && contratista ? 'Agregar trabajador' : 'Marcar asistencia'}
+                onAccion={() => router.push(datos.trabajadores === 0 && contratista ? '/trabajador' : '/asistencia')}
+              />
+            ) : (
+              <Hoja relleno={espacios.m}>
+                {datos.ultimas.map((u, i) => (
+                  <View key={u.id}>
+                    {i > 0 ? <Separador /> : null}
+                    <OpcionHoja
+                      icono={u.foto_uri ? 'camera' : 'person'}
+                      imagen={u.foto_uri ? { uri: u.foto_uri } : undefined}
+                      texto={u.nombre}
+                      detalle={`${fechaCorta(u.fecha)}${u.hora ? ` · ${u.hora}` : ''}${u.sin_ubicacion ? ' · sin ubicación' : ''}`}
+                      derecha={<Insignia texto={ESTADOS[u.estado]?.texto ?? u.estado} tono={ESTADOS[u.estado]?.tono ?? 'neutro'} />}
                     />
                   </View>
-                  <Text style={[estilos.barraDia, i === hoyIndice && estilos.barraDiaHoy]}>{INICIALES[i]}</Text>
-                </View>
-              ))}
-            </View>
-          </Tarjeta>
-
-          {/* Planilla de la semana */}
-          <Pressable accessibilityRole="button" accessibilityLabel="Planilla de esta semana" onPress={() => router.push('/planilla')}>
-            <Tarjeta estilo={estilos.fila}>
-              <LinearGradient colors={degradadoMarca} start={{ x: 0, y: 1 }} end={{ x: 1, y: 0 }} style={estilos.filaIcono}>
-                <Ionicons name="document-text" size={26} color={colores.blanco} />
-              </LinearGradient>
-              <View style={{ flex: 1 }}>
-                <Text style={estilos.filaTitulo}>Planilla de esta semana</Text>
-                <Text style={estilos.filaSub}>
-                  {fechaCorta(semana.desde)} al {fechaCorta(semana.hasta)}
-                </Text>
-              </View>
-              <Ionicons name="chevron-forward" size={22} color={colores.textoSuave} />
-            </Tarjeta>
-          </Pressable>
-
-          {/* Últimas asistencias */}
-          <View style={estilos.seccion}>
-            <Ionicons name="time-outline" size={24} color={colores.texto} />
-            <Text style={[estilos.seccionTitulo, { flex: 1 }]}>Últimas asistencias</Text>
-            <Pressable accessibilityRole="button" onPress={() => router.push('/asistencia')} hitSlop={10} style={estilos.verTodas}>
-              <Text style={estilos.verTodasTexto}>Ver todos ›</Text>
-            </Pressable>
-          </View>
-
-          <Tarjeta curva={false}>
-            {datos.ultimas.length === 0 ? (
-              <View style={estilos.vacio}>
-                <Ionicons name="clipboard-outline" size={36} color={colores.claro} />
-                <Text style={estilos.vacioTexto}>Todavía no hay nada acá. Tocá «Asistencia» para empezar</Text>
-              </View>
-            ) : (
-              datos.ultimas.map((fila, i) => {
-                const estado = ESTADOS[fila.estado] ?? { texto: fila.estado, color: colores.textoSuave };
-                return (
-                  <View key={fila.id} style={[estilos.item, i > 0 && estilos.itemBorde]}>
-                    <View style={[estilos.punto, { backgroundColor: estado.color }]} />
-                    <View style={{ flex: 1 }}>
-                      <Text style={estilos.itemNombre}>{fila.nombre}</Text>
-                      <Text style={estilos.itemFecha}>{fechaCorta(fila.fecha)}</Text>
-                    </View>
-                    <Text style={[estilos.itemEstado, { color: estado.color }]}>{estado.texto}</Text>
-                  </View>
-                );
-              })
+                ))}
+              </Hoja>
             )}
-          </Tarjeta>
-        </View>
-      </ScrollView>
-
-      <View style={[estilos.barraPos, { paddingBottom: Math.max(insets.bottom, 10) }]}>
-        <BarraInferior activa="inicio" />
-      </View>
-    </View>
+          </Aparece>
+        </>
+      )}
+    </Pantalla>
   );
 }
 
-function Chip({ icono, etiqueta, valor }: { icono: keyof typeof Ionicons.glyphMap; etiqueta: string; valor: string }) {
+function DatoChip({ icono, etiqueta, valor }: { icono: keyof typeof Ionicons.glyphMap; etiqueta: string; valor: string }) {
   return (
-    <View style={estilos.chip}>
+    <View style={estilos.chip} accessible accessibilityLabel={`${etiqueta}: ${valor}`}>
       <Ionicons name={icono} size={20} color={colores.secundario} />
       <View style={{ flexShrink: 1 }}>
         <Text style={estilos.chipEtiqueta} numberOfLines={1}>
           {etiqueta}
         </Text>
-        <Text style={estilos.chipValor} numberOfLines={1} adjustsFontSizeToFit>
+        <Text style={estilos.chipValor} numberOfLines={1}>
           {valor}
         </Text>
       </View>
@@ -310,10 +314,8 @@ function Chip({ icono, etiqueta, valor }: { icono: keyof typeof Ionicons.glyphMa
 
 function Estadistica({ icono, valor, etiqueta, oscuro }: { icono: keyof typeof Ionicons.glyphMap; valor: string; etiqueta: string; oscuro?: boolean }) {
   return (
-    <View style={estilos.estadistica}>
-      <View style={[estilos.estadisticaIcono, { backgroundColor: oscuro ? colores.oscuro : colores.secundario }]}>
-        <Ionicons name={icono} size={20} color={colores.blanco} />
-      </View>
+    <View style={estilos.estadistica} accessible accessibilityLabel={`${valor} ${etiqueta}`}>
+      <IconoMarca icono={icono} tamano={44} variante={oscuro ? 'oscuro' : 'marca'} />
       <View style={{ flexShrink: 1 }}>
         <Text style={estilos.estadisticaValor} numberOfLines={1} adjustsFontSizeToFit>
           {valor}
@@ -326,110 +328,52 @@ function Estadistica({ icono, valor, etiqueta, oscuro }: { icono: keyof typeof I
   );
 }
 
-function Acceso({ icono, titulo, sub, onPress }: { icono: keyof typeof Ionicons.glyphMap; titulo: string; sub: string; onPress: () => void }) {
+function Grafico({ porDia }: { porDia: number[] }) {
+  const maximo = Math.max(1, ...porDia);
+  const hoyIndice = (new Date().getDay() + 6) % 7;
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`${titulo} ${sub}`}
-      onPress={onPress}
-      style={({ pressed }) => [{ flex: 1 }, pressed && { opacity: 0.9, transform: [{ scale: 0.98 }] }]}
-    >
-      <Tarjeta estilo={estilos.acceso}>
-        <LinearGradient colors={degradadoMarca} start={{ x: 0, y: 1 }} end={{ x: 1, y: 0 }} style={estilos.accesoIcono}>
-          <Ionicons name={icono} size={26} color={colores.blanco} />
-        </LinearGradient>
-        <Text style={estilos.accesoTitulo}>{titulo}</Text>
-        <Text style={estilos.accesoSub} numberOfLines={1}>
-          {sub}
-        </Text>
-      </Tarjeta>
-    </Pressable>
+    <View style={estilos.barras}>
+      {porDia.map((n, i) => (
+        <View key={i} style={estilos.barraCol} accessible accessibilityLabel={`${INICIALES[i]}: ${n} presentes`}>
+          <Text style={estilos.barraValor}>{n > 0 ? n : ''}</Text>
+          <View style={estilos.barraPista}>
+            <View style={[estilos.barra, { height: Math.max(6, (n / maximo) * 72) }]}>
+              <FondoDegradado colores={i === hoyIndice ? degradados.icono : [colores.claro, colores.crema]} radio={8} direccion="vertical" />
+            </View>
+          </View>
+          <Text style={[estilos.barraDia, i === hoyIndice && estilos.barraDiaHoy]}>{INICIALES[i]}</Text>
+        </View>
+      ))}
+    </View>
   );
 }
 
 const estilos = StyleSheet.create({
-  raiz: { flex: 1, backgroundColor: colores.fondo },
-  cabecera: { width: '100%', aspectRatio: 1080 / 620 },
-  hero: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' },
-  saludoFila: { position: 'absolute', left: 16, right: 16, flexDirection: 'row', alignItems: 'center', gap: 10 },
-  avatar: {
-    width: 50,
-    height: 50,
-    borderRadius: 25,
-    backgroundColor: 'rgba(15,23,42,0.55)',
-    borderWidth: 2,
-    borderColor: colores.blanco,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  avatarTexto: { color: colores.blanco, fontSize: 21, fontFamily: 'Nunito_800ExtraBold' },
-  saludo: { color: colores.oscuro, fontSize: 13, fontFamily: 'Nunito_600SemiBold' },
-  nombreFila: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  usuario: { color: colores.oscuro, fontSize: 24, fontFamily: 'Nunito_800ExtraBold', flexShrink: 1 },
-  cuerpo: { marginTop: -26, paddingHorizontal: 16, gap: 12 },
-  resumen: { padding: 16, gap: 10 },
-  resumenTop: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  logo: { width: 44, height: 44, borderRadius: 12 },
-  marca: { fontSize: 18, fontFamily: 'Nunito_800ExtraBold', color: colores.texto },
-  marcaSub: { fontSize: 12, color: colores.textoSuave },
-  grandeFila: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
-  grande: { flexShrink: 1, fontSize: 40, fontFamily: 'Nunito_800ExtraBold', color: colores.texto },
-  chips: { flexDirection: 'row', gap: 8 },
-  chip: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    backgroundColor: colores.superficieSuave,
-    borderRadius: 14,
-    paddingVertical: 8,
-    paddingHorizontal: 10,
-  },
-  chipEtiqueta: { fontSize: 10, color: colores.textoSuave },
-  chipValor: { fontSize: 13, fontFamily: 'Nunito_700Bold', color: colores.texto },
-  errorCaja: { alignItems: 'center', gap: 8, paddingVertical: 8 },
-  errorTexto: { color: colores.peligro },
-  reintentar: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 16 },
-  reintentarTexto: { color: colores.secundario, fontFamily: 'Nunito_700Bold' },
-  accesos: { flexDirection: 'row', gap: 10 },
-  acceso: { paddingVertical: 14, paddingHorizontal: 6, alignItems: 'center', gap: 2 },
-  accesoIcono: { width: 52, height: 52, borderRadius: 16, alignItems: 'center', justifyContent: 'center', marginBottom: 6 },
-  accesoTitulo: { fontSize: 15, fontFamily: 'Nunito_700Bold', color: colores.texto },
-  accesoSub: { fontSize: 11, color: colores.textoSuave },
-  seccion: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 6 },
-  seccionIcono: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  seccionTitulo: { fontSize: 18, fontFamily: 'Nunito_800ExtraBold', color: colores.texto },
-  seccionSub: { fontSize: 12, color: colores.textoSuave },
-  pildora: { backgroundColor: colores.crema, borderColor: colores.primario, borderWidth: 1, borderRadius: radios.pill, paddingHorizontal: 10, paddingVertical: 5 },
-  pildoraTexto: { fontSize: 11, fontFamily: 'Nunito_700Bold', color: colores.secundario },
-  estadisticas: { paddingHorizontal: 16, paddingVertical: 8 },
-  fila2: { flexDirection: 'row', gap: 12, paddingVertical: 10 },
-  separador: { height: 1, backgroundColor: colores.borde },
-  estadistica: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10 },
-  estadisticaIcono: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  estadisticaValor: { fontSize: 18, fontFamily: 'Nunito_800ExtraBold', color: colores.texto },
-  estadisticaEtiqueta: { fontSize: 12, color: colores.textoSuave },
-  grafico: { padding: 16 },
-  barras: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: 6 },
+  avatar: { width: 60, height: 60, borderRadius: 30, borderWidth: 2.5, borderColor: 'rgba(255,255,255,0.85)', backgroundColor: 'rgba(15,23,42,0.45)', alignItems: 'center', justifyContent: 'center' },
+  avatarTexto: { color: colores.blanco, fontSize: 26, fontFamily: fuentes.extra },
+  resumenTop: { flexDirection: 'row', alignItems: 'center', gap: espacios.m },
+  logo: { width: 56, height: 56, borderRadius: 16 },
+  marca: { fontSize: 19, fontFamily: fuentes.extra, color: neutros.tinta },
+  marcaSub: { fontSize: 14, color: neutros.gris },
+  grande: { fontSize: 42, fontFamily: fuentes.extra, color: neutros.tinta, letterSpacing: -1 },
+  chips: { flexDirection: 'row', gap: espacios.s },
+  chip: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: espacios.s, backgroundColor: neutros.fondoClaro, borderRadius: radios.pildora, paddingVertical: 10, paddingHorizontal: 14 },
+  chipEtiqueta: { fontSize: 12, color: neutros.gris },
+  chipValor: { fontSize: 14.5, fontFamily: fuentes.extra, color: neutros.tinta },
+  accesos: { flexDirection: 'row', gap: espacios.m },
+  seccion: { flexDirection: 'row', alignItems: 'center', gap: espacios.m },
+  seccionTitulo: { fontSize: 20, fontFamily: fuentes.extra, color: neutros.tinta },
+  seccionSub: { fontSize: 13.5, color: neutros.gris },
+  fila2: { flexDirection: 'row', gap: espacios.m },
+  linea: { height: 1, backgroundColor: neutros.linea, marginVertical: espacios.m },
+  estadistica: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: espacios.m },
+  estadisticaValor: { fontSize: 20, fontFamily: fuentes.extra, color: neutros.tinta },
+  estadisticaEtiqueta: { fontSize: 13, color: neutros.gris },
+  barras: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' },
   barraCol: { flex: 1, alignItems: 'center', gap: 4 },
-  barraValor: { fontSize: 11, fontFamily: 'Nunito_700Bold', color: colores.secundario, height: 14 },
-  barraPista: { height: 64, justifyContent: 'flex-end', alignSelf: 'stretch', alignItems: 'center' },
-  barra: { width: '70%', borderRadius: 8 },
-  barraDia: { fontSize: 12, color: colores.textoSuave, fontFamily: 'Nunito_600SemiBold' },
-  barraDiaHoy: { color: colores.secundario, fontFamily: 'Nunito_800ExtraBold' },
-  fila: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, minHeight: 68 },
-  filaIcono: { width: 46, height: 46, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
-  filaTitulo: { fontSize: 15, fontFamily: 'Nunito_700Bold', color: colores.texto },
-  filaSub: { fontSize: 12, color: colores.textoSuave },
-  verTodas: { minHeight: 44, justifyContent: 'center' },
-  verTodasTexto: { color: colores.secundario, fontFamily: 'Nunito_800ExtraBold', fontSize: 13 },
-  vacio: { alignItems: 'center', gap: 6, padding: 20 },
-  vacioTexto: { color: colores.textoSuave, textAlign: 'center' },
-  item: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, minHeight: 56 },
-  itemBorde: { borderTopWidth: 1, borderTopColor: colores.borde },
-  punto: { width: 10, height: 10, borderRadius: radios.pill },
-  itemNombre: { fontSize: 15, fontFamily: 'Nunito_600SemiBold', color: colores.texto },
-  itemFecha: { fontSize: 12, color: colores.textoSuave },
-  itemEstado: { fontSize: 13, fontFamily: 'Nunito_700Bold' },
-  barraPos: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingTop: 0 },
+  barraValor: { fontSize: 12, fontFamily: fuentes.extra, color: neutros.tinta, minHeight: 16 },
+  barraPista: { height: 72, justifyContent: 'flex-end' },
+  barra: { width: 22, borderRadius: 8, overflow: 'hidden' },
+  barraDia: { fontSize: 12.5, fontFamily: fuentes.negrita, color: neutros.gris },
+  barraDiaHoy: { color: colores.secundario, fontFamily: fuentes.extra },
 });
