@@ -1,7 +1,8 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { sembrarDemo } from '../demo';
-import { calcularPlanilla, listarCuadrillas, listarPlanillasCerradas, marcasDelDia } from '../consultas';
+import { calcularPlanilla, listarAdelantos, listarCuadrillas, listarFichas, listarPlanillasCerradas, marcasDelDia } from '../consultas';
+import { guardarAjuste, leerAjuste } from '../ajustes';
 import { MIGRACIONES } from '../schema';
 import { firmaValida } from '../../lib/firma';
 import { firmaDemo, CUENTAS_DEMO } from '../../lib/demo';
@@ -51,6 +52,20 @@ describe('datos de demostración', () => {
     // Hoy solo está marcada la cuadrilla Estructura (4 personas): el capataz marca el resto.
     expect(await marcasDelDia(db, '2026-12-22')).toHaveLength(4);
     expect((await calcularPlanilla(db, '2026-12-21', '2026-12-27')).length).toBeGreaterThan(5);
+    // La semana en curso ya tiene adelantos firmados aunque hoy sea martes.
+    expect((await listarAdelantos(db, 50)).some((a) => a.fecha >= '2026-12-21')).toBe(true);
+  });
+
+  it('si la siembra se cortó a mitad, la vuelve a hacer completa', async () => {
+    const db = base();
+    const martes = new Date(2026, 11, 22, 10);
+    await guardarAjuste(db, 'demo_en_curso', '1');
+    await db.runAsync("INSERT INTO trabajadores (nombre, jornal_diario) VALUES ('A medias', 100)");
+    expect(await sembrarDemo(db, martes)).toBe(true);
+    const fichas = await listarFichas(db);
+    expect(fichas.some((f) => f.nombre === 'A medias')).toBe(false);
+    expect(fichas.filter((f) => !f.activo).map((f) => f.nombre)).toEqual(['Hugo Salvatierra']);
+    expect(await leerAjuste(db, 'demo_en_curso')).toBeNull();
   });
 
   it('las firmas de demostración son válidas y las cuentas cubren los dos roles y la vacía', () => {

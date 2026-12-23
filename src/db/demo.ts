@@ -1,9 +1,10 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
-import { guardarAjuste, leerAjuste } from './ajustes';
+import { borrarAjuste, guardarAjuste, leerAjuste } from './ajustes';
 import { calcularPlanilla, cerrarPlanilla, crearAdelanto, crearObra, guardarAsistencias, guardarCuadrilla, guardarFicha, cambiarActivo } from './consultas';
 import { aleatorio, CUADRILLAS_DEMO, firmaDemo, OBRAS_DEMO, TRABAJADORES_DEMO } from '../lib/demo';
 import { rangoSemana, sumarDias } from '../lib/fechas';
+import { TABLAS } from './schema';
 import { hoyISO } from '../lib/format';
 
 /**
@@ -13,8 +14,14 @@ import { hoyISO } from '../lib/format';
  */
 export async function sembrarDemo(db: SQLiteDatabase, hoy: Date = new Date()): Promise<boolean> {
   if (await leerAjuste(db, 'demo_sembrado')) return false;
-  const existentes = await db.getFirstAsync<{ n: number }>('SELECT COUNT(*) AS n FROM trabajadores');
-  if ((existentes?.n ?? 0) > 0) return false;
+  if (await leerAjuste(db, 'demo_en_curso')) {
+    // Una siembra anterior se cortó (se cerró la app o se recargó la página): se empieza de cero.
+    for (const t of [...TABLAS].reverse()) if (t !== 'ajustes') await db.runAsync(`DELETE FROM ${t}`);
+  } else {
+    const existentes = await db.getFirstAsync<{ n: number }>('SELECT COUNT(*) AS n FROM trabajadores');
+    if ((existentes?.n ?? 0) > 0) return false;
+  }
+  await guardarAjuste(db, 'demo_en_curso', '1');
 
   const r = aleatorio(2026);
   const obras: number[] = [];
@@ -74,8 +81,9 @@ export async function sembrarDemo(db: SQLiteDatabase, hoy: Date = new Date()): P
       { i: 7, monto: 300, nota: null },
     ];
     for (const a of adelantosSemana) {
-      const fecha = sumarDias(lunes, 2 + (a.i % 3));
-      if (fecha >= hoyTexto) continue;
+      let fecha = sumarDias(lunes, 2 + (a.i % 3));
+      // En la semana actual, lo que caería después de hoy se registra hoy (así la semana tiene adelantos).
+      if (fecha > hoyTexto) fecha = hoyTexto;
       await crearAdelanto(db, { trabajadorId: ids[a.i], monto: a.monto - s * 50, fecha, nota: a.nota, firma: firmaDemo(firma++), registradoPor: s % 2 ? 'contratista' : 'capataz' });
     }
     const fechaDescuento = sumarDias(lunes, 3);
@@ -89,5 +97,6 @@ export async function sembrarDemo(db: SQLiteDatabase, hoy: Date = new Date()): P
   await cambiarActivo(db, baja, false);
   await guardarAjuste(db, 'empresa_nombre', 'Constructora Suárez y Asociados');
   await guardarAjuste(db, 'demo_sembrado', hoyTexto);
+  await borrarAjuste(db, 'demo_en_curso');
   return true;
 }
