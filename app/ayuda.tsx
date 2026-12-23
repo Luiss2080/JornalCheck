@@ -92,10 +92,10 @@ export default function Ayuda() {
     toast({ texto: `Reporte en «${ESTADOS_REPORTE[estado].texto}»`, icono: 'checkmark-circle' });
   }
 
-  const encabezado = <EncabezadoApp titulo="Centro de ayuda" subtitulo={`${PREGUNTAS.length} preguntas · reportes`} onAtras={() => router.back()} solape={12} />;
+  const encabezado = <EncabezadoApp titulo="Centro de ayuda" subtitulo={`${PREGUNTAS.length} preguntas · reportes`} onAtras={() => router.back()} solape={0} />;
 
   return (
-    <Pantalla encabezado={encabezado} solape={12}>
+    <Pantalla encabezado={encabezado} solape={0}>
       <Aparece style={{ gap: espacios.m }}>
         <Encabezado icono="help-circle" titulo="Preguntas frecuentes" subtitulo="Toca una para ver la respuesta" />
         <Grilla separacion={espacios.m} alinear="inicio">
