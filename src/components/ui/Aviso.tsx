@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Image, StyleSheet, View, type ImageSourcePropType } from 'react-native';
 
-import { espacios, fuentes, neutros } from '../../ui/tokens';
+import { espacios } from '../../ui/tokens';
 import { Text } from '../Texto';
 import { BotonDegradado } from './BotonDegradado';
 import { Hoja } from './Hoja';
@@ -22,22 +22,17 @@ type Props = {
 /** Estado vacío o de error dentro de una hoja: ilustración, mensaje y una acción (equivale a `Aviso`). */
 export function Aviso({ titulo, mensaje, imagen, icono = 'information-circle-outline', accion, onAccion, iconoAccion }: Props) {
   return (
-    <Hoja style={estilos.hoja} relleno={espacios.xl}>
-      <View style={estilos.contenido} accessible accessibilityLabel={mensaje ? `${titulo}. ${mensaje}` : titulo}>
+    <Hoja className="items-stretch" relleno={espacios.xl}>
+      <View className="items-center" accessible accessibilityLabel={mensaje ? `${titulo}. ${mensaje}` : titulo}>
         {imagen ? <Image source={imagen} style={estilos.imagen} resizeMode="contain" accessibilityIgnoresInvertColors /> : <IconoMarca icono={icono} tamano={60} />}
-        <Text style={estilos.titulo}>{titulo}</Text>
-        {mensaje ? <Text style={estilos.mensaje}>{mensaje}</Text> : null}
+        <Text className="mt-[8px] text-[18px] font-extra text-tinta text-center">{titulo}</Text>
+        {mensaje ? <Text className="mt-[4px] text-[14.5px] text-gris text-center leading-[20px]">{mensaje}</Text> : null}
       </View>
-      {accion && onAccion ? <BotonDegradado texto={accion} icono={iconoAccion} onPress={onAccion} style={estilos.boton} /> : null}
+      {accion && onAccion ? <BotonDegradado texto={accion} icono={iconoAccion} onPress={onAccion} className="mt-[16px]" /> : null}
     </Hoja>
   );
 }
 
 const estilos = StyleSheet.create({
-  hoja: { alignItems: 'stretch' },
-  contenido: { alignItems: 'center' },
   imagen: { width: 170, height: 170 },
-  titulo: { marginTop: espacios.s, fontSize: 18, fontFamily: fuentes.extra, color: neutros.tinta, textAlign: 'center' },
-  mensaje: { marginTop: espacios.xs, fontSize: 14.5, color: neutros.gris, textAlign: 'center', lineHeight: 20 },
-  boton: { marginTop: espacios.l },
 });
