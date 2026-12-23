@@ -20,6 +20,7 @@ import {
   marcarLeido,
   marcarTodosLeidos,
   masJornales,
+  tiposVisibles,
   validarReporte,
 } from '../extras';
 import { MIGRACIONES } from '../schema';
@@ -118,6 +119,41 @@ describe('avisos', () => {
     expect((await listarAvisos(db)).some((a) => a.clave === primero.clave)).toBe(false);
     await borrarAviso(db, primero.id, false);
     expect((await listarAvisos(db)).some((a) => a.id === primero.id)).toBe(true);
+  });
+});
+
+describe('avisos por usuario', () => {
+  it('leído y borrado son de cada usuario', async () => {
+    const { db } = await escenario();
+    await generarAvisos(db, { ahora: VIERNES });
+    const [primero] = await listarAvisos(db, undefined, 1);
+    await marcarLeido(db, primero.id, true, 1);
+    await borrarAviso(db, primero.id, true, 1);
+    expect(await contarNoLeidos(db, undefined, 1)).toBe(1);
+    // El otro usuario lo sigue viendo sin leer.
+    expect(await contarNoLeidos(db, undefined, 2)).toBe(2);
+    expect((await listarAvisos(db, undefined, 2)).find((a) => a.id === primero.id)).toMatchObject({ leido: 0 });
+    await marcarTodosLeidos(db, 2);
+    expect(await contarNoLeidos(db, undefined, 2)).toBe(0);
+    expect(await contarNoLeidos(db, undefined, 1)).toBe(1);
+    await marcarLeido(db, primero.id, false, 2);
+    expect(await contarNoLeidos(db, undefined, 2)).toBe(1);
+  });
+
+  it('el aviso que el sistema da por resuelto queda leído para todos', async () => {
+    const { db } = await escenario();
+    await generarAvisos(db, { ahora: VIERNES });
+    await guardarAsistencias(db, null, HOY, [
+      { trabajador_id: 1, estado: 'presente', horas: 8 },
+      { trabajador_id: 2, estado: 'presente', horas: 8 },
+    ]);
+    await generarAvisos(db, { ahora: VIERNES });
+    for (const u of [1, 2]) expect(await contarNoLeidos(db, ['asistencia'], u)).toBe(0);
+  });
+
+  it('el capataz no ve los avisos de cierre de semana', () => {
+    expect(tiposVisibles([], false)).toEqual(['adelanto', 'asistencia', 'reporte']);
+    expect(tiposVisibles(['reporte'], true)).toEqual(['semana', 'adelanto', 'asistencia']);
   });
 });
 

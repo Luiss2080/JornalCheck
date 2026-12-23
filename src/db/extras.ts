@@ -109,36 +109,68 @@ export async function generarAvisos(db: SQLiteDatabase, { ahora = new Date(), co
   return creados;
 }
 
-/** Avisos visibles (no borrados), de los tipos pedidos, del más nuevo al más viejo. */
-export function listarAvisos(db: SQLiteDatabase, tipos: TipoAviso[] = TIPOS): Promise<Aviso[]> {
+/**
+ * Tipos de aviso que ve un usuario: los que no apagó en Preferencias y, si no es contratista,
+ * sin el cierre de semana (lleva a la planilla, que es solo del contratista).
+ */
+export function tiposVisibles(apagados: string[], contratista: boolean): TipoAviso[] {
+  return TIPOS.filter((t) => !apagados.includes(t) && (contratista || t !== 'semana'));
+}
+
+const marcas = (tipos: TipoAviso[]) => tipos.map(() => '?').join(', ');
+
+/**
+ * Avisos visibles para el usuario (no borrados por él), de los tipos pedidos, del más nuevo al más viejo.
+ * «Leído» es del usuario, salvo los avisos que el sistema dio por resueltos, que quedan leídos para todos.
+ */
+export function listarAvisos(db: SQLiteDatabase, tipos: TipoAviso[] = TIPOS, usuario = 0): Promise<Aviso[]> {
   if (!tipos.length) return Promise.resolve([]);
   return db.getAllAsync<Aviso>(
-    `SELECT id, clave, tipo, titulo, mensaje, ruta, creado_en, leido FROM avisos
-     WHERE borrado = 0 AND tipo IN (${tipos.map(() => '?').join(', ')}) ORDER BY creado_en DESC, id DESC LIMIT 100`,
+    `SELECT a.id, a.clave, a.tipo, a.titulo, a.mensaje, a.ruta, a.creado_en, MAX(a.leido, COALESCE(u.leido, 0)) AS leido
+     FROM avisos a LEFT JOIN avisos_usuario u ON u.aviso_id = a.id AND u.usuario_id = ?
+     WHERE a.borrado = 0 AND COALESCE(u.borrado, 0) = 0 AND a.tipo IN (${marcas(tipos)}) ORDER BY a.creado_en DESC, a.id DESC LIMIT 100`,
+    usuario,
     ...tipos,
   );
 }
 
-export async function contarNoLeidos(db: SQLiteDatabase, tipos: TipoAviso[] = TIPOS): Promise<number> {
+export async function contarNoLeidos(db: SQLiteDatabase, tipos: TipoAviso[] = TIPOS, usuario = 0): Promise<number> {
   if (!tipos.length) return 0;
   const fila = await db.getFirstAsync<{ n: number }>(
-    `SELECT COUNT(*) AS n FROM avisos WHERE borrado = 0 AND leido = 0 AND tipo IN (${tipos.map(() => '?').join(', ')})`,
+    `SELECT COUNT(*) AS n FROM avisos a LEFT JOIN avisos_usuario u ON u.aviso_id = a.id AND u.usuario_id = ?
+     WHERE a.borrado = 0 AND COALESCE(u.borrado, 0) = 0 AND a.leido = 0 AND COALESCE(u.leido, 0) = 0 AND a.tipo IN (${marcas(tipos)})`,
+    usuario,
     ...tipos,
   );
   return fila?.n ?? 0;
 }
 
-export async function marcarLeido(db: SQLiteDatabase, id: number, leido = true): Promise<void> {
-  await db.runAsync('UPDATE avisos SET leido = ? WHERE id = ?', leido ? 1 : 0, id);
+async function ponerEstado(db: SQLiteDatabase, id: number, usuario: number, campo: 'leido' | 'borrado', valor: boolean): Promise<void> {
+  await db.runAsync(
+    `INSERT INTO avisos_usuario (aviso_id, usuario_id, ${campo}) VALUES (?, ?, ?) ON CONFLICT(aviso_id, usuario_id) DO UPDATE SET ${campo} = excluded.${campo}`,
+    id,
+    usuario,
+    valor ? 1 : 0,
+  );
 }
 
-export async function marcarTodosLeidos(db: SQLiteDatabase): Promise<void> {
-  await db.runAsync('UPDATE avisos SET leido = 1 WHERE borrado = 0');
+export async function marcarLeido(db: SQLiteDatabase, id: number, leido = true, usuario = 0): Promise<void> {
+  await ponerEstado(db, id, usuario, 'leido', leido);
 }
 
-/** Se marca como borrado (no se elimina) para que no vuelva a generarse; «Deshacer» lo restaura. */
-export async function borrarAviso(db: SQLiteDatabase, id: number, borrado = true): Promise<void> {
-  await db.runAsync('UPDATE avisos SET borrado = ? WHERE id = ?', borrado ? 1 : 0, id);
+export async function marcarTodosLeidos(db: SQLiteDatabase, usuario = 0, tipos: TipoAviso[] = TIPOS): Promise<void> {
+  if (!tipos.length) return;
+  await db.runAsync(
+    `INSERT INTO avisos_usuario (aviso_id, usuario_id, leido) SELECT id, ?, 1 FROM avisos WHERE borrado = 0 AND tipo IN (${marcas(tipos)})
+     ON CONFLICT(aviso_id, usuario_id) DO UPDATE SET leido = 1`,
+    usuario,
+    ...tipos,
+  );
+}
+
+/** Se marca como borrado para ese usuario (no se elimina) para que no vuelva a generarse; «Deshacer» lo restaura. */
+export async function borrarAviso(db: SQLiteDatabase, id: number, borrado = true, usuario = 0): Promise<void> {
+  await ponerEstado(db, id, usuario, 'borrado', borrado);
 }
 
 /* ───────── Favoritos ───────── */

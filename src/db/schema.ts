@@ -46,10 +46,13 @@ CREATE INDEX idx_trabajadores_cuadrilla ON trabajadores (cuadrilla_id);`,
 CREATE TABLE favoritos (trabajador_id INTEGER PRIMARY KEY REFERENCES trabajadores(id) ON DELETE CASCADE, creado_en TEXT NOT NULL);
 CREATE TABLE reportes (id INTEGER PRIMARY KEY AUTOINCREMENT, tema TEXT NOT NULL, detalle TEXT NOT NULL, estado TEXT NOT NULL DEFAULT 'abierto' CHECK (estado IN ('abierto','en_revision','resuelto')), respuesta TEXT, creado_por TEXT, creado_en TEXT NOT NULL, actualizado_en TEXT NOT NULL);
 CREATE INDEX idx_avisos_creado ON avisos (borrado, creado_en);`,
+  // v7: «leído» y «borrado» de cada aviso por usuario (antes eran de toda la empresa). La columna
+  // avisos.leido queda para los avisos que el sistema da por resueltos (cuadrilla ya marcada).
+  `CREATE TABLE avisos_usuario (aviso_id INTEGER NOT NULL REFERENCES avisos(id) ON DELETE CASCADE, usuario_id INTEGER NOT NULL, leido INTEGER NOT NULL DEFAULT 0, borrado INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (aviso_id, usuario_id));`,
 ];
 
 /** Tablas de datos de una empresa, en orden de inserción (respaldo y restauración). */
-export const TABLAS = ['obras', 'cuadrillas', 'trabajadores', 'asistencias', 'adelantos', 'planillas', 'planilla_detalle', 'favoritos', 'reportes', 'avisos', 'ajustes'] as const;
+export const TABLAS = ['obras', 'cuadrillas', 'trabajadores', 'asistencias', 'adelantos', 'planillas', 'planilla_detalle', 'favoritos', 'reportes', 'avisos', 'avisos_usuario', 'ajustes'] as const;
 
 /** Base de cuentas (una por instalación): usuarios con rol y la sesión recordada. */
 export const MIGRACIONES_CUENTAS: string[] = [

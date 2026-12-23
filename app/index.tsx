@@ -9,7 +9,7 @@ import { Text } from '../src/components/Texto';
 import { AccesoRapido, Aparece, Avatar, Aviso, BotonRedondo, Cargando, Contador, EncabezadoApp, Esqueleto, GraficoBarras, Grilla, Hoja, IconoMarca, Insignia, OpcionHoja, ListaHojas, Pantalla, Pulsa, Separador, TituloSeccion, useDialogos } from '../src/components/ui';
 import { leerAjuste } from '../src/db/ajustes';
 import { calcularPlanilla, planillaCerrada } from '../src/db/consultas';
-import { contarNoLeidos, generarAvisos, listarFavoritos, TIPOS, type Favorito } from '../src/db/extras';
+import { contarNoLeidos, generarAvisos, listarFavoritos, tiposVisibles, type Favorito } from '../src/db/extras';
 import { fechaCorta, rangoSemana, saludo, sumarDias } from '../src/lib/fechas';
 import { formatearMonto, hoyISO } from '../src/lib/format';
 import { formatearDias } from '../src/lib/pago';
@@ -77,9 +77,9 @@ export default function Inicio() {
            JOIN trabajadores t ON t.id = a.trabajador_id ORDER BY a.fecha DESC, a.hora DESC, a.id DESC LIMIT 4`,
         ),
       ]);
-      const tipos = TIPOS.filter((t) => !preferencias.avisosApagados.includes(t));
+      const tipos = tiposVisibles(preferencias.avisosApagados, puede('ver_planilla'));
       await generarAvisos(db, { contratista: puede('ver_planilla') });
-      const [avisos, favoritos] = await Promise.all([contarNoLeidos(db, tipos), listarFavoritos(db)]);
+      const [avisos, favoritos] = await Promise.all([contarNoLeidos(db, tipos, usuario?.id), listarFavoritos(db)]);
       const aPagar = cerrada ? cerrada.planilla.total : (await calcularPlanilla(db, desde, hasta)).reduce((s, f) => s + f.neto, 0);
       const porDia = INICIALES.map((_, i) => filasDia.find((f) => f.fecha === sumarDias(desde, i))?.n ?? 0);
       setDatos({
@@ -101,7 +101,7 @@ export default function Inicio() {
       console.error(e);
       setError(true);
     }
-  }, [db, preferencias.avisosApagados, puede]);
+  }, [db, preferencias.avisosApagados, puede, usuario?.id]);
 
   useFocusEffect(
     useCallback(() => {

@@ -7,7 +7,7 @@ import { RefreshControl, StyleSheet, View } from 'react-native';
 import { useSesion } from '../src/auth';
 import { Text } from '../src/components/Texto';
 import { Aparece, Aviso, BotonRedondo, Cargando, Chips, Deslizable, EncabezadoApp, Grilla, Hoja, IconoMarca, Pantalla, Pulsa, useDialogos } from '../src/components/ui';
-import { borrarAviso, generarAvisos, listarAvisos, marcarLeido, marcarTodosLeidos, TIPOS, TIPOS_AVISO, type Aviso as AvisoDatos, type TipoAviso } from '../src/db/extras';
+import { borrarAviso, generarAvisos, listarAvisos, marcarLeido, marcarTodosLeidos, tiposVisibles, TIPOS_AVISO, type Aviso as AvisoDatos, type TipoAviso } from '../src/db/extras';
 import { agruparPorFecha, tituloFecha } from '../src/lib/listas';
 import { hoyISO } from '../src/lib/format';
 import { colores } from '../src/theme';
@@ -18,17 +18,19 @@ type Filtro = 'todas' | 'sin_leer' | TipoAviso;
 
 export default function Notificaciones() {
   const db = useSQLiteContext();
-  const { puede, preferencias } = useSesion();
+  const { puede, preferencias, usuario } = useSesion();
+  const yo = usuario?.id ?? 0;
   const { opciones, toast } = useDialogos();
   const [lista, setLista] = useState<AvisoDatos[] | null>(null);
   const [filtro, setFiltro] = useState<Filtro>('todas');
   const [refrescando, setRefrescando] = useState(false);
-  const tipos = useMemo(() => TIPOS.filter((t) => !preferencias.avisosApagados.includes(t)), [preferencias.avisosApagados]);
+  const contratista = puede('ver_planilla');
+  const tipos = useMemo(() => tiposVisibles(preferencias.avisosApagados, contratista), [preferencias.avisosApagados, contratista]);
 
   const cargar = useCallback(async () => {
-    await generarAvisos(db, { contratista: puede('ver_planilla') });
-    setLista(await listarAvisos(db, tipos));
-  }, [db, puede, tipos]);
+    await generarAvisos(db, { contratista });
+    setLista(await listarAvisos(db, tipos, yo));
+  }, [db, contratista, tipos, yo]);
 
   useFocusEffect(
     useCallback(() => {
@@ -42,32 +44,32 @@ export default function Notificaciones() {
   const hoy = hoyISO();
 
   async function abrir(a: AvisoDatos) {
-    if (!a.leido) await marcarLeido(db, a.id);
+    if (!a.leido) await marcarLeido(db, a.id, true, yo);
     if (a.ruta) router.push(a.ruta as Href);
     else void cargar();
   }
 
   async function alternarLeido(a: AvisoDatos) {
-    await marcarLeido(db, a.id, !a.leido);
+    await marcarLeido(db, a.id, !a.leido, yo);
     await cargar();
   }
 
   async function borrar(a: AvisoDatos) {
-    await borrarAviso(db, a.id);
+    await borrarAviso(db, a.id, true, yo);
     await cargar();
     toast({
       texto: 'Aviso borrado',
       icono: 'trash',
       accion: 'Deshacer',
       onAccion: async () => {
-        await borrarAviso(db, a.id, false);
+        await borrarAviso(db, a.id, false, yo);
         await cargar();
       },
     });
   }
 
   async function todasLeidas() {
-    await marcarTodosLeidos(db);
+    await marcarTodosLeidos(db, yo, tipos);
     await cargar();
     toast({ texto: 'Todos los avisos quedaron leídos', icono: 'checkmark-done' });
   }
