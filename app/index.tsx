@@ -2,36 +2,41 @@ import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
-import { Image, RefreshControl, StyleSheet, View } from 'react-native';
+import { Image, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 
 import { useSesion } from '../src/auth';
 import { Text } from '../src/components/Texto';
 import {
   AccesoRapido,
   Aparece,
+  Avatar,
   Aviso,
   BotonRedondo,
   Cargando,
+  Contador,
   EncabezadoApp,
-  FondoDegradado,
+  Esqueleto,
+  GraficoBarras,
   Hoja,
   IconoMarca,
   Insignia,
   OpcionHoja,
   Pantalla,
+  Pulsa,
   Separador,
   TituloSeccion,
   useDialogos,
 } from '../src/components/ui';
 import { leerAjuste } from '../src/db/ajustes';
 import { calcularPlanilla, planillaCerrada } from '../src/db/consultas';
+import { contarNoLeidos, generarAvisos, listarFavoritos, TIPOS, type Favorito } from '../src/db/extras';
 import { fechaCorta, rangoSemana, saludo, sumarDias } from '../src/lib/fechas';
 import { formatearMonto, hoyISO } from '../src/lib/format';
 import { formatearDias } from '../src/lib/pago';
 import { colores } from '../src/theme';
 import { ESTADOS } from '../src/ui/estados';
-import { imagenes } from '../src/ui/imagenes';
-import { degradados, espacios, fuentes, neutros, radios } from '../src/ui/tokens';
+import { imagenes, imagenOficio } from '../src/ui/imagenes';
+import { espacios, fuentes, neutros, radios } from '../src/ui/tokens';
 
 type Pendiente = { id: number; nombre: string; obra: string | null; miembros: number; marcados: number };
 type Ultima = { id: number; nombre: string; fecha: string; hora: string | null; estado: string; foto_uri: string | null; sin_ubicacion: number };
@@ -47,13 +52,15 @@ type Resumen = {
   porDia: number[];
   pendientes: Pendiente[];
   ultimas: Ultima[];
+  avisos: number;
+  favoritos: Favorito[];
 };
 
 const INICIALES = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
 
 export default function Inicio() {
   const db = useSQLiteContext();
-  const { usuario, salir, puede, nombreRol } = useSesion();
+  const { usuario, salir, puede, nombreRol, preferencias } = useSesion();
   const { confirmar } = useDialogos();
   const [datos, setDatos] = useState<Resumen | null>(null);
   const [error, setError] = useState(false);
@@ -90,6 +97,9 @@ export default function Inicio() {
            JOIN trabajadores t ON t.id = a.trabajador_id ORDER BY a.fecha DESC, a.hora DESC, a.id DESC LIMIT 4`,
         ),
       ]);
+      const tipos = TIPOS.filter((t) => !preferencias.avisosApagados.includes(t));
+      await generarAvisos(db, { contratista: puede('ver_planilla') });
+      const [avisos, favoritos] = await Promise.all([contarNoLeidos(db, tipos), listarFavoritos(db)]);
       const aPagar = cerrada ? cerrada.planilla.total : (await calcularPlanilla(db, desde, hasta)).reduce((s, f) => s + f.neto, 0);
       const porDia = INICIALES.map((_, i) => filasDia.find((f) => f.fecha === sumarDias(desde, i))?.n ?? 0);
       setDatos({
@@ -104,12 +114,14 @@ export default function Inicio() {
         porDia,
         pendientes: pendientes.filter((p) => p.miembros > 0),
         ultimas,
+        avisos,
+        favoritos: favoritos.filter((f) => f.activo).slice(0, 8),
       });
     } catch (e) {
       console.error(e);
       setError(true);
     }
-  }, [db]);
+  }, [db, preferencias.avisosApagados, puede]);
 
   useFocusEffect(
     useCallback(() => {
@@ -119,7 +131,6 @@ export default function Inicio() {
 
   if (!usuario) return null;
   const semana = rangoSemana();
-  const inicial = usuario.nombre.trim().charAt(0).toUpperCase() || '?';
   const contratista = puede('ver_planilla');
 
   async function confirmarSalida() {
@@ -133,13 +144,13 @@ export default function Inicio() {
       solape={36}
       altoMinimo={150}
       izquierda={
-        <View style={estilos.avatar} accessibilityLabel={`Usuario ${usuario.nombre}`}>
-          <Text style={estilos.avatarTexto}>{inicial}</Text>
-        </View>
+        <Pulsa accessibilityLabel="Mi perfil" onPress={() => router.push('/perfil')}>
+          <Avatar nombre={usuario.nombre} avatar={usuario.avatar} tamano={60} />
+        </Pulsa>
       }
       acciones={
         <>
-          <BotonRedondo icono="refresh" etiqueta="Actualizar" onPress={() => void cargar()} />
+          <BotonRedondo icono="notifications-outline" etiqueta="Avisos" contador={datos?.avisos} onPress={() => router.push('/notificaciones')} />
           <BotonRedondo icono="log-out-outline" etiqueta="Cerrar sesión" onPress={confirmarSalida} />
         </>
       }
@@ -166,7 +177,25 @@ export default function Inicio() {
       {error ? (
         <Aviso titulo="No se pudo cargar" mensaje="Revisá el espacio del teléfono e intentá de nuevo." icono="alert-circle-outline" accion="Reintentar" iconoAccion="refresh" onAccion={() => void cargar()} />
       ) : !datos ? (
-        <Cargando filas={3} />
+        <>
+          <Cargando>
+            <View style={{ flexDirection: 'row', gap: espacios.m, alignItems: 'center' }}>
+              <Esqueleto ancho={56} alto={56} radio={16} />
+              <View style={{ flex: 1, gap: 6 }}>
+                <Esqueleto ancho="70%" alto={16} />
+                <Esqueleto ancho="40%" />
+              </View>
+            </View>
+            <Esqueleto ancho="55%" alto={40} radio={12} />
+            <Esqueleto alto={44} radio={22} />
+          </Cargando>
+          <View style={estilos.accesos}>
+            {[0, 1, 2].map((i) => (
+              <Esqueleto key={i} ancho="31%" alto={96} radio={20} />
+            ))}
+          </View>
+          <Cargando filas={3} />
+        </>
       ) : (
         <>
           {/* Resumen principal, como el saldo de CrucePass */}
@@ -181,9 +210,13 @@ export default function Inicio() {
                   <Text style={estilos.marcaSub}>{contratista ? (datos.cerrada ? 'Planilla cerrada esta semana' : 'A pagar esta semana') : 'Asistencia de hoy'}</Text>
                 </View>
               </View>
-              <Text style={estilos.grande} adjustsFontSizeToFit numberOfLines={1}>
-                {contratista ? formatearMonto(datos.aPagar) : `${datos.marcadosHoy} de ${datos.trabajadores}`}
-              </Text>
+              {contratista ? (
+                <Contador valor={datos.aPagar} formato={formatearMonto} decimales={2} style={estilos.grande} adjustsFontSizeToFit numberOfLines={1} />
+              ) : (
+                <Text style={estilos.grande} adjustsFontSizeToFit numberOfLines={1}>
+                  <Contador valor={datos.marcadosHoy} style={estilos.grande} /> de {datos.trabajadores}
+                </Text>
+              )}
               <View style={estilos.chips}>
                 <DatoChip icono="people" etiqueta="Presentes hoy" valor={`${datos.presentes} de ${datos.trabajadores}`} />
                 <DatoChip icono="calendar" etiqueta="Semana" valor={`${fechaCorta(semana.desde).slice(0, 5)} al ${fechaCorta(semana.hasta).slice(0, 5)}`} />
@@ -207,6 +240,31 @@ export default function Inicio() {
               </>
             )}
           </Aparece>
+
+          <Aparece indice={2} style={estilos.atajos}>
+            <Atajo icono="stats-chart" texto="Estadísticas" onPress={() => router.push('/estadisticas')} />
+            <Atajo icono="time" texto="Historial" onPress={() => router.push('/historial')} />
+            <Atajo icono="star" texto="Favoritos" onPress={() => router.push('/favoritos')} />
+            <Atajo icono="help-buoy" texto="Ayuda" onPress={() => router.push('/ayuda')} />
+          </Aparece>
+
+          {datos.favoritos.length > 0 ? (
+            <Aparece indice={2} style={{ gap: espacios.m }}>
+              <TituloSeccion titulo="Favoritos" subtitulo="Tocá para ver la ficha" accion="Ver todos" onAccion={() => router.push('/favoritos')} />
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: espacios.m, paddingVertical: 4, paddingHorizontal: 2 }}>
+                {datos.favoritos.map((f) => (
+                  <Pulsa key={f.id} accessibilityLabel={`${f.nombre}, ver ficha`} onPress={() => router.push(`/ficha/${f.id}`)} style={estilos.favorito}>
+                    <View style={estilos.favoritoImagen}>
+                      <Image source={imagenOficio(f.oficio)} style={{ width: 44, height: 44 }} accessibilityIgnoresInvertColors />
+                    </View>
+                    <Text style={estilos.favoritoNombre} numberOfLines={1}>
+                      {f.nombre.split(' ')[0]}
+                    </Text>
+                  </Pulsa>
+                ))}
+              </ScrollView>
+            </Aparece>
+          ) : null}
 
           {/* Cuadrillas pendientes de hoy */}
           {datos.pendientes.length > 0 ? (
@@ -258,7 +316,7 @@ export default function Inicio() {
           <Aparece indice={4}>
             <Hoja relleno={espacios.l} style={{ gap: espacios.m }}>
               <TituloSeccion titulo="Presentes por día" subtitulo="Lunes a domingo" accion={contratista ? 'Planilla' : undefined} onAccion={() => router.push('/planilla')} />
-              <Grafico porDia={datos.porDia} />
+              <GraficoBarras alto={80} datos={datos.porDia.map((n, i) => ({ etiqueta: INICIALES[i], valor: n, resaltada: i === (new Date().getDay() + 6) % 7 }))} />
             </Hoja>
           </Aparece>
 
@@ -328,29 +386,24 @@ function Estadistica({ icono, valor, etiqueta, oscuro }: { icono: keyof typeof I
   );
 }
 
-function Grafico({ porDia }: { porDia: number[] }) {
-  const maximo = Math.max(1, ...porDia);
-  const hoyIndice = (new Date().getDay() + 6) % 7;
+function Atajo({ icono, texto, onPress }: { icono: keyof typeof Ionicons.glyphMap; texto: string; onPress: () => void }) {
   return (
-    <View style={estilos.barras}>
-      {porDia.map((n, i) => (
-        <View key={i} style={estilos.barraCol} accessible accessibilityLabel={`${INICIALES[i]}: ${n} presentes`}>
-          <Text style={estilos.barraValor}>{n > 0 ? n : ''}</Text>
-          <View style={estilos.barraPista}>
-            <View style={[estilos.barra, { height: Math.max(6, (n / maximo) * 72) }]}>
-              <FondoDegradado colores={i === hoyIndice ? degradados.icono : [colores.claro, colores.crema]} radio={8} direccion="vertical" />
-            </View>
-          </View>
-          <Text style={[estilos.barraDia, i === hoyIndice && estilos.barraDiaHoy]}>{INICIALES[i]}</Text>
-        </View>
-      ))}
-    </View>
+    <Pulsa accessibilityLabel={texto} onPress={onPress} style={estilos.atajo}>
+      <IconoMarca icono={icono} tamano={42} variante="suave" />
+      <Text style={estilos.atajoTexto} numberOfLines={1}>
+        {texto}
+      </Text>
+    </Pulsa>
   );
 }
 
 const estilos = StyleSheet.create({
-  avatar: { width: 60, height: 60, borderRadius: 30, borderWidth: 2.5, borderColor: 'rgba(255,255,255,0.85)', backgroundColor: 'rgba(15,23,42,0.45)', alignItems: 'center', justifyContent: 'center' },
-  avatarTexto: { color: colores.blanco, fontSize: 26, fontFamily: fuentes.extra },
+  atajos: { flexDirection: 'row', justifyContent: 'space-between', backgroundColor: neutros.blanco, borderRadius: 24, paddingVertical: espacios.m, paddingHorizontal: espacios.s, shadowColor: '#0F172A', shadowOpacity: 0.07, shadowRadius: 16, shadowOffset: { width: 0, height: 4 }, elevation: 3 },
+  atajo: { flex: 1, alignItems: 'center', gap: 6 },
+  atajoTexto: { fontSize: 12.5, fontFamily: fuentes.negrita, color: neutros.tinta },
+  favorito: { width: 84, alignItems: 'center', gap: 6, backgroundColor: neutros.blanco, borderRadius: 20, paddingVertical: espacios.m, shadowColor: '#0F172A', shadowOpacity: 0.06, shadowRadius: 10, shadowOffset: { width: 0, height: 3 }, elevation: 2 },
+  favoritoImagen: { width: 52, height: 52, borderRadius: 26, backgroundColor: colores.crema, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  favoritoNombre: { fontSize: 13, fontFamily: fuentes.extra, color: neutros.tinta, maxWidth: 76 },
   resumenTop: { flexDirection: 'row', alignItems: 'center', gap: espacios.m },
   logo: { width: 56, height: 56, borderRadius: 16 },
   marca: { fontSize: 19, fontFamily: fuentes.extra, color: neutros.tinta },
@@ -369,11 +422,4 @@ const estilos = StyleSheet.create({
   estadistica: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: espacios.m },
   estadisticaValor: { fontSize: 20, fontFamily: fuentes.extra, color: neutros.tinta },
   estadisticaEtiqueta: { fontSize: 13, color: neutros.gris },
-  barras: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' },
-  barraCol: { flex: 1, alignItems: 'center', gap: 4 },
-  barraValor: { fontSize: 12, fontFamily: fuentes.extra, color: neutros.tinta, minHeight: 16 },
-  barraPista: { height: 72, justifyContent: 'flex-end' },
-  barra: { width: 22, borderRadius: 8, overflow: 'hidden' },
-  barraDia: { fontSize: 12.5, fontFamily: fuentes.negrita, color: neutros.gris },
-  barraDiaHoy: { color: colores.secundario, fontFamily: fuentes.extra },
 });
