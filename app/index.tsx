@@ -17,11 +17,12 @@ import {
   EncabezadoApp,
   Esqueleto,
   GraficoBarras,
+  Grilla,
   Hoja,
   IconoMarca,
   Insignia,
   OpcionHoja,
-  Pantalla,
+  ListaHojas, Pantalla,
   Pulsa,
   Separador,
   TituloSeccion,
@@ -290,6 +291,7 @@ export default function Inicio() {
             </Aparece>
           ) : null}
 
+          <Grilla>
           {/* Tu actividad */}
           <Aparece indice={3} style={{ gap: espacios.m }}>
             <View style={estilos.seccion}>
@@ -320,6 +322,8 @@ export default function Inicio() {
             </Hoja>
           </Aparece>
 
+          </Grilla>
+
           {/* Últimas marcas */}
           <Aparece indice={5} style={{ gap: espacios.m }}>
             <TituloSeccion titulo="Últimas marcas" accion="Personal" onAccion={() => router.push('/trabajadores')} />
@@ -332,10 +336,9 @@ export default function Inicio() {
                 onAccion={() => router.push(datos.trabajadores === 0 && contratista ? '/trabajador' : '/asistencia')}
               />
             ) : (
-              <Hoja relleno={espacios.m}>
+              <ListaHojas>
                 {datos.ultimas.map((u, i) => (
                   <View key={u.id}>
-                    {i > 0 ? <Separador /> : null}
                     <OpcionHoja
                       icono={u.foto_uri ? 'camera' : 'person'}
                       imagen={u.foto_uri ? { uri: u.foto_uri } : undefined}
@@ -345,7 +348,7 @@ export default function Inicio() {
                     />
                   </View>
                 ))}
-              </Hoja>
+              </ListaHojas>
             )}
           </Aparece>
         </>
