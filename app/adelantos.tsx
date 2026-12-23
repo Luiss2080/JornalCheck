@@ -1,147 +1,181 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { useCallback, useState } from 'react';
-import { Alert, StyleSheet, View } from 'react-native';
+import { useCallback, useMemo, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
 
-import { BotonDegradado } from '../src/components/BotonDegradado';
-import { Campo } from '../src/components/Campo';
-import { Chips } from '../src/components/Chips';
-import { Marco } from '../src/components/Marco';
-import { Tarjeta } from '../src/components/Tarjeta';
-import { Vacio } from '../src/components/Vacio';
-import {
-  crearAdelanto,
-  listarAdelantos,
-  listarTrabajadores,
-  MENSAJE_CERRADA,
-  type Adelanto,
-  type Trabajador,
-} from '../src/db/consultas';
-import { fechaCorta } from '../src/lib/fechas';
-import { formatearMonto, hoyISO } from '../src/lib/format';
-import { imagenes } from '../src/ui/imagenes';
-import { colores, radios } from '../src/theme';
+import { useSesion } from '../src/auth';
+import { VerFirma } from '../src/components/Firma';
 import { Text } from '../src/components/Texto';
+import {
+  Aparece,
+  Aviso,
+  BotonDegradado,
+  BotonRedondo,
+  Cargando,
+  Chips,
+  EncabezadoApp,
+  FilaDato,
+  Hoja,
+  HojaApp,
+  Insignia,
+  OpcionHoja,
+  Pantalla,
+  Separador,
+  TituloSeccion,
+  useDialogos,
+} from '../src/components/ui';
+import { borrarAdelanto, listarAdelantos, planillaQueContiene, MENSAJE_CERRADA, type Adelanto } from '../src/db/consultas';
+import { fechaCorta, rangoSemana } from '../src/lib/fechas';
+import { formatearMonto } from '../src/lib/format';
+import { imagenes } from '../src/ui/imagenes';
+import { espacios, fuentes, neutros } from '../src/ui/tokens';
 
-type Tipo = 'adelanto' | 'descuento';
+type Filtro = 'semana' | 'todos' | 'adelanto' | 'descuento';
 
 export default function Adelantos() {
   const db = useSQLiteContext();
-  const [trabajadores, setTrabajadores] = useState<Trabajador[]>([]);
-  const [lista, setLista] = useState<Adelanto[]>([]);
-  const [cargado, setCargado] = useState(false);
-  const [trabajadorId, setTrabajadorId] = useState<number | null>(null);
-  const [tipo, setTipo] = useState<Tipo>('adelanto');
-  const [monto, setMonto] = useState('');
-  const [nota, setNota] = useState('');
-  const [errores, setErrores] = useState<{ trabajador?: string; monto?: string }>({});
-  const [guardando, setGuardando] = useState(false);
+  const { puede } = useSesion();
+  const { confirmar, avisar } = useDialogos();
+  const [lista, setLista] = useState<Adelanto[] | null>(null);
+  const [filtro, setFiltro] = useState<Filtro>('semana');
+  const [detalle, setDetalle] = useState<(Adelanto & { cerrada: boolean }) | null>(null);
+  const { desde, hasta } = rangoSemana();
 
-  const cargar = useCallback(async () => {
-    const [t, l] = await Promise.all([listarTrabajadores(db), listarAdelantos(db)]);
-    setTrabajadores(t);
-    setLista(l);
-    setCargado(true);
-  }, [db]);
-
+  const cargar = useCallback(async () => setLista(await listarAdelantos(db, 300)), [db]);
   useFocusEffect(
     useCallback(() => {
       void cargar();
     }, [cargar]),
   );
 
-  async function guardar() {
-    const numero = Number(monto.trim().replace(',', '.'));
-    const nuevos: typeof errores = {};
-    if (trabajadorId == null) nuevos.trabajador = 'Elegí un trabajador';
-    if (!monto.trim()) nuevos.monto = 'Completá este campo';
-    else if (!Number.isFinite(numero)) nuevos.monto = 'Ingresá un número válido';
-    else if (numero <= 0) nuevos.monto = 'El monto debe ser mayor a 0';
-    setErrores(nuevos);
-    if (Object.keys(nuevos).length || trabajadorId == null) return;
+  const visibles = useMemo(
+    () =>
+      (lista ?? []).filter((a) => {
+        if (filtro === 'semana') return a.fecha >= desde && a.fecha <= hasta;
+        if (filtro === 'adelanto' || filtro === 'descuento') return a.tipo === filtro;
+        return true;
+      }),
+    [lista, filtro, desde, hasta],
+  );
+  const semana = (lista ?? []).filter((a) => a.fecha >= desde && a.fecha <= hasta);
+  const totalAdelantos = semana.filter((a) => a.tipo === 'adelanto').reduce((s, a) => s + a.monto, 0);
+  const totalDescuentos = semana.filter((a) => a.tipo === 'descuento').reduce((s, a) => s + a.monto, 0);
 
-    setGuardando(true);
+  async function abrir(a: Adelanto) {
+    setDetalle({ ...a, cerrada: !!(await planillaQueContiene(db, a.fecha)) });
+  }
+
+  async function anular() {
+    if (!detalle) return;
+    const ok = await confirmar({
+      titulo: `¿Anular el ${detalle.tipo} de ${detalle.nombre}?`,
+      mensaje: `${formatearMonto(detalle.monto)} del ${fechaCorta(detalle.fecha)}. ¿Seguro que querés borrarlo? Esta acción no se puede deshacer.`,
+      icono: 'trash-outline',
+      textoAceptar: 'Anular',
+      peligro: true,
+    });
+    if (!ok) return;
     try {
-      // RN-08: el descuento va a la misma tabla con la nota «descuento».
-      const texto = tipo === 'descuento' ? ['descuento', nota.trim()].filter(Boolean).join(': ') : nota.trim();
-      await crearAdelanto(db, trabajadorId, numero, hoyISO(), texto || null);
-      setMonto('');
-      setNota('');
-      setErrores({});
+      await borrarAdelanto(db, detalle.id);
+      setDetalle(null);
       await cargar();
     } catch (e) {
-      Alert.alert(e instanceof Error && e.message === MENSAJE_CERRADA ? MENSAJE_CERRADA : 'No se pudo guardar. Intentá de nuevo');
-    } finally {
-      setGuardando(false);
+      void avisar({ titulo: 'No se pudo anular', mensaje: e instanceof Error && e.message === MENSAJE_CERRADA ? MENSAJE_CERRADA : 'Intentá de nuevo.', tipo: 'error' });
     }
   }
 
-  if (cargado && trabajadores.length === 0) {
-    return (
-      <Marco titulo="Adelantos" subtitulo="Adelantos y descuentos por trabajador">
-        <Vacio
-          imagen={imagenes.vacios.trabajadores}
-          titulo="Todavía no hay trabajadores"
-          texto="Registrá a alguien para anotarle adelantos y descuentos."
-          accion={{ titulo: 'Agregar trabajador', onPress: () => router.push('/trabajador') }}
-        />
-      </Marco>
-    );
-  }
+  const encabezado = (
+    <EncabezadoApp
+      titulo="Adelantos"
+      subtitulo="Adelantos firmados y descuentos"
+      onAtras={puede('ver_planilla') ? () => (router.canGoBack() ? router.back() : router.replace('/')) : undefined}
+      acciones={<BotonRedondo icono="add" etiqueta="Nuevo adelanto" onPress={() => router.push('/adelanto')} />}
+    />
+  );
 
   return (
-    <Marco titulo="Adelantos" subtitulo="Adelantos y descuentos por trabajador">
-      <Tarjeta estilo={estilos.tarjeta}>
-        <Text style={estilos.titulo}>Nuevo registro</Text>
-        <Chips<Tipo>
-          opciones={[
-            { valor: 'adelanto', etiqueta: 'Adelanto' },
-            { valor: 'descuento', etiqueta: 'Descuento' },
-          ]}
-          valor={tipo}
-          onCambio={setTipo}
-        />
-        <Text style={estilos.etiqueta}>Trabajador</Text>
-        <Chips opciones={trabajadores.map((t) => ({ valor: t.id, etiqueta: t.nombre }))} valor={trabajadorId} onCambio={setTrabajadorId} />
-        {errores.trabajador ? <Text style={estilos.error}>{errores.trabajador}</Text> : null}
-        <Campo etiqueta="Monto (Bs)" icono="cash" keyboardType="decimal-pad" value={monto} onChangeText={setMonto} error={errores.monto} />
-        <Campo etiqueta="Nota (opcional)" icono="create" value={nota} onChangeText={setNota} autoCapitalize="sentences" />
-        <BotonDegradado titulo={tipo === 'adelanto' ? 'Guardar adelanto' : 'Guardar descuento'} icono="save" onPress={guardar} cargando={guardando} />
-      </Tarjeta>
-
-      <Text style={estilos.seccion}>Historial</Text>
-      {cargado && lista.length === 0 ? (
-        <Vacio
-          imagen={imagenes.vacios.adelantos}
-          titulo="Sin adelantos todavía"
-          texto="Lo que anotes se resta solo de la planilla semanal."
-        />
+    <Pantalla encabezado={encabezado} barra="adelantos">
+      {!lista ? (
+        <Cargando />
       ) : (
-        lista.map((a) => (
-          <Tarjeta key={a.id} estilo={estilos.fila}>
-            <View style={{ flex: 1 }}>
-              <Text style={estilos.nombre}>{a.nombre}</Text>
-              <Text style={estilos.sub}>
-                {fechaCorta(a.fecha)}
-                {a.nota ? ` · ${a.nota}` : ''}
-              </Text>
-            </View>
-            <Text style={estilos.monto}>− {formatearMonto(a.monto)}</Text>
-          </Tarjeta>
-        ))
+        <>
+          <Aparece>
+            <Hoja relleno={espacios.xl} curva style={{ gap: espacios.m }}>
+              <Text style={estilos.etiqueta}>Esta semana ({fechaCorta(desde).slice(0, 5)} al {fechaCorta(hasta).slice(0, 5)})</Text>
+              <Text style={estilos.grande}>{formatearMonto(totalAdelantos + totalDescuentos)}</Text>
+              <View style={estilos.fila}>
+                <Insignia texto={`Adelantos ${formatearMonto(totalAdelantos)}`} tono="marca" icono="create" />
+                <Insignia texto={`Descuentos ${formatearMonto(totalDescuentos)}`} tono="peligro" icono="remove-circle" />
+              </View>
+              <BotonDegradado texto="Registrar adelanto" icono="create-outline" onPress={() => router.push('/adelanto')} />
+            </Hoja>
+          </Aparece>
+
+          <Aparece indice={1} style={{ gap: espacios.m }}>
+            <TituloSeccion titulo="Movimientos" subtitulo="Tocá uno para ver la firma" />
+            <Chips
+              opciones={[
+                { valor: 'semana', texto: 'Esta semana' },
+                { valor: 'todos', texto: 'Todos' },
+                { valor: 'adelanto', texto: 'Adelantos' },
+                { valor: 'descuento', texto: 'Descuentos' },
+              ]}
+              valor={filtro}
+              onCambiar={setFiltro}
+              etiqueta="Filtrar movimientos"
+            />
+            {visibles.length === 0 ? (
+              <Aviso
+                titulo={lista.length === 0 ? 'Todavía no hay adelantos' : 'Nada en este filtro'}
+                mensaje={lista.length === 0 ? 'Cada adelanto se guarda con la firma del trabajador y se descuenta en la planilla.' : 'Probá con «Todos».'}
+                imagen={imagenes.ilustraciones.firmaAdelanto}
+                accion={lista.length === 0 ? 'Registrar adelanto' : undefined}
+                onAccion={() => router.push('/adelanto')}
+              />
+            ) : (
+              <Hoja relleno={espacios.m}>
+                {visibles.map((a, i) => (
+                  <View key={a.id}>
+                    {i > 0 ? <Separador /> : null}
+                    <OpcionHoja
+                      icono={a.tipo === 'descuento' ? 'remove-circle' : 'create'}
+                      texto={a.nombre}
+                      detalle={`${fechaCorta(a.fecha)}${a.nota ? ` · ${a.nota}` : ''}${a.tipo === 'adelanto' ? ' · firmado' : ''}`}
+                      derecha={<Text style={[estilos.monto, a.tipo === 'descuento' && { color: '#B91C1C' }]}>−{formatearMonto(a.monto)}</Text>}
+                      onPress={() => void abrir(a)}
+                    />
+                  </View>
+                ))}
+              </Hoja>
+            )}
+          </Aparece>
+        </>
       )}
-    </Marco>
+
+      <HojaApp visible={!!detalle} titulo={detalle ? `${detalle.tipo === 'descuento' ? 'Descuento' : 'Adelanto'} · ${detalle.nombre}` : ''} subtitulo={detalle ? fechaCorta(detalle.fecha) : undefined} onCerrar={() => setDetalle(null)}>
+        {detalle ? (
+          <View style={{ gap: espacios.m, paddingTop: espacios.m }}>
+            <FilaDato etiqueta="Monto" valor={formatearMonto(detalle.monto)} destacado />
+            <FilaDato etiqueta="Motivo" valor={detalle.nota ?? '—'} />
+            <FilaDato etiqueta="Registrado por" valor={detalle.registrado_por ?? '—'} />
+            <FilaDato etiqueta="Semana" valor={detalle.cerrada ? 'Cerrada (no se edita)' : 'Abierta'} separador={false} />
+            {detalle.tipo === 'adelanto' ? (
+              <>
+                <Text style={estilos.etiqueta}>Firma del trabajador</Text>
+                <VerFirma firma={detalle.firma} alto={130} />
+              </>
+            ) : null}
+            {puede('anular_adelanto') && !detalle.cerrada ? <BotonDegradado texto="Anular" icono="trash-outline" variante="peligro" onPress={anular} /> : null}
+          </View>
+        ) : null}
+      </HojaApp>
+    </Pantalla>
   );
 }
 
 const estilos = StyleSheet.create({
-  tarjeta: { padding: 16, gap: 12 },
-  titulo: { fontSize: 18, fontFamily: 'Nunito_800ExtraBold', color: colores.texto },
-  etiqueta: { color: colores.textoSuave, fontFamily: 'Nunito_600SemiBold', marginTop: 4 },
-  error: { color: colores.peligro, fontSize: 13 },
-  seccion: { fontSize: 18, fontFamily: 'Nunito_800ExtraBold', color: colores.texto, marginTop: 8 },
-  fila: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, minHeight: 64, borderRadius: radios.campo },
-  nombre: { fontSize: 15, fontFamily: 'Nunito_700Bold', color: colores.texto },
-  sub: { fontSize: 12, color: colores.textoSuave },
-  monto: { fontSize: 15, fontFamily: 'Nunito_800ExtraBold', color: colores.peligro },
+  etiqueta: { color: neutros.gris, fontSize: 13.5, fontFamily: fuentes.negrita },
+  grande: { fontSize: 36, fontFamily: fuentes.extra, color: neutros.tinta },
+  fila: { flexDirection: 'row', flexWrap: 'wrap', gap: espacios.s },
+  monto: { fontFamily: fuentes.extra, color: neutros.tinta, fontSize: 15 },
 });
