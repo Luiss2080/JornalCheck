@@ -96,7 +96,7 @@ export default function Ayuda() {
 
   return (
     <Pantalla encabezado={encabezado} solape={0}>
-      <Aparece style={{ gap: espacios.m }}>
+      <Aparece style={{ gap: espacios.m, marginTop: espacios.l }}>
         <Encabezado icono="help-circle" titulo="Preguntas frecuentes" subtitulo="Toca una para ver la respuesta" />
         <Grilla separacion={espacios.m} alinear="inicio">
           {PREGUNTAS.map((p, i) => (
