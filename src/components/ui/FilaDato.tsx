@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 
-import { espacios, fuentes, neutros } from '../../ui/tokens';
+import { espacios, neutros } from '../../ui/tokens';
 import { Text } from '../Texto';
 
 type Props = { etiqueta: string; valor: string; destacado?: boolean; separador?: boolean; color?: string };
@@ -9,8 +9,8 @@ type Props = { etiqueta: string; valor: string; destacado?: boolean; separador?:
 export function FilaDato({ etiqueta, valor, destacado, separador = true, color }: Props) {
   return (
     <View style={[estilos.fila, separador && estilos.separador]} accessible accessibilityLabel={`${etiqueta}: ${valor}`}>
-      <Text style={estilos.etiqueta}>{etiqueta}</Text>
-      <Text style={[estilos.valor, destacado && estilos.destacado, color ? { color } : null]} selectable>
+      <Text className="text-[14px] text-gris shrink">{etiqueta}</Text>
+      <Text className={`shrink font-extra text-tinta text-right ${destacado ? 'text-[17px]' : 'text-[14.5px]'}`} style={color ? { color } : null} selectable>
         {valor}
       </Text>
     </View>
@@ -20,7 +20,4 @@ export function FilaDato({ etiqueta, valor, destacado, separador = true, color }
 const estilos = StyleSheet.create({
   fila: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: espacios.m, gap: espacios.m },
   separador: { borderBottomWidth: 1, borderBottomColor: neutros.linea },
-  etiqueta: { fontSize: 14, color: neutros.gris, flexShrink: 1 },
-  valor: { flexShrink: 1, fontSize: 14.5, fontFamily: fuentes.extra, color: neutros.tinta, textAlign: 'right' },
-  destacado: { fontSize: 17 },
 });
