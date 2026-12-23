@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet } from 'react-native';
 
-import { espacios, fuentes, neutros, radios, sombra } from '../../ui/tokens';
+import { sombra } from '../../ui/tokens';
 import { Text } from '../Texto';
 import { IconoMarca } from './IconoMarca';
 import { Pulsa } from './Pulsa';
@@ -16,13 +16,13 @@ type Props = {
 /** Tarjeta cuadrada con ícono de marca, título y detalle corto (equivale a `AccesoRapido`). */
 export function AccesoRapido({ icono, titulo, detalle, onPress }: Props) {
   return (
-    <Pulsa onPress={onPress} accessibilityLabel={detalle ? `${titulo}, ${detalle}` : titulo} style={estilos.tarjeta}>
+    <Pulsa onPress={onPress} accessibilityLabel={detalle ? `${titulo}, ${detalle}` : titulo} className="flex-1 min-h-[120px] bg-white rounded-tarjeta items-center justify-center py-[12px] px-[4px]" style={estilos.tarjeta}>
       <IconoMarca icono={icono} tamano={52} />
-      <Text style={estilos.titulo} numberOfLines={1}>
+      <Text className="mt-[8px] text-[15px] font-extra text-tinta text-center" numberOfLines={1}>
         {titulo}
       </Text>
       {detalle ? (
-        <Text style={estilos.detalle} numberOfLines={1}>
+        <Text className="text-[12.5px] text-gris text-center" numberOfLines={1}>
           {detalle}
         </Text>
       ) : null}
@@ -31,17 +31,5 @@ export function AccesoRapido({ icono, titulo, detalle, onPress }: Props) {
 }
 
 const estilos = StyleSheet.create({
-  tarjeta: {
-    flex: 1,
-    minHeight: 120,
-    backgroundColor: neutros.blanco,
-    borderRadius: radios.tarjeta,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: espacios.m,
-    paddingHorizontal: espacios.xs,
-    ...sombra,
-  },
-  titulo: { marginTop: espacios.s, fontSize: 15, fontFamily: fuentes.extra, color: neutros.tinta, textAlign: 'center' },
-  detalle: { fontSize: 12.5, color: neutros.gris, textAlign: 'center' },
+  tarjeta: { ...sombra },
 });
