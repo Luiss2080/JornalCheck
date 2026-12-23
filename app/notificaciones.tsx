@@ -128,7 +128,7 @@ export default function Notificaciones() {
       ) : (
         grupos.map((g, gi) => (
           <Aparece key={g.fecha} indice={gi + 1} style={{ gap: espacios.s }}>
-            <Text className="text-[13px] font-extra text-gris uppercase tracking-[0.6px] ml-[4px]">{tituloFecha(g.fecha, hoy)}</Text>
+            <Text className="text-[13px] font-extra text-gris dark:text-noche-gris uppercase tracking-[0.6px] ml-[4px]">{tituloFecha(g.fecha, hoy)}</Text>
             <Grilla separacion={espacios.s}>
             {g.items.map((a) => (
               <Deslizable
@@ -153,13 +153,13 @@ export default function Notificaciones() {
                   <Hoja relleno={espacios.m} className={`flex-row items-center gap-[12px] ${a.leido ? '' : 'border-l-[4px] border-l-primario'}`} style={estilos.tarjeta}>
                     <IconoMarca icono={TIPOS_AVISO[a.tipo]?.icono as keyof typeof Ionicons.glyphMap} tamano={46} variante={a.leido ? 'suave' : a.tipo === 'semana' ? 'oscuro' : 'marca'} />
                     <View style={{ flex: 1 }}>
-                      <Text className={`text-[15.5px] ${!!a.leido ? 'font-negrita text-[#334155]' : 'font-extra text-tinta'}`} numberOfLines={2}>
+                      <Text className={`text-[15.5px] ${!!a.leido ? 'font-negrita text-[#334155]' : 'font-extra text-tinta dark:text-noche-tinta'}`} numberOfLines={2}>
                         {a.titulo}
                       </Text>
-                      <Text className="text-[13.5px] text-gris mt-[2px] leading-[18px]" numberOfLines={3}>
+                      <Text className="text-[13.5px] text-gris dark:text-noche-gris mt-[2px] leading-[18px]" numberOfLines={3}>
                         {a.mensaje}
                       </Text>
-                      <Text className="text-[12px] text-gris mt-[4px]">{new Date(a.creado_en).toTimeString().slice(0, 5)}</Text>
+                      <Text className="text-[12px] text-gris dark:text-noche-gris mt-[4px]">{new Date(a.creado_en).toTimeString().slice(0, 5)}</Text>
                     </View>
                     {!a.leido ? <View className="w-[10px] h-[10px] rounded-[5px] bg-primario" accessibilityElementsHidden /> : null}
                   </Hoja>
@@ -170,7 +170,7 @@ export default function Notificaciones() {
           </Aparece>
         ))
       )}
-      {visibles.length > 0 ? <Text className="text-[12.5px] text-gris text-center">Desliza un aviso a la izquierda o mantenlo presionado para ver más opciones.</Text> : null}
+      {visibles.length > 0 ? <Text className="text-[12.5px] text-gris dark:text-noche-gris text-center">Desliza un aviso a la izquierda o mantenlo presionado para ver más opciones.</Text> : null}
     </Pantalla>
   );
 }

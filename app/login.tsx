@@ -10,11 +10,13 @@ import { Aparece, BotonDegradado, Campo, CuentasDemo, Hoja, ImagenAncha, Redes, 
 import { CUENTAS_DEMO } from '../src/lib/demo';
 import { ESLOGAN, colores } from '../src/theme';
 import { imagenes, proporciones } from '../src/ui/imagenes';
-import { espacios, neutros } from '../src/ui/tokens';
+import { espacios } from '../src/ui/tokens';
+import { useTema } from '../src/ui/tema';
 
 const CUENTAS: CuentaDemo[] = CUENTAS_DEMO.map((c) => ({ etiqueta: c.etiqueta, detalle: c.detalle, icono: c.icono, usuario: c.usuario, clave: c.clave }));
 
 export default function Login() {
+  const { c } = useTema();
   const { top } = useSafeAreaInsets();
   const { entrar } = useSesion();
   const { avisar } = useDialogos();
@@ -55,7 +57,7 @@ export default function Login() {
   }
 
   return (
-    <KeyboardAvoidingView className="flex-1 bg-fondo-claro" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView className="flex-1 bg-fondo-claro dark:bg-noche-fondo" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerClassName="grow" bounces={false} showsVerticalScrollIndicator={false}>
         <View className="overflow-hidden max-h-[330px]">
           <ImagenAncha source={imagenes.cabeceraLogin} proporcion={proporciones.cabeceraLogin} />
@@ -64,6 +66,7 @@ export default function Login() {
             <Text className="text-[32px] font-extra text-tinta -tracking-[0.5px] mt-[8px]" style={estilos.nombre} accessibilityRole="header">
               Jornal<Text className="text-secundario">Check</Text>
             </Text>
+            {/* Sobre la foto clara del acceso el texto va oscuro también en tema oscuro. */}
             <Text className="text-tinta text-[13.5px] font-negrita max-w-[210px]" style={estilos.eslogan}>{ESLOGAN}</Text>
           </View>
         </View>
@@ -110,28 +113,28 @@ export default function Login() {
                 className="flex-row items-center gap-[8px] min-h-[40px]"
               >
                 <View className={`w-[22px] h-[22px] rounded-[7px] border-[2px] items-center justify-center ${recordar ? 'bg-secundario border-secundario' : 'border-primario'}`}>{recordar ? <Ionicons name="checkmark" size={14} color={colores.blanco} /> : null}</View>
-                <Text className="text-tinta text-[14px] font-media">Recordarme</Text>
+                <Text className="text-tinta dark:text-noche-tinta text-[14px] font-media">Recordarme</Text>
               </Pressable>
               <Pressable accessibilityRole="button" onPress={olvide} hitSlop={8} className="min-h-[40px] justify-center">
-                <Text className="text-secundario text-[14px] font-extra">¿Olvidaste tu contraseña?</Text>
+                <Text className="text-secundario dark:text-noche-marca text-[14px] font-extra">¿Olvidaste tu contraseña?</Text>
               </Pressable>
             </View>
 
             <CuentasDemo cuentas={CUENTAS} onElegir={elegirCuenta} elegida={elegida} />
 
             {errores.general ? (
-              <View className="flex-row gap-[8px] items-center bg-peligro-claro rounded-campo p-[12px]" accessibilityLiveRegion="polite">
+              <View className="flex-row gap-[8px] items-center bg-peligro-claro dark:bg-noche-peligro-claro rounded-campo p-[12px]" accessibilityLiveRegion="polite">
                 <Ionicons name="alert-circle" size={18} color={colores.peligro} />
-                <Text className="text-peligro flex-1 text-[13.5px] font-negrita">{errores.general}</Text>
+                <Text className="text-peligro dark:text-noche-peligro flex-1 text-[13.5px] font-negrita">{errores.general}</Text>
               </View>
             ) : null}
 
             <BotonDegradado texto="Iniciar sesión" icono="log-in-outline" onPress={enviar} cargando={enviando} />
 
             <View className="flex-row justify-center items-center gap-[6px] flex-wrap">
-              <Text className="text-gris text-[14px]">¿Primera vez como contratista?</Text>
+              <Text className="text-gris dark:text-noche-gris text-[14px]">¿Primera vez como contratista?</Text>
               <Pressable accessibilityRole="link" onPress={() => router.push('/registro')} hitSlop={8}>
-                <Text className="text-secundario text-[14px] font-extra">Crear cuenta</Text>
+                <Text className="text-secundario dark:text-noche-marca text-[14px] font-extra">Crear cuenta</Text>
               </Pressable>
             </View>
           </Hoja>
@@ -140,8 +143,8 @@ export default function Login() {
         <Redes />
 
         <View className="flex-row gap-[6px] items-center justify-center mt-[16px] px-[16px]">
-          <Ionicons name="cloud-offline-outline" size={14} color={neutros.gris} />
-          <Text className="text-gris text-[12px]">Funciona sin internet · Tus datos quedan en este teléfono</Text>
+          <Ionicons name="cloud-offline-outline" size={14} color={c.gris} />
+          <Text className="text-gris dark:text-noche-gris text-[12px]">Funciona sin internet · Tus datos quedan en este teléfono</Text>
         </View>
         <ImagenAncha source={imagenes.pieLogin} proporcion={proporciones.pieLogin} style={estilos.pieImagen} accessibilityIgnoresInvertColors />
       </ScrollView>

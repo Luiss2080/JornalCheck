@@ -7,10 +7,10 @@ import { Text } from '../src/components/Texto';
 import { Aparece, BotonDegradado, Campo, Cargando, Chips, EncabezadoApp, Grilla, Hoja, Interruptor, Pantalla, Pulsa, TituloSeccion, useDialogos } from '../src/components/ui';
 import { anonimizarTrabajador, borrarFicha, cambiarActivo, documentoRepetido, guardarFicha, listarCuadrillas, MENSAJE_SIN_CONSENTIMIENTO, obtenerFicha, tieneMovimientos, type Cuadrilla, type TrabajadorFicha } from '../src/db/consultas';
 import { leerMonto, validarTrabajador, type DatosTrabajador } from '../src/lib/validacion';
-import { colores } from '../src/theme';
 import { OFICIOS } from '../src/ui/estados';
 import { imagenOficio } from '../src/ui/imagenes';
 import { espacios } from '../src/ui/tokens';
+import { useTema } from '../src/ui/tema';
 
 function volver() {
   if (router.canGoBack()) router.back();
@@ -19,6 +19,7 @@ function volver() {
 
 /** Alta y edición de un trabajador (contratista). Sin `id` crea; con `id` edita, da de baja o borra. */
 export default function Trabajador() {
+  const { c } = useTema();
   const db = useSQLiteContext();
   const { avisar, confirmar } = useDialogos();
   const { id: idTexto } = useLocalSearchParams<{ id?: string }>();
@@ -178,9 +179,9 @@ export default function Trabajador() {
               {OFICIOS.map((o) => {
                 const activo = oficio === o.valor;
                 return (
-                  <Pulsa key={o.valor} accessibilityRole="radio" accessibilityState={{ selected: activo }} accessibilityLabel={o.texto} onPress={() => setOficio(o.valor)} className={`w-[23%] grow min-w-[72px] items-center py-[8px] rounded-boton border-[1.5px] ${activo ? 'border-primario bg-crema' : 'border-linea bg-white'}`}>
+                  <Pulsa key={o.valor} accessibilityRole="radio" accessibilityState={{ selected: activo }} accessibilityLabel={o.texto} onPress={() => setOficio(o.valor)} className={`w-[23%] grow min-w-[72px] items-center py-[8px] rounded-boton border-[1.5px] ${activo ? 'border-primario bg-crema dark:bg-noche-crema' : 'border-linea dark:border-noche-linea bg-white dark:bg-noche-superficie'}`}>
                     <Image source={imagenOficio(o.valor)} style={estilos.oficioImagen} accessibilityIgnoresInvertColors />
-                    <Text className="text-[12px] font-extra text-tinta mt-[2px]" style={activo && { color: colores.secundario }} numberOfLines={1}>
+                    <Text className="text-[12px] font-extra text-tinta dark:text-noche-tinta mt-[2px]" style={activo && { color: c.marca }} numberOfLines={1}>
                       {o.texto}
                     </Text>
                   </Pulsa>
@@ -205,7 +206,7 @@ export default function Trabajador() {
           <Aparece indice={3}>
             <Hoja relleno={espacios.l} style={{ gap: espacios.s }}>
               <Interruptor icono="shield-checkmark" texto="El trabajador está de acuerdo" detalle="Aceptó que se guarden su foto en las marcas, su ubicación y su firma en los adelantos" valor={consentimiento} onCambiar={(v) => { setConsentimiento(v); if (v) setErrores((e) => ({ ...e, consentimiento: undefined })); }} />
-              {errores.consentimiento ? <Text className="text-[13px] font-negrita text-peligro">{errores.consentimiento}</Text> : null}
+              {errores.consentimiento ? <Text className="text-[13px] font-negrita text-peligro dark:text-noche-peligro">{errores.consentimiento}</Text> : null}
             </Hoja>
           </Aparece>
         ) : null}

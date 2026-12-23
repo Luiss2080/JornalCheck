@@ -8,7 +8,8 @@ import { Text } from '../src/components/Texto';
 import { BotonDegradado, FondoDegradado, useReducirMovimiento } from '../src/components/ui';
 import { colores, NOMBRE } from '../src/theme';
 import { imagenes } from '../src/ui/imagenes';
-import { espacios, neutros } from '../src/ui/tokens';
+import { espacios } from '../src/ui/tokens';
+import { useTema } from '../src/ui/tema';
 
 const PASOS: { imagen: ImageSourcePropType; titulo: string; resaltado: string; texto: string }[] = [
   { imagen: imagenes.bienvenida.asistencia, titulo: 'Marca la asistencia', resaltado: 'con foto', texto: 'Una foto de la cuadrilla, la hora y la ubicación quedan como constancia. Sin internet.' },
@@ -18,6 +19,7 @@ const PASOS: { imagen: ImageSourcePropType; titulo: string; resaltado: string; t
 
 /** Bienvenida de 3 pasos: aparece la primera vez antes del acceso y luego desde el Centro de ayuda. */
 export default function Bienvenida() {
+  const { c } = useTema();
   const { width } = useWindowDimensions();
   const { top, bottom } = useSafeAreaInsets();
   const { usuario, terminarBienvenida } = useSesion();
@@ -39,18 +41,18 @@ export default function Bienvenida() {
   }
 
   return (
-    <View className="flex-1 items-center justify-between bg-fondo-claro" style={{ paddingTop: top + espacios.m, paddingBottom: bottom + espacios.xl }}>
+    <View className="flex-1 items-center justify-between bg-fondo-claro dark:bg-noche-fondo" style={{ paddingTop: top + espacios.m, paddingBottom: bottom + espacios.xl }}>
       <View className="absolute top-0 left-0 right-0 bottom-0" pointerEvents="none">
-        <FondoDegradado colores={[colores.crema, neutros.fondoClaro]} direccion="vertical" />
+        <FondoDegradado colores={[c.crema, c.fondo]} direccion="vertical" />
       </View>
       <View className="flex-row items-center justify-between px-[20px]" style={{ width: ancho }}>
         <View className="flex-row items-center gap-[8px]">
           <Image source={imagenes.logo} style={estilos.logo} accessibilityIgnoresInvertColors />
-          <Text className="text-[19px] font-extra text-tinta">{NOMBRE}</Text>
+          <Text className="text-[19px] font-extra text-tinta dark:text-noche-tinta">{NOMBRE}</Text>
         </View>
         {paso < PASOS.length - 1 ? (
           <Pressable accessibilityRole="button" onPress={() => void terminar()} hitSlop={10}>
-            <Text className="text-[15.5px] font-extra text-secundario">Saltar</Text>
+            <Text className="text-[15.5px] font-extra text-secundario dark:text-noche-marca">Saltar</Text>
           </Pressable>
         ) : null}
       </View>
@@ -80,10 +82,10 @@ export default function Bienvenida() {
                   reducir ? null : { transform: [{ scale: desplazamiento.interpolate({ ...entrada, outputRange: [0.7, 1, 0.7] }) }], opacity: desplazamiento.interpolate({ ...entrada, outputRange: [0.2, 1, 0.2] }) },
                 ]}
               />
-              <Text className="text-[28px] font-extra text-tinta text-center mt-[12px]">
-                {p.titulo} <Text className="text-secundario">{p.resaltado}</Text>
+              <Text className="text-[28px] font-extra text-tinta dark:text-noche-tinta text-center mt-[12px]">
+                {p.titulo} <Text className="text-secundario dark:text-noche-marca">{p.resaltado}</Text>
               </Text>
-              <Text className="text-[16px] text-gris text-center leading-[23px] mt-[8px] max-w-[340px]">{p.texto}</Text>
+              <Text className="text-[16px] text-gris dark:text-noche-gris text-center leading-[23px] mt-[8px] max-w-[340px]">{p.texto}</Text>
             </View>
           );
         })}

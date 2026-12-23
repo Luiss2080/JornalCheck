@@ -47,10 +47,10 @@ export default function Registro() {
             />
             <Campo etiqueta="Contraseña" icono="lock-closed" placeholder="Mínimo 6 caracteres" secreto value={clave} onChangeText={setClave} error={errores.clave} />
             <Campo etiqueta="Repetir contraseña" icono="shield-checkmark" placeholder="Escríbela de nuevo" secreto value={repetir} onChangeText={setRepetir} error={errores.repetir} onSubmitEditing={enviar} />
-            {errores.general ? <Text className="text-peligro font-negrita">{errores.general}</Text> : null}
+            {errores.general ? <Text className="text-peligro dark:text-noche-peligro font-negrita">{errores.general}</Text> : null}
             <BotonDegradado texto="Crear cuenta y entrar" icono="person-add-outline" onPress={enviar} cargando={enviando} />
             <View className="items-center">
-              <Text className="text-gris text-[12.5px] text-center">La cuenta y los datos quedan solo en este teléfono. Haz respaldos desde Ajustes.</Text>
+              <Text className="text-gris dark:text-noche-gris text-[12.5px] text-center">La cuenta y los datos quedan solo en este teléfono. Haz respaldos desde Ajustes.</Text>
             </View>
           </Hoja>
         </Aparece>

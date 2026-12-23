@@ -25,7 +25,7 @@ import { borrarCuadrilla, guardarCuadrilla, listarCuadrillas, listarObras, type 
 import { hoyISO } from '../src/lib/format';
 import { validarNombre } from '../src/lib/validacion';
 import { imagenes } from '../src/ui/imagenes';
-import { espacios, fuentes, neutros } from '../src/ui/tokens';
+import { espacios } from '../src/ui/tokens';
 
 type Formulario = { id: number | null; nombre: string; obra: number | 0 };
 
@@ -120,7 +120,7 @@ export default function Cuadrillas() {
           <Aparece indice={1} style={{ gap: espacios.m }}>
             <TituloSeccion titulo="¿Cómo se arma una cuadrilla?" />
             <Hoja relleno={espacios.l}>
-              <Text style={{ color: neutros.gris, fontFamily: fuentes.media, lineHeight: 20 }}>
+              <Text className="font-media leading-[20px] text-gris dark:text-noche-gris">
                 Crea la cuadrilla y después, en Personal, edita a cada trabajador y elige su cuadrilla. En Asistencia, la cuadrilla se marca con una sola foto.
               </Text>
             </Hoja>
@@ -133,7 +133,7 @@ export default function Cuadrillas() {
         {form ? (
           <View style={{ gap: espacios.l, paddingTop: espacios.m }}>
             <Campo etiqueta="Nombre" icono="people" placeholder="Ej.: Estructura" value={form.nombre} onChangeText={(t) => setForm({ ...form, nombre: t })} error={error} autoCapitalize="sentences" />
-            <Text style={{ fontFamily: fuentes.negrita, color: neutros.tinta, marginLeft: 4 }}>Obra</Text>
+            <Text className="font-negrita text-tinta dark:text-noche-tinta ml-[4px]">Obra</Text>
             <Chips opciones={[{ valor: 0, texto: 'Sin obra' }, ...obras.map((o) => ({ valor: o.id, texto: o.nombre, icono: 'business' as const }))]} valor={form.obra} onCambiar={(v) => setForm({ ...form, obra: v })} etiqueta="Obra" />
             <BotonDegradado texto={form.id == null ? 'Crear cuadrilla' : 'Guardar cambios'} icono="checkmark" onPress={guardar} cargando={guardando} />
             {form.id != null ? <BotonDegradado texto="Borrar cuadrilla" icono="trash-outline" variante="peligro" onPress={borrar} /> : null}

@@ -6,7 +6,7 @@ import { View } from 'react-native';
 
 import { useSesion } from '../src/auth';
 import { Text } from '../src/components/Texto';
-import { Acordeon, Aparece, Aviso, BotonDegradado, Campo, Chips, EncabezadoApp, estilosAcordeon, Hoja, HojaApp, IconoMarca, Insignia, OpcionHoja, Grilla, Pantalla, Redes, Separador, TituloSeccion, useDialogos } from '../src/components/ui';
+import { Acordeon, Aparece, Aviso, BotonDegradado, Campo, Chips, EncabezadoApp, Hoja, HojaApp, IconoMarca, Insignia, OpcionHoja, Grilla, Pantalla, Redes, Separador, TituloSeccion, useDialogos } from '../src/components/ui';
 import { cambiarEstadoReporte, crearReporte, ESTADOS_REPORTE, listarReportes, TEMAS_REPORTE, validarReporte, type EstadoReporte, type Reporte } from '../src/db/extras';
 import { fechaCorta } from '../src/lib/fechas';
 import { imagenes } from '../src/ui/imagenes';
@@ -83,7 +83,7 @@ export default function Ayuda() {
           {PREGUNTAS.map((p, i) => (
           <Aparece key={p.pregunta} indice={i}>
             <Acordeon titulo={p.pregunta} icono={p.icono} oscuro={i % 2 === 1} abierto={abierta === i} onAlternar={() => setAbierta(abierta === i ? null : i)}>
-              <Text style={estilosAcordeon.texto}>{p.respuesta}</Text>
+              <Text className="text-[14px] leading-[20px] text-gris dark:text-noche-gris">{p.respuesta}</Text>
             </Acordeon>
           </Aparece>
           ))}
@@ -125,7 +125,7 @@ export default function Ayuda() {
 
       <Aparece indice={5}>
         <Hoja relleno={espacios.xl} style={{ alignItems: 'center', gap: espacios.m }}>
-          <Text className="text-[17px] font-extra text-tinta">Síguenos y escríbenos</Text>
+          <Text className="text-[17px] font-extra text-tinta dark:text-noche-tinta">Síguenos y escríbenos</Text>
           <Redes />
         </Hoja>
       </Aparece>
@@ -133,7 +133,7 @@ export default function Ayuda() {
       <HojaApp visible={formulario} titulo="Reportar un problema" subtitulo="Queda guardado en este teléfono para el contratista" onCerrar={() => setFormulario(false)}>
         <View style={{ gap: espacios.l, paddingTop: espacios.m }}>
           <View style={{ gap: espacios.s }}>
-            <Text className="text-[14px] font-negrita text-tinta">Tema</Text>
+            <Text className="text-[14px] font-negrita text-tinta dark:text-noche-tinta">Tema</Text>
             <Chips
               opciones={TEMAS_REPORTE.map((t) => ({ valor: t, texto: t }))}
               valor={tema || null}
@@ -143,7 +143,7 @@ export default function Ayuda() {
               }}
               etiqueta="Tema del reporte"
             />
-            {errores.tema ? <Text className="text-[13px] text-peligro">{errores.tema}</Text> : null}
+            {errores.tema ? <Text className="text-[13px] text-peligro dark:text-noche-peligro">{errores.tema}</Text> : null}
           </View>
           <Campo
             etiqueta="¿Qué pasó?"
@@ -180,10 +180,10 @@ function Encabezado({ icono, titulo, subtitulo }: { icono: Icono; titulo: string
     <View className="flex-row items-center gap-[12px]">
       <IconoMarca icono={icono} tamano={46} />
       <View style={{ flex: 1 }}>
-        <Text accessibilityRole="header" className="text-[20px] font-extra text-tinta">
+        <Text accessibilityRole="header" className="text-[20px] font-extra text-tinta dark:text-noche-tinta">
           {titulo}
         </Text>
-        <Text className="text-[13.5px] text-gris">{subtitulo}</Text>
+        <Text className="text-[13.5px] text-gris dark:text-noche-gris">{subtitulo}</Text>
       </View>
     </View>
   );

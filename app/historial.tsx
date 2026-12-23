@@ -106,7 +106,7 @@ export default function Historial() {
           onCambiar={setFiltro}
           etiqueta="Filtrar movimientos"
         />
-        <Text className="text-[13px] text-gris ml-[4px]">
+        <Text className="text-[13px] text-gris dark:text-noche-gris ml-[4px]">
           {lista ? `${lista.length} movimientos · ` : ''}
           {ORDENES[orden]}
         </Text>
@@ -125,7 +125,7 @@ export default function Historial() {
       ) : (
         grupos.map((g, gi) => (
           <Aparece key={g.fecha || 'todos'} indice={Math.min(gi + 1, 6)} style={{ gap: espacios.s }}>
-            {g.fecha ? <Text className="text-[13px] font-extra text-gris uppercase tracking-[0.6px] ml-[4px]">{tituloFecha(g.fecha, hoy)}</Text> : null}
+            {g.fecha ? <Text className="text-[13px] font-extra text-gris dark:text-noche-gris uppercase tracking-[0.6px] ml-[4px]">{tituloFecha(g.fecha, hoy)}</Text> : null}
             <ListaHojas>
               {g.items.map((m, i) => (
                 <View key={m.clave}>
@@ -141,7 +141,7 @@ export default function Historial() {
                       m.tipo === 'asistencia' ? (
                         <Insignia texto={ESTADOS[m.estado ?? '']?.texto ?? m.estado ?? ''} tono={ESTADOS[m.estado ?? '']?.tono ?? 'neutro'} />
                       ) : (
-                        <Text className="text-[15px] font-extra text-tinta" style={m.tipo === 'descuento' && { color: colores.peligro }}>−{formatearMonto(m.monto ?? 0)}</Text>
+                        <Text className="text-[15px] font-extra text-tinta dark:text-noche-tinta" style={m.tipo === 'descuento' && { color: colores.peligro }}>−{formatearMonto(m.monto ?? 0)}</Text>
                       )
                     }
                     onPress={() => router.push(`/ficha/${m.trabajador_id}`)}

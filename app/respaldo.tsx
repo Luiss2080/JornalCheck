@@ -64,7 +64,7 @@ export default function Respaldo() {
       <Aparece>
         <Hoja relleno={espacios.xl} style={{ gap: espacios.m, alignItems: 'stretch' }}>
           <Image source={imagenes.ilustraciones.respaldo} style={estilos.imagen} resizeMode="contain" accessibilityIgnoresInvertColors />
-          <Text className="text-gris text-[14px] leading-[20px] text-center">Los datos viven solo en este teléfono. Guarda un respaldo cada semana, después de cerrar la planilla.</Text>
+          <Text className="text-gris dark:text-noche-gris text-[14px] leading-[20px] text-center">Los datos viven solo en este teléfono. Guarda un respaldo cada semana, después de cerrar la planilla.</Text>
           <BotonDegradado texto="Guardar respaldo" icono="cloud-download-outline" onPress={exportar} cargando={trabajando === 'exportar'} />
           <BotonDegradado texto="Restaurar desde archivo" icono="cloud-upload-outline" variante="contorno" onPress={importar} cargando={trabajando === 'importar'} />
         </Hoja>

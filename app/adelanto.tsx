@@ -123,7 +123,7 @@ export default function NuevoAdelanto() {
               }}
               etiqueta="Tipo de movimiento"
             />
-            <Text className="text-gris text-[13px]">{tipo === 'adelanto' ? 'Dinero entregado al trabajador: firma obligatoria.' : 'Daño, pérdida o multa acordada: no lleva firma, pero sí el motivo.'}</Text>
+            <Text className="text-gris dark:text-noche-gris text-[13px]">{tipo === 'adelanto' ? 'Dinero entregado al trabajador: firma obligatoria.' : 'Daño, pérdida o multa acordada: no lleva firma, pero sí el motivo.'}</Text>
           </Hoja>
         </Aparece>
 
@@ -142,9 +142,9 @@ export default function NuevoAdelanto() {
                       <OpcionHoja icono="person" imagen={imagenOficio(t.oficio)} texto={t.nombre} detalle={nombreOficio(t.oficio)} onPress={() => elegir(t.id)} />
                     </View>
                   ))}
-                  {filtrados.length === 0 ? <Text className="text-gris text-[13px]">Nadie coincide con «{busqueda}».</Text> : null}
+                  {filtrados.length === 0 ? <Text className="text-gris dark:text-noche-gris text-[13px]">Nadie coincide con «{busqueda}».</Text> : null}
                 </View>
-                {errores.trabajador ? <Text className="text-peligro font-negrita text-[12.5px] ml-[12px]">{errores.trabajador}</Text> : null}
+                {errores.trabajador ? <Text className="text-peligro dark:text-noche-peligro font-negrita text-[12.5px] ml-[12px]">{errores.trabajador}</Text> : null}
               </>
             )}
           </Hoja>

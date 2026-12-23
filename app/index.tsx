@@ -17,6 +17,7 @@ import { colores } from '../src/theme';
 import { ESTADOS } from '../src/ui/estados';
 import { imagenes, imagenOficio } from '../src/ui/imagenes';
 import { espacios } from '../src/ui/tokens';
+import { useTema } from '../src/ui/tema';
 
 type Pendiente = { id: number; nombre: string; obra: string | null; miembros: number; marcados: number };
 type Ultima = { id: number; nombre: string; fecha: string; hora: string | null; estado: string; foto_uri: string | null; sin_ubicacion: number };
@@ -46,6 +47,7 @@ export default function Inicio() {
   const [error, setError] = useState(false);
   const [refrescando, setRefrescando] = useState(false);
 
+  const yo = usuario?.id;
   const cargar = useCallback(async () => {
     setError(false);
     try {
@@ -79,7 +81,7 @@ export default function Inicio() {
       ]);
       const tipos = tiposVisibles(preferencias.avisosApagados, puede('ver_planilla'));
       await generarAvisos(db, { contratista: puede('ver_planilla') });
-      const [avisos, favoritos] = await Promise.all([contarNoLeidos(db, tipos, usuario?.id), listarFavoritos(db)]);
+      const [avisos, favoritos] = await Promise.all([contarNoLeidos(db, tipos, yo), listarFavoritos(db)]);
       const aPagar = cerrada ? cerrada.planilla.total : (await calcularPlanilla(db, desde, hasta)).reduce((s, f) => s + f.neto, 0);
       const porDia = INICIALES.map((_, i) => filasDia.find((f) => f.fecha === sumarDias(desde, i))?.n ?? 0);
       setDatos({
@@ -101,7 +103,7 @@ export default function Inicio() {
       console.error(e);
       setError(true);
     }
-  }, [db, preferencias.avisosApagados, puede, usuario?.id]);
+  }, [db, preferencias.avisosApagados, puede, yo]);
 
   useFocusEffect(
     useCallback(() => {
@@ -184,17 +186,17 @@ export default function Inicio() {
               <View className="flex-row items-center gap-[12px]">
                 <Image source={imagenes.logo} style={estilos.logo} accessibilityIgnoresInvertColors />
                 <View style={{ flex: 1 }}>
-                  <Text className="text-[19px] font-extra text-tinta" numberOfLines={1}>
+                  <Text className="text-[19px] font-extra text-tinta dark:text-noche-tinta" numberOfLines={1}>
                     {datos.empresa}
                   </Text>
-                  <Text className="text-[14px] text-gris">{contratista ? (datos.cerrada ? 'Planilla cerrada esta semana' : 'A pagar esta semana') : 'Asistencia de hoy'}</Text>
+                  <Text className="text-[14px] text-gris dark:text-noche-gris">{contratista ? (datos.cerrada ? 'Planilla cerrada esta semana' : 'A pagar esta semana') : 'Asistencia de hoy'}</Text>
                 </View>
               </View>
               {contratista ? (
-                <Contador valor={datos.aPagar} formato={formatearMonto} decimales={2} className="text-[42px] font-extra text-tinta -tracking-[1px]" adjustsFontSizeToFit numberOfLines={1} />
+                <Contador valor={datos.aPagar} formato={formatearMonto} decimales={2} className="text-[42px] font-extra text-tinta dark:text-noche-tinta -tracking-[1px]" adjustsFontSizeToFit numberOfLines={1} />
               ) : (
-                <Text className="text-[42px] font-extra text-tinta -tracking-[1px]" adjustsFontSizeToFit numberOfLines={1}>
-                  <Contador valor={datos.marcadosHoy} className="text-[42px] font-extra text-tinta -tracking-[1px]" /> de {datos.trabajadores}
+                <Text className="text-[42px] font-extra text-tinta dark:text-noche-tinta -tracking-[1px]" adjustsFontSizeToFit numberOfLines={1}>
+                  <Contador valor={datos.marcadosHoy} className="text-[42px] font-extra text-tinta dark:text-noche-tinta -tracking-[1px]" /> de {datos.trabajadores}
                 </Text>
               )}
               <View className="flex-row gap-[8px]">
@@ -221,7 +223,7 @@ export default function Inicio() {
             )}
           </Aparece>
 
-          <Aparece indice={2} className="flex-row justify-between bg-white rounded-tarjeta py-[12px] px-[8px]" style={estilos.atajos}>
+          <Aparece indice={2} className="flex-row justify-between bg-white dark:bg-noche-superficie rounded-tarjeta py-[12px] px-[8px]" style={estilos.atajos}>
             <Atajo icono="stats-chart" texto="Estadísticas" onPress={() => router.push('/estadisticas')} />
             <Atajo icono="time" texto="Historial" onPress={() => router.push('/historial')} />
             <Atajo icono="star" texto="Favoritos" onPress={() => router.push('/favoritos')} />
@@ -233,11 +235,11 @@ export default function Inicio() {
               <TituloSeccion titulo="Favoritos" subtitulo="Toca para ver la ficha" accion="Ver todos" onAccion={() => router.push('/favoritos')} />
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: espacios.m, paddingVertical: 4, paddingHorizontal: 2 }}>
                 {datos.favoritos.map((f) => (
-                  <Pulsa key={f.id} accessibilityLabel={`${f.nombre}, ver ficha`} onPress={() => router.push(`/ficha/${f.id}`)} className="w-[84px] items-center gap-[6px] bg-white rounded-[20px] py-[12px]" style={estilos.favorito}>
-                    <View className="w-[52px] h-[52px] rounded-[26px] bg-crema items-center justify-center overflow-hidden">
+                  <Pulsa key={f.id} accessibilityLabel={`${f.nombre}, ver ficha`} onPress={() => router.push(`/ficha/${f.id}`)} className="w-[84px] items-center gap-[6px] bg-white dark:bg-noche-superficie rounded-[20px] py-[12px]" style={estilos.favorito}>
+                    <View className="w-[52px] h-[52px] rounded-[26px] bg-crema dark:bg-noche-crema items-center justify-center overflow-hidden">
                       <Image source={imagenOficio(f.oficio)} style={{ width: 44, height: 44 }} accessibilityIgnoresInvertColors />
                     </View>
-                    <Text className="text-[13px] font-extra text-tinta max-w-[76px]" numberOfLines={1}>
+                    <Text className="text-[13px] font-extra text-tinta dark:text-noche-tinta max-w-[76px]" numberOfLines={1}>
                       {f.nombre.split(' ')[0]}
                     </Text>
                   </Pulsa>
@@ -276,8 +278,8 @@ export default function Inicio() {
             <View className="flex-row items-center gap-[12px]">
               <IconoMarca icono="pulse" tamano={46} />
               <View style={{ flex: 1 }}>
-                <Text className="text-[20px] font-extra text-tinta">Tu actividad</Text>
-                <Text className="text-[13.5px] text-gris">Cómo va tu cuadrilla esta semana</Text>
+                <Text className="text-[20px] font-extra text-tinta dark:text-noche-tinta">Tu actividad</Text>
+                <Text className="text-[13.5px] text-gris dark:text-noche-gris">Cómo va tu cuadrilla esta semana</Text>
               </View>
             </View>
             <Hoja relleno={espacios.l} curva>
@@ -285,7 +287,7 @@ export default function Inicio() {
                 <Estadistica icono="calendar" valor={formatearDias(datos.dias)} etiqueta="jornales" />
                 <Estadistica icono="today" valor={String(datos.presentes)} etiqueta="presentes hoy" oscuro />
               </View>
-              <View className="h-[1px] bg-linea my-[12px]" />
+              <View className="h-[1px] bg-linea dark:bg-noche-linea my-[12px]" />
               <View className="flex-row gap-[12px]">
                 <Estadistica icono="people" valor={String(datos.trabajadores)} etiqueta="trabajadores" oscuro />
                 <Estadistica icono="cash" valor={formatearMonto(datos.adelantos)} etiqueta="adelantado" />
@@ -337,14 +339,15 @@ export default function Inicio() {
 }
 
 function DatoChip({ icono, etiqueta, valor }: { icono: keyof typeof Ionicons.glyphMap; etiqueta: string; valor: string }) {
+  const { c } = useTema();
   return (
-    <View className="flex-1 flex-row items-center gap-[8px] bg-fondo-claro rounded-pildora py-[10px] px-[14px]" accessible accessibilityLabel={`${etiqueta}: ${valor}`}>
-      <Ionicons name={icono} size={20} color={colores.secundario} />
+    <View className="flex-1 flex-row items-center gap-[8px] bg-fondo-claro dark:bg-noche-fondo rounded-pildora py-[10px] px-[14px]" accessible accessibilityLabel={`${etiqueta}: ${valor}`}>
+      <Ionicons name={icono} size={20} color={c.marca} />
       <View style={{ flexShrink: 1 }}>
-        <Text className="text-[12px] text-gris" numberOfLines={1}>
+        <Text className="text-[12px] text-gris dark:text-noche-gris" numberOfLines={1}>
           {etiqueta}
         </Text>
-        <Text className="text-[14.5px] font-extra text-tinta" numberOfLines={1}>
+        <Text className="text-[14.5px] font-extra text-tinta dark:text-noche-tinta" numberOfLines={1}>
           {valor}
         </Text>
       </View>
@@ -357,10 +360,10 @@ function Estadistica({ icono, valor, etiqueta, oscuro }: { icono: keyof typeof I
     <View className="flex-1 flex-row items-center gap-[12px]" accessible accessibilityLabel={`${valor} ${etiqueta}`}>
       <IconoMarca icono={icono} tamano={44} variante={oscuro ? 'oscuro' : 'marca'} />
       <View style={{ flexShrink: 1 }}>
-        <Text className="text-[20px] font-extra text-tinta" numberOfLines={1} adjustsFontSizeToFit>
+        <Text className="text-[20px] font-extra text-tinta dark:text-noche-tinta" numberOfLines={1} adjustsFontSizeToFit>
           {valor}
         </Text>
-        <Text className="text-[13px] text-gris" numberOfLines={1}>
+        <Text className="text-[13px] text-gris dark:text-noche-gris" numberOfLines={1}>
           {etiqueta}
         </Text>
       </View>
@@ -372,7 +375,7 @@ function Atajo({ icono, texto, onPress }: { icono: keyof typeof Ionicons.glyphMa
   return (
     <Pulsa accessibilityLabel={texto} onPress={onPress} className="flex-1 items-center gap-[6px]">
       <IconoMarca icono={icono} tamano={42} variante="suave" />
-      <Text className="text-[12.5px] font-negrita text-tinta" numberOfLines={1}>
+      <Text className="text-[12.5px] font-negrita text-tinta dark:text-noche-tinta" numberOfLines={1}>
         {texto}
       </Text>
     </Pulsa>

@@ -19,7 +19,8 @@ import { obtenerUbicacion, type Ubicacion } from '../src/lib/ubicacion';
 import { colores } from '../src/theme';
 import { ESTADOS, nombreOficio } from '../src/ui/estados';
 import { imagenes, imagenOficio } from '../src/ui/imagenes';
-import { espacios, neutros, radios } from '../src/ui/tokens';
+import { useTema } from '../src/ui/tema';
+import { espacios, radios } from '../src/ui/tokens';
 
 type Borrador = Record<number, { estado: string; horas: number }>;
 type Filtro = number | 'todas' | 'sin';
@@ -31,6 +32,7 @@ const OPCIONES_ESTADO = [
 ] as const;
 
 export default function Asistencia() {
+  const { c } = useTema();
   const db = useSQLiteContext();
   const { usuario, puede } = useSesion();
   const { avisar, confirmar, opciones } = useDialogos();
@@ -259,17 +261,17 @@ export default function Asistencia() {
             onSiguiente={() => setFecha((f) => sumarDias(f, 1))}
             sinSiguiente={fecha >= hoy}
           />
-          <Text className="text-[13px] font-negrita text-tinta ml-[4px]">Cuadrilla</Text>
+          <Text className="text-[13px] font-negrita text-tinta dark:text-noche-tinta ml-[4px]">Cuadrilla</Text>
           <Chips opciones={chipsCuadrilla} valor={filtro} onCambiar={setFiltro} etiqueta="Filtrar por cuadrilla" />
           {!cuadrillaActual?.obra_id && obras.length > 1 ? (
             <>
-              <Text className="text-[13px] font-negrita text-tinta ml-[4px]">Obra</Text>
+              <Text className="text-[13px] font-negrita text-tinta dark:text-noche-tinta ml-[4px]">Obra</Text>
               <Chips opciones={obras.map((o) => ({ valor: o.id, texto: o.nombre, icono: 'business' as const }))} valor={obraElegida} onCambiar={setObraElegida} etiqueta="Obra" />
             </>
           ) : (
             <View className="flex-row items-center gap-[6px] ml-[4px]">
-              <Ionicons name="business" size={16} color={colores.secundario} />
-              <Text className="font-negrita text-gris">{obras.find((o) => o.id === obraId)?.nombre ?? 'Sin obra'}</Text>
+              <Ionicons name="business" size={16} color={c.marca} />
+              <Text className="font-negrita text-gris dark:text-noche-gris">{obras.find((o) => o.id === obraId)?.nombre ?? 'Sin obra'}</Text>
             </View>
           )}
         </Hoja>
@@ -290,50 +292,50 @@ export default function Asistencia() {
                 </Pressable>
               </View>
             ) : sinFoto ? (
-              <View className="flex-row items-center gap-[8px] bg-crema rounded-campo p-[12px]">
-                <Ionicons name="eye-off-outline" size={20} color={colores.secundario} />
-                <Text className="flex-1 text-secundario font-negrita text-[13px]">Se marcará sin foto (cámara no disponible). Quedará señalado.</Text>
+              <View className="flex-row items-center gap-[8px] bg-crema dark:bg-noche-crema rounded-campo p-[12px]">
+                <Ionicons name="eye-off-outline" size={20} color={c.marca} />
+                <Text className="flex-1 text-secundario dark:text-noche-marca font-negrita text-[13px]">Se marcará sin foto (cámara no disponible). Quedará señalado.</Text>
                 <Pressable accessibilityRole="button" onPress={() => setSinFoto(false)} hitSlop={8}>
-                  <Text className="text-secundario font-extra text-[14px]">Usar cámara</Text>
+                  <Text className="text-secundario dark:text-noche-marca font-extra text-[14px]">Usar cámara</Text>
                 </Pressable>
               </View>
             ) : (
-              <Pressable accessibilityRole="button" accessibilityLabel="Tomar foto de la cuadrilla" onPress={() => setCamara(true)} className="border-[1.5px] border-dashed border-claro rounded-boton bg-[#FFFBEB] p-[12px] items-center gap-[8px]" style={error && !foto ? { borderColor: colores.peligro } : null}>
+              <Pressable accessibilityRole="button" accessibilityLabel="Tomar foto de la cuadrilla" onPress={() => setCamara(true)} className="border-[1.5px] border-dashed border-claro rounded-boton bg-[#FFFBEB] dark:bg-noche-crema p-[12px] items-center gap-[8px]" style={error && !foto ? { borderColor: colores.peligro } : null}>
                 <Image source={imagenes.ilustraciones.marcadoCamara} style={estilos.ilustracion} resizeMode="contain" accessibilityIgnoresInvertColors />
                 <View className="flex-row items-center gap-[8px]">
-                  <Ionicons name="camera" size={20} color={colores.secundario} />
-                  <Text className="font-extra text-secundario text-[15px]">Tomar foto de la cuadrilla</Text>
+                  <Ionicons name="camera" size={20} color={c.marca} />
+                  <Text className="font-extra text-secundario dark:text-noche-marca text-[15px]">Tomar foto de la cuadrilla</Text>
                 </View>
               </Pressable>
             )}
             <View className="flex-row items-center gap-[12px]">
-              <View className="w-[36px] h-[36px] rounded-boton bg-crema items-center justify-center" style={ubicacion.estado === 'ok' ? { backgroundColor: '#DCFCE7' } : null}>
+              <View className="w-[36px] h-[36px] rounded-boton bg-crema dark:bg-noche-crema items-center justify-center" style={ubicacion.estado === 'ok' ? { backgroundColor: '#DCFCE7' } : null}>
                 <Ionicons name={ubicacion.estado === 'ok' ? 'location' : 'location-outline'} size={18} color={ubicacion.estado === 'ok' ? colores.exito : colores.secundario} />
               </View>
               <View style={{ flex: 1 }}>
-                <Text className="font-extra text-tinta text-[14px]">
+                <Text className="font-extra text-tinta dark:text-noche-tinta text-[14px]">
                   {ubicacion.estado === 'buscando' ? 'Buscando ubicación…' : ubicacion.estado === 'ok' ? 'Ubicación lista' : ubicacion.estado === 'denegada' ? 'Sin permiso de ubicación' : 'Sin ubicación'}
                 </Text>
-                <Text className="text-gris text-[12.5px]">
+                <Text className="text-gris dark:text-noche-gris text-[12.5px]">
                   {ubicacion.estado === 'ok' ? textoUbicacion(ubicacion.lat, ubicacion.lon, ubicacion.precision) : ubicacion.estado === 'buscando' ? 'Esperando al GPS' : MENSAJE_SIN_UBICACION}
                 </Text>
               </View>
               {ubicacion.estado !== 'ok' && ubicacion.estado !== 'buscando' ? (
                 <Pressable accessibilityRole="button" onPress={() => void buscarUbicacion()} hitSlop={8}>
-                  <Text className="text-secundario font-extra text-[14px]">Reintentar</Text>
+                  <Text className="text-secundario dark:text-noche-marca font-extra text-[14px]">Reintentar</Text>
                 </Pressable>
               ) : null}
             </View>
             <View className="flex-row items-center gap-[12px]">
-              <View className="w-[36px] h-[36px] rounded-boton bg-crema items-center justify-center">
-                <Ionicons name="time-outline" size={18} color={colores.secundario} />
+              <View className="w-[36px] h-[36px] rounded-boton bg-crema dark:bg-noche-crema items-center justify-center">
+                <Ionicons name="time-outline" size={18} color={c.marca} />
               </View>
-              <Text className="font-extra text-tinta text-[14px]" style={{ flex: 1 }}>Hora de la marca: {horaActual()}</Text>
+              <Text className="font-extra text-tinta dark:text-noche-tinta text-[14px]" style={{ flex: 1 }}>Hora de la marca: {horaActual()}</Text>
             </View>
             {error ? (
-              <View className="flex-row items-center gap-[6px] bg-peligro-claro rounded-campo p-[10px]" accessibilityLiveRegion="polite">
+              <View className="flex-row items-center gap-[6px] bg-peligro-claro dark:bg-noche-peligro-claro rounded-campo p-[10px]" accessibilityLiveRegion="polite">
                 <Ionicons name="alert-circle" size={16} color={colores.peligro} />
-                <Text className="flex-1 text-peligro font-negrita text-[13px]">{error}</Text>
+                <Text className="flex-1 text-peligro dark:text-noche-peligro font-negrita text-[13px]">{error}</Text>
               </View>
             ) : null}
           </Hoja>
@@ -360,21 +362,21 @@ export default function Asistencia() {
                   {i > 0 ? <Separador /> : null}
                   <View className="py-[12px] gap-[8px]">
                     <View className="flex-row items-center gap-[12px]">
-                      <View className="w-[46px] h-[46px] rounded-icono bg-crema items-center justify-center">
+                      <View className="w-[46px] h-[46px] rounded-icono bg-crema dark:bg-noche-crema items-center justify-center">
                         <Image source={imagenOficio(t.oficio)} style={estilos.avatarImagen} accessibilityIgnoresInvertColors />
                       </View>
                       <View style={{ flex: 1 }}>
-                        <Text className="text-[15.5px] font-extra text-tinta" numberOfLines={1}>
+                        <Text className="text-[15.5px] font-extra text-tinta dark:text-noche-tinta" numberOfLines={1}>
                           {t.nombre}
                         </Text>
-                        <Text className="text-[12.5px] text-gris" numberOfLines={1}>
+                        <Text className="text-[12.5px] text-gris dark:text-noche-gris" numberOfLines={1}>
                           {nombreOficio(t.oficio)} · Bs {t.jornal_diario}/día
                         </Text>
                       </View>
                       {marca ? (
                         <Pressable accessibilityRole="button" accessibilityLabel={`${t.nombre}: ${ESTADOS[marca.estado]?.texto}. Ya marcado`} onPress={() => corregir(t, marca)} className="items-end gap-[3px]">
                           <Insignia texto={ESTADOS[marca.estado]?.texto ?? marca.estado} tono={ESTADOS[marca.estado]?.tono ?? 'neutro'} icono="lock-closed" />
-                          <Text className="text-[11.5px] text-gris">
+                          <Text className="text-[11.5px] text-gris dark:text-noche-gris">
                             {marca.hora ?? 'Manual'}
                             {marca.horas > HORAS_JORNADA ? ` · +${marca.horas - HORAS_JORNADA} h` : ''}
                             {marca.corregida ? ' · corregida' : ''}
@@ -394,24 +396,24 @@ export default function Asistencia() {
                                 accessibilityLabel={`${t.nombre}: ${o.texto}`}
                                 accessibilityState={{ selected: activo }}
                                 onPress={() => poner(t.id, o.valor)}
-                                className="flex-1 min-h-[42px] rounded-pildora border-[1.5px] border-linea bg-fondo-claro items-center justify-center" style={activo && { backgroundColor: o.color, borderColor: o.color }}
+                                className="flex-1 min-h-[42px] rounded-pildora border-[1.5px] border-linea dark:border-noche-linea bg-fondo-claro dark:bg-noche-fondo items-center justify-center" style={activo && { backgroundColor: o.color, borderColor: o.color }}
                               >
-                                <Text className="font-extra text-gris text-[13px]" style={activo && { color: colores.blanco }}>{o.texto}</Text>
+                                <Text className="font-extra text-gris dark:text-noche-gris text-[13px]" style={activo && { color: colores.blanco }}>{o.texto}</Text>
                               </Pressable>
                             );
                           })}
                         </View>
                         {b.estado === 'presente' ? (
                           <View className="flex-row items-center justify-between">
-                            <Text className="text-tinta font-negrita">
-                              {b.horas} h{extra > 0 ? <Text className="text-secundario font-extra">{`  +${extra} h extra`}</Text> : null}
+                            <Text className="text-tinta dark:text-noche-tinta font-negrita">
+                              {b.horas} h{extra > 0 ? <Text className="text-secundario dark:text-noche-marca font-extra">{`  +${extra} h extra`}</Text> : null}
                             </Text>
                             <View className="flex-row gap-[8px]">
-                              <Pressable accessibilityRole="button" accessibilityLabel={`Menos horas para ${t.nombre}`} onPress={() => horas(t.id, -1)} className="w-[44px] h-[38px] rounded-pildora bg-crema items-center justify-center">
-                                <Ionicons name="remove" size={20} color={colores.secundario} />
+                              <Pressable accessibilityRole="button" accessibilityLabel={`Menos horas para ${t.nombre}`} onPress={() => horas(t.id, -1)} hitSlop={4} className="w-[44px] h-[38px] rounded-pildora bg-crema dark:bg-noche-crema items-center justify-center">
+                                <Ionicons name="remove" size={20} color={c.marca} />
                               </Pressable>
-                              <Pressable accessibilityRole="button" accessibilityLabel={`Más horas para ${t.nombre}`} onPress={() => horas(t.id, 1)} className="w-[44px] h-[38px] rounded-pildora bg-crema items-center justify-center">
-                                <Ionicons name="add" size={20} color={colores.secundario} />
+                              <Pressable accessibilityRole="button" accessibilityLabel={`Más horas para ${t.nombre}`} onPress={() => horas(t.id, 1)} hitSlop={4} className="w-[44px] h-[38px] rounded-pildora bg-crema dark:bg-noche-crema items-center justify-center">
+                                <Ionicons name="add" size={20} color={c.marca} />
                               </Pressable>
                             </View>
                           </View>
@@ -447,6 +449,6 @@ export default function Asistencia() {
 
 const estilos = StyleSheet.create({
   ilustracion: { width: '100%', height: 130 },
-  foto: { width: '100%', height: 200, borderRadius: radios.boton, backgroundColor: neutros.fondoClaro },
+  foto: { width: '100%', height: 200, borderRadius: radios.boton, backgroundColor: 'rgba(148,163,184,0.18)' },
   avatarImagen: { width: 40, height: 40 },
 });

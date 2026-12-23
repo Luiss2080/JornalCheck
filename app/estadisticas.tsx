@@ -113,7 +113,7 @@ export default function Estadisticas() {
                 <Dato icono="checkmark-done" valor={presentes + medios / 2} formato={formatearDias} etiqueta="jornales" />
                 <Dato icono="pie-chart" valor={porcentaje(presentes + medios / 2, marcas)} formato={(n) => `${n} %`} etiqueta="asistencia" oscuro />
               </View>
-              <View className="h-[1px] bg-linea my-[12px]" />
+              <View className="h-[1px] bg-linea dark:bg-noche-linea my-[12px]" />
               <View className="flex-row gap-[12px]">
                 <Dato icono="time" valor={horasExtra} formato={(n) => `${n} h`} etiqueta="horas extra" oscuro />
                 {verCostos ? <Dato icono="cash" valor={Math.round(costo)} formato={(n) => formatearMonto(n).replace(/,00$/, '')} etiqueta="mano de obra" /> : <Dato icono="close-circle" valor={faltas} etiqueta="faltas" />}
@@ -138,7 +138,7 @@ export default function Estadisticas() {
             <Seccion indice={3} icono="business" titulo="Costo por obra" subtitulo="Jornales y horas extra">
               <Hoja relleno={espacios.l}>
                 {datos.obras.length === 0 ? (
-                  <Text className="text-[14px] text-gris text-center">Sin marcas en el período.</Text>
+                  <Text className="text-[14px] text-gris dark:text-noche-gris text-center">Sin marcas en el período.</Text>
                 ) : (
                   <Dona
                     centro={formatearMonto(Math.round(costo)).replace(/,00$/, '')}
@@ -162,7 +162,7 @@ export default function Estadisticas() {
           <Seccion indice={5} icono="trophy" titulo="Más jornales" subtitulo="Quién trabajó más días">
             <Hoja relleno={espacios.l} style={{ gap: espacios.l }}>
               {datos.top.length === 0 ? (
-                <Text className="text-[14px] text-gris text-center">Sin marcas en el período.</Text>
+                <Text className="text-[14px] text-gris dark:text-noche-gris text-center">Sin marcas en el período.</Text>
               ) : (
                 datos.top.map((t) => <BarraProgreso key={t.id} etiqueta={t.nombre} texto={`${formatearDias(t.dias)} jornales`} fraccion={t.dias / Math.max(1, datos.top[0].dias)} />)
               )}
@@ -180,10 +180,10 @@ function Seccion({ indice, icono, titulo, subtitulo, children }: { indice: numbe
       <View className="flex-row items-center gap-[12px]">
         <IconoMarca icono={icono} tamano={46} />
         <View style={{ flex: 1 }}>
-          <Text accessibilityRole="header" className="text-[20px] font-extra text-tinta">
+          <Text accessibilityRole="header" className="text-[20px] font-extra text-tinta dark:text-noche-tinta">
             {titulo}
           </Text>
-          <Text className="text-[13.5px] text-gris">{subtitulo}</Text>
+          <Text className="text-[13.5px] text-gris dark:text-noche-gris">{subtitulo}</Text>
         </View>
       </View>
       {children}
@@ -196,8 +196,8 @@ function Dato({ icono, valor, etiqueta, oscuro, formato }: { icono: keyof typeof
     <View className="flex-1 flex-row items-center gap-[12px]">
       <IconoMarca icono={icono} tamano={44} variante={oscuro ? 'oscuro' : 'marca'} />
       <View style={{ flexShrink: 1 }}>
-        <Contador valor={valor} formato={formato} decimales={formato === formatearMonto ? 2 : 1} className="text-[20px] font-extra text-tinta" numberOfLines={1} adjustsFontSizeToFit />
-        <Text className="text-[13px] text-gris">{etiqueta}</Text>
+        <Contador valor={valor} formato={formato} decimales={formato === formatearMonto ? 2 : 1} className="text-[20px] font-extra text-tinta dark:text-noche-tinta" numberOfLines={1} adjustsFontSizeToFit />
+        <Text className="text-[13px] text-gris dark:text-noche-gris">{etiqueta}</Text>
       </View>
     </View>
   );

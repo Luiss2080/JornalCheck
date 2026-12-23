@@ -83,7 +83,7 @@ export default function Favoritos() {
             ))}
           </Grilla>
           <View>
-            <Text className="text-[12.5px] text-gris text-center">Desliza a la izquierda para quitar uno, o tócalo para ver las acciones.</Text>
+            <Text className="text-[12.5px] text-gris dark:text-noche-gris text-center">Desliza a la izquierda para quitar uno, o tócalo para ver las acciones.</Text>
           </View>
         </>
       )}

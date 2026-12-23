@@ -15,12 +15,13 @@ import { csvPlanilla, htmlPlanilla, totalNeto } from '../src/lib/exportar';
 import { fechaCorta, rangoSemana, sumarDias } from '../src/lib/fechas';
 import { formatearMonto, hoyISO } from '../src/lib/format';
 import { formatearDias } from '../src/lib/pago';
-import { colores } from '../src/theme';
 import { imagenes } from '../src/ui/imagenes';
-import { espacios, neutros } from '../src/ui/tokens';
+import { espacios } from '../src/ui/tokens';
+import { useTema } from '../src/ui/tema';
 
 /** Planilla semanal (HU-05): total = jornales + extras − adelantos − arrastre; cerrar, PDF y CSV. */
 export default function Planilla() {
+  const { c } = useTema();
   const db = useSQLiteContext();
   const { usuario } = useSesion();
   const { confirmar, avisar } = useDialogos();
@@ -117,8 +118,8 @@ export default function Planilla() {
           />
           <View className="flex-row items-center gap-[12px]">
             <View style={{ flex: 1 }}>
-              <Text className="text-gris text-[13.5px] font-negrita">Total a pagar</Text>
-              <Text className="text-[38px] font-extra text-tinta" adjustsFontSizeToFit numberOfLines={1}>
+              <Text className="text-gris dark:text-noche-gris text-[13.5px] font-negrita">Total a pagar</Text>
+              <Text className="text-[38px] font-extra text-tinta dark:text-noche-tinta" adjustsFontSizeToFit numberOfLines={1}>
                 {formatearMonto(total)}
               </Text>
             </View>
@@ -130,12 +131,12 @@ export default function Planilla() {
             <Mini etiqueta="Adelantos" valor={`−${formatearMonto(totalDescuentos)}`} />
           </View>
           {cierre ? (
-            <Text className="text-gris text-[12.5px]">
+            <Text className="text-gris dark:text-noche-gris text-[12.5px]">
               Cerrada el {fechaCorta((cierre.cerrada_en ?? desde).slice(0, 10))}
               {cierre.cerrada_por ? ` por ${cierre.cerrada_por}` : ''} · horas extra × {String(cierre.factor ?? factor).replace('.', ',')}. Una semana cerrada no se edita.
             </Text>
           ) : (
-            <Text className="text-gris text-[12.5px]">Horas extra × {String(factor).replace('.', ',')} (se cambia en Ajustes; no altera semanas cerradas).</Text>
+            <Text className="text-gris dark:text-noche-gris text-[12.5px]">Horas extra × {String(factor).replace('.', ',')} (se cambia en Ajustes; no altera semanas cerradas).</Text>
           )}
           {filas && filas.length > 0 ? (
             <View className="flex-row gap-[8px]">
@@ -166,31 +167,31 @@ export default function Planilla() {
                 <View key={f.trabajador_id}>
                   {i > 0 ? <Separador /> : null}
                   <Pressable accessibilityRole="button" accessibilityState={{ expanded: expandida }} accessibilityLabel={`${f.nombre}, a pagar ${formatearMonto(f.neto)}`} onPress={() => setAbierta(expandida ? null : f.trabajador_id)} className="flex-row items-center gap-[12px] py-[12px]">
-                    <View className="w-[42px] h-[42px] rounded-icono bg-crema items-center justify-center">
-                      <Text className="font-extra text-secundario text-[17px]">{f.nombre.charAt(0)}</Text>
+                    <View className="w-[42px] h-[42px] rounded-icono bg-crema dark:bg-noche-crema items-center justify-center">
+                      <Text className="font-extra text-secundario dark:text-noche-marca text-[17px]">{f.nombre.charAt(0)}</Text>
                     </View>
                     <View style={{ flex: 1 }}>
-                      <Text className="font-extra text-tinta text-[15px]" numberOfLines={1}>
+                      <Text className="font-extra text-tinta dark:text-noche-tinta text-[15px]" numberOfLines={1}>
                         {f.nombre}
                       </Text>
-                      <Text className="text-gris text-[12.5px]">
+                      <Text className="text-gris dark:text-noche-gris text-[12.5px]">
                         {formatearDias(f.dias)} días{f.horasExtra ? ` · ${f.horasExtra} h extra` : ''}
                         {f.adelantos ? ` · −${formatearMonto(f.adelantos)}` : ''}
                       </Text>
                     </View>
                     <View style={{ alignItems: 'flex-end' }}>
-                      <Text className="font-extra text-tinta text-[15.5px]">{formatearMonto(f.neto)}</Text>
-                      {f.saldo > 0 ? <Text className="text-[11.5px] text-peligro font-negrita">debe {formatearMonto(f.saldo)}</Text> : null}
+                      <Text className="font-extra text-tinta dark:text-noche-tinta text-[15.5px]">{formatearMonto(f.neto)}</Text>
+                      {f.saldo > 0 ? <Text className="text-[11.5px] text-peligro dark:text-noche-peligro font-negrita">debe {formatearMonto(f.saldo)}</Text> : null}
                     </View>
-                    <Ionicons name={expandida ? 'chevron-up' : 'chevron-down'} size={18} color={neutros.gris} />
+                    <Ionicons name={expandida ? 'chevron-up' : 'chevron-down'} size={18} color={c.gris} />
                   </Pressable>
                   {expandida ? (
-                    <View className="bg-[#FFFBEB] rounded-boton px-[12px] mb-[8px]">
+                    <View className="bg-[#FFFBEB] dark:bg-noche-crema rounded-boton px-[12px] mb-[8px]">
                       <FilaDato etiqueta={`Jornales (${formatearDias(f.dias)} días)`} valor={formatearMonto(f.basico)} />
                       <FilaDato etiqueta={`Horas extra (${f.horasExtra} h)`} valor={`+${formatearMonto(f.extras)}`} />
                       <FilaDato etiqueta="Adelantos y descuentos" valor={`−${formatearMonto(f.adelantos)}`} />
                       <FilaDato etiqueta="Saldo de la semana anterior" valor={`−${formatearMonto(f.arrastre)}`} />
-                      <FilaDato etiqueta="A pagar" valor={formatearMonto(f.neto)} destacado separador={false} color={colores.secundario} />
+                      <FilaDato etiqueta="A pagar" valor={formatearMonto(f.neto)} destacado separador={false} color={c.marca} />
                     </View>
                   ) : null}
                 </View>
@@ -206,9 +207,9 @@ export default function Planilla() {
 
 function Mini({ etiqueta, valor }: { etiqueta: string; valor: string }) {
   return (
-    <View className="flex-1 bg-fondo-claro rounded-boton p-[10px]">
-      <Text className="text-[11.5px] text-gris">{etiqueta}</Text>
-      <Text className="text-[14px] font-extra text-tinta" numberOfLines={1} adjustsFontSizeToFit>
+    <View className="flex-1 bg-fondo-claro dark:bg-noche-fondo rounded-boton p-[10px]">
+      <Text className="text-[11.5px] text-gris dark:text-noche-gris">{etiqueta}</Text>
+      <Text className="text-[14px] font-extra text-tinta dark:text-noche-tinta" numberOfLines={1} adjustsFontSizeToFit>
         {valor}
       </Text>
     </View>

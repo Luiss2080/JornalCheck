@@ -25,16 +25,16 @@ export default function Legal() {
           <Hoja relleno={espacios.l} className="flex-row gap-[12px] items-start">
             <IconoMarca icono={s.icono} tamano={44} variante={i % 2 ? 'oscuro' : 'marca'} />
             <View style={{ flex: 1, gap: 4 }}>
-              <Text accessibilityRole="header" className="text-[16px] font-extra text-tinta">
+              <Text accessibilityRole="header" className="text-[16px] font-extra text-tinta dark:text-noche-tinta">
                 {s.titulo}
               </Text>
-              <Text className="text-[14px] text-gris leading-[20px]">{s.texto}</Text>
+              <Text className="text-[14px] text-gris dark:text-noche-gris leading-[20px]">{s.texto}</Text>
             </View>
           </Hoja>
         </Aparece>
         ))}
       </Grilla>
-      <Text className="text-[12.5px] text-gris text-center">JornalCheck {Constants.expoConfig?.version ?? ''} · Licencia MIT</Text>
+      <Text className="text-[12.5px] text-gris dark:text-noche-gris text-center">JornalCheck {Constants.expoConfig?.version ?? ''} · Licencia MIT</Text>
     </Pantalla>
   );
 }

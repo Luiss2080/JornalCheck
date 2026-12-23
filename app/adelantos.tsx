@@ -11,11 +11,13 @@ import { borrarAdelanto, listarAdelantos, planillaQueContiene, MENSAJE_CERRADA, 
 import { fechaCorta, rangoSemana } from '../src/lib/fechas';
 import { formatearMonto } from '../src/lib/format';
 import { imagenes } from '../src/ui/imagenes';
+import { useTema } from '../src/ui/tema';
 import { espacios } from '../src/ui/tokens';
 
 type Filtro = 'semana' | 'todos' | 'adelanto' | 'descuento';
 
 export default function Adelantos() {
+  const { c } = useTema();
   const db = useSQLiteContext();
   const { puede } = useSesion();
   const { confirmar, avisar } = useDialogos();
@@ -84,8 +86,8 @@ export default function Adelantos() {
         <>
           <Aparece>
             <Hoja relleno={espacios.xl} curva style={{ gap: espacios.m }}>
-              <Text className="text-gris text-[13.5px] font-negrita">Esta semana ({fechaCorta(desde).slice(0, 5)} al {fechaCorta(hasta).slice(0, 5)})</Text>
-              <Text className="text-[36px] font-extra text-tinta">{formatearMonto(totalAdelantos + totalDescuentos)}</Text>
+              <Text className="text-gris dark:text-noche-gris text-[13.5px] font-negrita">Esta semana ({fechaCorta(desde).slice(0, 5)} al {fechaCorta(hasta).slice(0, 5)})</Text>
+              <Text className="text-[36px] font-extra text-tinta dark:text-noche-tinta">{formatearMonto(totalAdelantos + totalDescuentos)}</Text>
               <View className="flex-row flex-wrap gap-[8px]">
                 <Insignia texto={`Adelantos ${formatearMonto(totalAdelantos)}`} tono="marca" icono="create" />
                 <Insignia texto={`Descuentos ${formatearMonto(totalDescuentos)}`} tono="peligro" icono="remove-circle" />
@@ -123,7 +125,7 @@ export default function Adelantos() {
                       icono={a.tipo === 'descuento' ? 'remove-circle' : 'create'}
                       texto={a.nombre}
                       detalle={`${fechaCorta(a.fecha)}${a.nota ? ` · ${a.nota}` : ''}${a.tipo === 'adelanto' ? ' · firmado' : ''}`}
-                      derecha={<Text className="font-extra text-tinta text-[15px]" style={a.tipo === 'descuento' && { color: '#B91C1C' }}>−{formatearMonto(a.monto)}</Text>}
+                      derecha={<Text className="font-extra text-tinta dark:text-noche-tinta text-[15px]" style={a.tipo === 'descuento' && { color: c.peligro }}>−{formatearMonto(a.monto)}</Text>}
                       onPress={() => void abrir(a)}
                     />
                   </View>
@@ -143,7 +145,7 @@ export default function Adelantos() {
             <FilaDato etiqueta="Semana" valor={detalle.cerrada ? 'Cerrada (no se edita)' : 'Abierta'} separador={false} />
             {detalle.tipo === 'adelanto' ? (
               <>
-                <Text className="text-gris text-[13.5px] font-negrita">Firma del trabajador</Text>
+                <Text className="text-gris dark:text-noche-gris text-[13.5px] font-negrita">Firma del trabajador</Text>
                 <VerFirma firma={detalle.firma} alto={130} />
               </>
             ) : null}
