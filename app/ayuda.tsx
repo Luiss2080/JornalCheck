@@ -20,7 +20,7 @@ import {
   IconoMarca,
   Insignia,
   OpcionHoja,
-  Pantalla,
+  Grilla, Pantalla,
   Redes,
   Separador,
   TituloSeccion,
@@ -98,13 +98,15 @@ export default function Ayuda() {
     <Pantalla encabezado={encabezado}>
       <Aparece style={{ gap: espacios.m }}>
         <Encabezado icono="help-circle" titulo="Preguntas frecuentes" subtitulo="Toca una para ver la respuesta" />
-        {PREGUNTAS.map((p, i) => (
+        <Grilla separacion={espacios.m} alinear="inicio">
+          {PREGUNTAS.map((p, i) => (
           <Aparece key={p.pregunta} indice={i}>
             <Acordeon titulo={p.pregunta} icono={p.icono} oscuro={i % 2 === 1} abierto={abierta === i} onAlternar={() => setAbierta(abierta === i ? null : i)}>
               <Text style={estilosAcordeon.texto}>{p.respuesta}</Text>
             </Acordeon>
           </Aparece>
-        ))}
+          ))}
+        </Grilla>
       </Aparece>
 
       <Aparece indice={3} style={{ gap: espacios.m }}>

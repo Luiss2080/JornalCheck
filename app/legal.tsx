@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { Text } from '../src/components/Texto';
-import { Aparece, EncabezadoApp, Hoja, IconoMarca, Pantalla } from '../src/components/ui';
+import { Aparece, EncabezadoApp, Grilla, Hoja, IconoMarca, Pantalla } from '../src/components/ui';
 import { espacios, fuentes, neutros } from '../src/ui/tokens';
 
 const SECCIONES: { icono: 'phone-portrait' | 'camera' | 'people' | 'cloud-download' | 'trash' | 'document-text'; titulo: string; texto: string }[] = [
@@ -19,7 +19,8 @@ export default function Legal() {
   const encabezado = <EncabezadoApp titulo="Términos y privacidad" subtitulo="Qué se guarda y dónde" onAtras={() => router.back()} />;
   return (
     <Pantalla encabezado={encabezado}>
-      {SECCIONES.map((s, i) => (
+      <Grilla>
+        {SECCIONES.map((s, i) => (
         <Aparece key={s.titulo} indice={i}>
           <Hoja relleno={espacios.l} style={estilos.fila}>
             <IconoMarca icono={s.icono} tamano={44} variante={i % 2 ? 'oscuro' : 'marca'} />
@@ -31,7 +32,8 @@ export default function Legal() {
             </View>
           </Hoja>
         </Aparece>
-      ))}
+        ))}
+      </Grilla>
       <Text style={estilos.version}>JornalCheck {Constants.expoConfig?.version ?? ''} · Licencia MIT</Text>
     </Pantalla>
   );
