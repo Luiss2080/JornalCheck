@@ -47,6 +47,20 @@ describe('migraciones', () => {
     expect(tablas).toEqual(expect.arrayContaining(['obras', 'avisos', 'favoritos', 'reportes']));
   });
 
+  it('actualizar desde la versión anterior (v6) no pierde datos y agrega lo nuevo', async () => {
+    const db = base('vieja.db');
+    // Una base que quedó en la v6 con datos cargados.
+    await db.withTransactionAsync(async () => {
+      for (const m of MIGRACIONES.slice(0, 6)) await db.execAsync(m);
+      await db.execAsync("INSERT INTO trabajadores (nombre, jornal_diario) VALUES ('Juan', 150); INSERT INTO avisos (clave, tipo, titulo, mensaje, creado_en, leido) VALUES ('a', 'adelanto', 't', 'm', '2026-12-01', 1); PRAGMA user_version = 6;");
+    });
+    await migrarBaseDeDatos(db);
+    expect(await version(db)).toBe(MIGRACIONES.length);
+    expect(await db.getAllAsync('SELECT nombre, jornal_diario, anonimizado, consentimiento_en FROM trabajadores')).toEqual([{ nombre: 'Juan', jornal_diario: 150, anonimizado: 0, consentimiento_en: null }]);
+    expect(await db.getAllAsync('SELECT clave, leido FROM avisos')).toEqual([{ clave: 'a', leido: 1 }]);
+    expect(await db.getAllAsync("SELECT name FROM sqlite_master WHERE name = 'avisos_usuario'")).toEqual([{ name: 'avisos_usuario' }]);
+  });
+
   it('repetir la migración no hace nada y la base de cuentas llega a su última versión', async () => {
     const db = base('cuentas.db');
     await migrarCuentas(db);
