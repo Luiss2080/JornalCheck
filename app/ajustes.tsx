@@ -83,10 +83,10 @@ export default function Ajustes() {
     if (ok) await salir();
   }
 
-  const encabezado = <EncabezadoApp titulo="Ajustes" subtitulo="Tu cuenta, la empresa y los datos" onAtras={() => (router.canGoBack() ? router.back() : router.replace('/'))} />;
+  const encabezado = <EncabezadoApp titulo="Ajustes" subtitulo="Tu cuenta, la empresa y los datos" />;
 
   return (
-    <Pantalla encabezado={encabezado}>
+    <Pantalla encabezado={encabezado} barra="ajustes">
       <Aparece>
         <Hoja relleno={espacios.xl} style={{ gap: espacios.m }}>
           <View style={estilos.perfil}>
