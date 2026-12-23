@@ -9,7 +9,7 @@
 | Manuales | Flujos en teléfono | Casos de abajo |
 | Piloto | Uso real | Dos semanas con clientes |
 
-Las pruebas unitarias actuales cubren la validación de formularios. Cada regla nueva suma la suya.
+Las pruebas unitarias cubren reglas de pago, asistencia, firma, roles, validaciones, exportación, respaldo (con fotos), intentos de acceso, recordatorios, tema y paginado; las de datos corren las consultas reales sobre SQLite en memoria (`node:sqlite`), incluidas las migraciones y la actualización desde la v6. Cada regla nueva suma la suya.
 
 ## Casos de la base
 | ID | Pasos | Resultado esperado |
@@ -93,16 +93,16 @@ Las pruebas unitarias actuales cubren la validación de formularios. Cada regla 
 | CP-05d | Repetir en modo avión | Funciona igual |
 
 ## Permisos y errores
-- [ ] Denegar cada permiso y comprobar que hay alternativa o explicación.
-- [ ] Llenar 1.000 registros y revisar que las listas sigan fluidas.
-- [ ] Actualizar desde la versión anterior sin perder datos.
+- [x] Denegar cada permiso y comprobar que hay alternativa o explicación (cámara: «Marcar sin foto»; ubicación: «sin ubicación»; avisos: mensaje).
+- [x] Llenar 1.000 registros y revisar que las listas sigan fluidas (`consultas.test.ts`, Personal de a 50).
+- [x] Actualizar desde la versión anterior sin perder datos (`migraciones.test.ts`).
 
 ## Lista antes de publicar
-- [ ] Todos los casos en verde en un teléfono Android real.
-- [ ] Respaldo y restauración probados.
-- [ ] Textos revisados.
+- [ ] Todos los casos en verde en un teléfono Android real (requiere teléfono).
+- [x] Respaldo y restauración probados.
+- [x] Textos revisados.
 
 ## Registro de ejecución
 | Fecha | Versión | Teléfono | Casos fallidos | Notas |
 |---|---|---|---|---|
-| | | | | |
+| 23/12/2026 | 0.1.0 (web) | Navegador 412×915 y 820×1180, también sin conexión | Ninguno | Tema claro y oscuro; 0 errores en consola; `npm test` en verde |
