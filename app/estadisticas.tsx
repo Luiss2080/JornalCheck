@@ -6,21 +6,7 @@ import { RefreshControl, StyleSheet, View } from 'react-native';
 
 import { useSesion } from '../src/auth';
 import { Text } from '../src/components/Texto';
-import {
-  Aparece,
-  BarraProgreso,
-  Cargando,
-  Chips,
-  COLORES_PORCION,
-  Contador,
-  Dona,
-  EncabezadoApp,
-  Esqueleto,
-  GraficoBarras,
-  Hoja,
-  IconoMarca,
-  Grilla, Pantalla,
-} from '../src/components/ui';
+import { Aparece, BarraProgreso, Cargando, Chips, COLORES_PORCION, Contador, Dona, EncabezadoApp, Esqueleto, GraficoBarras, Hoja, IconoMarca, Grilla, Pantalla } from '../src/components/ui';
 import { asistenciaPorDia, costoPorObra, horasExtraPorSemana, masJornales, type DiaAsistencia } from '../src/db/extras';
 import { fechaCorta, fechaDeISO, rangoSemana, sumarDias } from '../src/lib/fechas';
 import { formatearMonto, hoyISO } from '../src/lib/format';
@@ -123,12 +109,12 @@ export default function Estadisticas() {
         <Grilla>
           <Seccion indice={1} icono="analytics" titulo="Resumen" subtitulo="Un vistazo al período">
             <Hoja relleno={espacios.l} curva>
-              <View style={estilos.fila2}>
+              <View className="flex-row gap-[12px]">
                 <Dato icono="checkmark-done" valor={presentes + medios / 2} formato={formatearDias} etiqueta="jornales" />
                 <Dato icono="pie-chart" valor={porcentaje(presentes + medios / 2, marcas)} formato={(n) => `${n} %`} etiqueta="asistencia" oscuro />
               </View>
-              <View style={estilos.linea} />
-              <View style={estilos.fila2}>
+              <View className="h-[1px] bg-linea my-[12px]" />
+              <View className="flex-row gap-[12px]">
                 <Dato icono="time" valor={horasExtra} formato={(n) => `${n} h`} etiqueta="horas extra" oscuro />
                 {verCostos ? <Dato icono="cash" valor={Math.round(costo)} formato={(n) => formatearMonto(n).replace(/,00$/, '')} etiqueta="mano de obra" /> : <Dato icono="close-circle" valor={faltas} etiqueta="faltas" />}
               </View>
@@ -152,7 +138,7 @@ export default function Estadisticas() {
             <Seccion indice={3} icono="business" titulo="Costo por obra" subtitulo="Jornales y horas extra">
               <Hoja relleno={espacios.l}>
                 {datos.obras.length === 0 ? (
-                  <Text style={estilos.vacio}>Sin marcas en el período.</Text>
+                  <Text className="text-[14px] text-gris text-center">Sin marcas en el período.</Text>
                 ) : (
                   <Dona
                     centro={formatearMonto(Math.round(costo)).replace(/,00$/, '')}
@@ -176,7 +162,7 @@ export default function Estadisticas() {
           <Seccion indice={5} icono="trophy" titulo="Más jornales" subtitulo="Quién trabajó más días">
             <Hoja relleno={espacios.l} style={{ gap: espacios.l }}>
               {datos.top.length === 0 ? (
-                <Text style={estilos.vacio}>Sin marcas en el período.</Text>
+                <Text className="text-[14px] text-gris text-center">Sin marcas en el período.</Text>
               ) : (
                 datos.top.map((t) => <BarraProgreso key={t.id} etiqueta={t.nombre} texto={`${formatearDias(t.dias)} jornales`} fraccion={t.dias / Math.max(1, datos.top[0].dias)} />)
               )}
@@ -191,13 +177,13 @@ export default function Estadisticas() {
 function Seccion({ indice, icono, titulo, subtitulo, children }: { indice: number; icono: keyof typeof Ionicons.glyphMap; titulo: string; subtitulo: string; children: React.ReactNode }) {
   return (
     <Aparece indice={indice} style={{ gap: espacios.m }}>
-      <View style={estilos.seccion}>
+      <View className="flex-row items-center gap-[12px]">
         <IconoMarca icono={icono} tamano={46} />
         <View style={{ flex: 1 }}>
-          <Text accessibilityRole="header" style={estilos.seccionTitulo}>
+          <Text accessibilityRole="header" className="text-[20px] font-extra text-tinta">
             {titulo}
           </Text>
-          <Text style={estilos.seccionSub}>{subtitulo}</Text>
+          <Text className="text-[13.5px] text-gris">{subtitulo}</Text>
         </View>
       </View>
       {children}
@@ -207,24 +193,16 @@ function Seccion({ indice, icono, titulo, subtitulo, children }: { indice: numbe
 
 function Dato({ icono, valor, etiqueta, oscuro, formato }: { icono: keyof typeof Ionicons.glyphMap; valor: number; etiqueta: string; oscuro?: boolean; formato?: (n: number) => string }) {
   return (
-    <View style={estilos.dato}>
+    <View className="flex-1 flex-row items-center gap-[12px]">
       <IconoMarca icono={icono} tamano={44} variante={oscuro ? 'oscuro' : 'marca'} />
       <View style={{ flexShrink: 1 }}>
         <Contador valor={valor} formato={formato} decimales={formato === formatearMonto ? 2 : 1} style={estilos.datoValor} numberOfLines={1} adjustsFontSizeToFit />
-        <Text style={estilos.datoEtiqueta}>{etiqueta}</Text>
+        <Text className="text-[13px] text-gris">{etiqueta}</Text>
       </View>
     </View>
   );
 }
 
 const estilos = StyleSheet.create({
-  seccion: { flexDirection: 'row', alignItems: 'center', gap: espacios.m },
-  seccionTitulo: { fontSize: 20, fontFamily: fuentes.extra, color: neutros.tinta },
-  seccionSub: { fontSize: 13.5, color: neutros.gris },
-  fila2: { flexDirection: 'row', gap: espacios.m },
-  linea: { height: 1, backgroundColor: neutros.linea, marginVertical: espacios.m },
-  dato: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: espacios.m },
   datoValor: { fontSize: 20, fontFamily: fuentes.extra, color: neutros.tinta },
-  datoEtiqueta: { fontSize: 13, color: neutros.gris },
-  vacio: { fontSize: 14, color: neutros.gris, textAlign: 'center' },
 });
