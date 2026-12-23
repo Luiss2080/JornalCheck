@@ -1,10 +1,10 @@
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Text } from '../src/components/Texto';
 import { Aparece, EncabezadoApp, Grilla, Hoja, IconoMarca, Pantalla } from '../src/components/ui';
-import { espacios, fuentes, neutros } from '../src/ui/tokens';
+import { espacios } from '../src/ui/tokens';
 
 const SECCIONES: { icono: 'phone-portrait' | 'camera' | 'people' | 'cloud-download' | 'trash' | 'document-text'; titulo: string; texto: string }[] = [
   { icono: 'phone-portrait', titulo: 'Tus datos quedan en el teléfono', texto: 'JornalCheck funciona sin internet y no tiene servidor: obras, trabajadores, marcas, adelantos y planillas se guardan solo en la base de datos de este teléfono (o de este navegador, en la versión web).' },
@@ -22,26 +22,19 @@ export default function Legal() {
       <Grilla>
         {SECCIONES.map((s, i) => (
         <Aparece key={s.titulo} indice={i}>
-          <Hoja relleno={espacios.l} style={estilos.fila}>
+          <Hoja relleno={espacios.l} className="flex-row gap-[12px] items-start">
             <IconoMarca icono={s.icono} tamano={44} variante={i % 2 ? 'oscuro' : 'marca'} />
             <View style={{ flex: 1, gap: 4 }}>
-              <Text accessibilityRole="header" style={estilos.titulo}>
+              <Text accessibilityRole="header" className="text-[16px] font-extra text-tinta">
                 {s.titulo}
               </Text>
-              <Text style={estilos.texto}>{s.texto}</Text>
+              <Text className="text-[14px] text-gris leading-[20px]">{s.texto}</Text>
             </View>
           </Hoja>
         </Aparece>
         ))}
       </Grilla>
-      <Text style={estilos.version}>JornalCheck {Constants.expoConfig?.version ?? ''} · Licencia MIT</Text>
+      <Text className="text-[12.5px] text-gris text-center">JornalCheck {Constants.expoConfig?.version ?? ''} · Licencia MIT</Text>
     </Pantalla>
   );
 }
-
-const estilos = StyleSheet.create({
-  fila: { flexDirection: 'row', gap: espacios.m, alignItems: 'flex-start' },
-  titulo: { fontSize: 16, fontFamily: fuentes.extra, color: neutros.tinta },
-  texto: { fontSize: 14, color: neutros.gris, lineHeight: 20 },
-  version: { fontSize: 12.5, color: neutros.gris, textAlign: 'center' },
-});
