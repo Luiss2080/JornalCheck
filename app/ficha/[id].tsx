@@ -17,7 +17,7 @@ import { formatearDias, type LineaPlanilla } from '../../src/lib/pago';
 import { colores } from '../../src/theme';
 import { ESTADOS, nombreOficio } from '../../src/ui/estados';
 import { imagenes, imagenOficio } from '../../src/ui/imagenes';
-import { espacios, fuentes, neutros, radios } from '../../src/ui/tokens';
+import { espacios, neutros, radios } from '../../src/ui/tokens';
 
 type Marca = MarcaGuardada & { obra: string | null };
 
@@ -97,17 +97,17 @@ export default function Ficha() {
     <Pantalla encabezado={encabezado}>
       <Aparece>
         <Hoja relleno={espacios.xl} curva style={{ gap: espacios.m }}>
-          <View style={estilos.cabeza}>
-            <View style={estilos.avatar}>
+          <View className="flex-row items-center gap-[16px]">
+            <View className="w-[84px] h-[84px] rounded-tarjeta bg-crema items-center justify-center">
               <Image source={imagenOficio(ficha.oficio)} style={estilos.avatarImagen} accessibilityIgnoresInvertColors />
             </View>
             <View style={{ flex: 1, gap: 4 }}>
-              <Text style={estilos.etiqueta}>A pagar esta semana</Text>
-              <Text style={estilos.grande}>{formatearMonto(semana?.neto ?? 0)}</Text>
+              <Text className="text-gris text-[13.5px]">A pagar esta semana</Text>
+              <Text className="text-[30px] font-extra text-tinta">{formatearMonto(semana?.neto ?? 0)}</Text>
               {ficha.activo ? <Insignia texto="Activo" tono="exito" icono="checkmark-circle" /> : <Insignia texto="De baja" tono="neutro" />}
             </View>
           </View>
-          <View style={estilos.resumen}>
+          <View className="flex-row gap-[8px]">
             <Dato valor={formatearDias(semana?.dias ?? 0)} etiqueta="días" />
             <Dato valor={String(semana?.horasExtra ?? 0)} etiqueta="h extra" />
             <Dato valor={formatearMonto(semana?.adelantos ?? 0)} etiqueta="adelantos" />
@@ -124,9 +124,9 @@ export default function Ficha() {
           <FilaDato etiqueta="Carnet" valor={ficha.documento ?? '—'} />
           <FilaDato etiqueta="Teléfono" valor={ficha.telefono ?? '—'} separador={false} />
           {ficha.telefono ? (
-            <Pressable accessibilityRole="button" onPress={() => void Linking.openURL(`tel:${ficha.telefono}`)} style={estilos.llamar}>
+            <Pressable accessibilityRole="button" onPress={() => void Linking.openURL(`tel:${ficha.telefono}`)} className="flex-row items-center gap-[6px] self-start min-h-[40px]">
               <Ionicons name="call" size={18} color={colores.secundario} />
-              <Text style={estilos.enlace}>Llamar</Text>
+              <Text className="text-secundario font-extra">Llamar</Text>
             </Pressable>
           ) : null}
         </Hoja>
@@ -141,22 +141,22 @@ export default function Ficha() {
             {marcas.map((m, i) => (
               <View key={m.id}>
                 {i > 0 ? <Separador /> : null}
-                <View style={estilos.marca}>
+                <View className="flex-row items-center gap-[12px] py-[8px]">
                   {m.foto_uri ? (
                     <Pressable accessibilityRole="button" accessibilityLabel="Ver foto" onPress={() => setFotoGrande(fotoGrande === m.foto_uri ? null : m.foto_uri)}>
                       <Image source={{ uri: m.foto_uri }} style={estilos.miniatura} />
                     </Pressable>
                   ) : (
-                    <View style={[estilos.miniatura, estilos.sinFoto]}>
+                    <View className="w-[52px] h-[52px] rounded-icono bg-fondo-claro items-center justify-center">
                       <Ionicons name="camera-outline" size={20} color={neutros.gris} />
                     </View>
                   )}
                   <View style={{ flex: 1, gap: 2 }}>
-                    <Text style={estilos.marcaTitulo}>
+                    <Text className="font-extra text-tinta">
                       {fechaCorta(m.fecha)}
                       {m.hora ? ` · ${m.hora}` : ''}
                     </Text>
-                    <Text style={estilos.marcaTexto} numberOfLines={1}>
+                    <Text className="text-gris text-[12.5px]" numberOfLines={1}>
                       {m.obra ?? 'Sin obra'}
                       {m.horas > 8 ? ` · ${m.horas} h` : ''}
                       {m.corregida ? ' · corregida' : ''}
@@ -164,12 +164,12 @@ export default function Ficha() {
                     {m.lat != null && m.lon != null ? (
                       <Pressable accessibilityRole="link" onPress={() => void Linking.openURL(enlaceMapa(m.lat!, m.lon!))} hitSlop={6} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
                         <Ionicons name="location" size={14} color={colores.secundario} />
-                        <Text style={[estilos.ubicacion, { flexShrink: 1 }]} numberOfLines={1}>
+                        <Text className="text-secundario text-[12px] font-negrita" style={{ flexShrink: 1 }} numberOfLines={1}>
                           {textoUbicacion(m.lat, m.lon, m.precision_m)}
                         </Text>
                       </Pressable>
                     ) : (
-                      <Text style={estilos.sinUbicacion}>Sin ubicación</Text>
+                      <Text className="text-peligro text-[12px] font-negrita">Sin ubicación</Text>
                     )}
                   </View>
                   <Insignia texto={ESTADOS[m.estado]?.texto ?? m.estado} tono={ESTADOS[m.estado]?.tono ?? 'neutro'} />
@@ -188,12 +188,12 @@ export default function Ficha() {
         ) : (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: espacios.m, paddingVertical: 4 }}>
             {adelantos.map((a) => (
-              <Hoja key={a.id} relleno={espacios.m} style={estilos.adelanto}>
-                <View style={estilos.adelantoCabeza}>
-                  <Text style={estilos.monto}>{formatearMonto(a.monto)}</Text>
+              <Hoja key={a.id} relleno={espacios.m} className="w-[230px] gap-[6px]">
+                <View className="flex-row items-center justify-between">
+                  <Text className="text-[18px] font-extra text-tinta">{formatearMonto(a.monto)}</Text>
                   <Insignia texto={a.tipo === 'descuento' ? 'Descuento' : 'Adelanto'} tono={a.tipo === 'descuento' ? 'peligro' : 'marca'} />
                 </View>
-                <Text style={estilos.marcaTexto}>
+                <Text className="text-gris text-[12.5px]">
                   {fechaCorta(a.fecha)}
                   {a.nota ? ` · ${a.nota}` : ''}
                 </Text>
@@ -209,36 +209,17 @@ export default function Ficha() {
 
 function Dato({ valor, etiqueta }: { valor: string; etiqueta: string }) {
   return (
-    <View style={estilos.dato}>
-      <Text style={estilos.datoValor} numberOfLines={1} adjustsFontSizeToFit>
+    <View className="flex-1 bg-fondo-claro rounded-boton py-[10px] items-center">
+      <Text className="text-[16px] font-extra text-tinta" numberOfLines={1} adjustsFontSizeToFit>
         {valor}
       </Text>
-      <Text style={estilos.datoEtiqueta}>{etiqueta}</Text>
+      <Text className="text-[12px] text-gris">{etiqueta}</Text>
     </View>
   );
 }
 
 const estilos = StyleSheet.create({
-  cabeza: { flexDirection: 'row', alignItems: 'center', gap: espacios.l },
-  avatar: { width: 84, height: 84, borderRadius: 24, backgroundColor: colores.crema, alignItems: 'center', justifyContent: 'center' },
   avatarImagen: { width: 74, height: 74 },
-  etiqueta: { color: neutros.gris, fontSize: 13.5 },
-  grande: { fontSize: 30, fontFamily: fuentes.extra, color: neutros.tinta },
-  resumen: { flexDirection: 'row', gap: espacios.s },
-  dato: { flex: 1, backgroundColor: neutros.fondoClaro, borderRadius: radios.boton, paddingVertical: 10, alignItems: 'center' },
-  datoValor: { fontSize: 16, fontFamily: fuentes.extra, color: neutros.tinta },
-  datoEtiqueta: { fontSize: 12, color: neutros.gris },
-  llamar: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', minHeight: 40 },
-  enlace: { color: colores.secundario, fontFamily: fuentes.extra },
-  marca: { flexDirection: 'row', alignItems: 'center', gap: espacios.m, paddingVertical: espacios.s },
   miniatura: { width: 52, height: 52, borderRadius: 14, backgroundColor: neutros.fondoClaro },
-  sinFoto: { alignItems: 'center', justifyContent: 'center' },
-  marcaTitulo: { fontFamily: fuentes.extra, color: neutros.tinta },
-  marcaTexto: { color: neutros.gris, fontSize: 12.5 },
-  ubicacion: { color: colores.secundario, fontSize: 12, fontFamily: fuentes.negrita },
-  sinUbicacion: { color: colores.peligro, fontSize: 12, fontFamily: fuentes.negrita },
   fotoGrande: { width: '100%', height: 220, borderRadius: radios.boton, marginBottom: espacios.s },
-  adelanto: { width: 230, gap: 6 },
-  adelantoCabeza: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  monto: { fontSize: 18, fontFamily: fuentes.extra, color: neutros.tinta },
 });
