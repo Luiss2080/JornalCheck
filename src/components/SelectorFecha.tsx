@@ -1,8 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { colores } from '../theme';
-import { espacios, fuentes, neutros, radios } from '../ui/tokens';
 import { Text } from './Texto';
 
 type Props = {
@@ -17,15 +16,15 @@ type Props = {
 /** Navegador de día o semana en píldora: ‹ título › */
 export function SelectorFecha({ titulo, detalle, onAnterior, onSiguiente, sinSiguiente }: Props) {
   return (
-    <View style={estilos.caja}>
-      <Pressable accessibilityRole="button" accessibilityLabel="Anterior" onPress={onAnterior} style={estilos.boton} hitSlop={6}>
+    <View className="flex-row items-center bg-fondo-claro rounded-pildora p-[5px]">
+      <Pressable accessibilityRole="button" accessibilityLabel="Anterior" onPress={onAnterior} className="w-[44px] h-[44px] rounded-[22px] bg-white items-center justify-center" hitSlop={6}>
         <Ionicons name="chevron-back" size={22} color={colores.secundario} />
       </Pressable>
-      <View style={estilos.centro} accessibilityLiveRegion="polite">
-        <Text style={estilos.titulo} numberOfLines={1}>
+      <View className="flex-1 items-center px-[8px]" accessibilityLiveRegion="polite">
+        <Text className="text-[15.5px] font-extra text-tinta" numberOfLines={1}>
           {titulo}
         </Text>
-        {detalle ? <Text style={estilos.detalle}>{detalle}</Text> : null}
+        {detalle ? <Text className="text-[12px] text-gris">{detalle}</Text> : null}
       </View>
       <Pressable
         accessibilityRole="button"
@@ -33,7 +32,7 @@ export function SelectorFecha({ titulo, detalle, onAnterior, onSiguiente, sinSig
         accessibilityState={{ disabled: !!sinSiguiente }}
         disabled={sinSiguiente}
         onPress={onSiguiente}
-        style={[estilos.boton, sinSiguiente && { opacity: 0.35 }]}
+        className="w-[44px] h-[44px] rounded-[22px] bg-white items-center justify-center" style={sinSiguiente && { opacity: 0.35 }}
         hitSlop={6}
       >
         <Ionicons name="chevron-forward" size={22} color={colores.secundario} />
@@ -41,11 +40,3 @@ export function SelectorFecha({ titulo, detalle, onAnterior, onSiguiente, sinSig
     </View>
   );
 }
-
-const estilos = StyleSheet.create({
-  caja: { flexDirection: 'row', alignItems: 'center', backgroundColor: neutros.fondoClaro, borderRadius: radios.pildora, padding: 5 },
-  boton: { width: 44, height: 44, borderRadius: 22, backgroundColor: neutros.blanco, alignItems: 'center', justifyContent: 'center' },
-  centro: { flex: 1, alignItems: 'center', paddingHorizontal: espacios.s },
-  titulo: { fontSize: 15.5, fontFamily: fuentes.extra, color: neutros.tinta },
-  detalle: { fontSize: 12, color: neutros.gris },
-});
