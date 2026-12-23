@@ -1,8 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { colores } from '../../theme';
-import { espacios, fuentes, neutros, radios } from '../../ui/tokens';
 import { Text } from '../Texto';
 import { Pulsa } from './Pulsa';
 
@@ -31,13 +30,13 @@ type Props = {
 export function CuentasDemo({ cuentas, onElegir, elegida }: Props) {
   if (!__DEV__) return null;
   return (
-    <View style={estilos.caja}>
-      <View style={estilos.cabeza}>
+    <View className="gap-[8px]">
+      <View className="flex-row items-center gap-[6px]">
         <Ionicons name="flash" size={14} color={colores.secundario} />
-        <Text style={estilos.titulo}>Acceso rápido de prueba</Text>
+        <Text className="text-[12.5px] font-extra text-gris tracking-[0.3px]">Acceso rápido de prueba</Text>
       </View>
       {/* Fila que pasa a la línea siguiente si no caben (un ScrollView horizontal cortaba chips en web). */}
-      <View style={estilos.fila}>
+      <View className="flex-row flex-wrap gap-[8px]">
         {cuentas.map((c) => {
           const activa = c.usuario === elegida;
           return (
@@ -46,14 +45,14 @@ export function CuentasDemo({ cuentas, onElegir, elegida }: Props) {
               accessibilityLabel={`Rellenar con la cuenta de ${c.etiqueta}, ${c.detalle}`}
               accessibilityState={{ selected: activa }}
               onPress={() => onElegir(c)}
-              style={[estilos.chip, activa && estilos.chipActivo]}
+              className={`flex-row items-center gap-[8px] py-[7px] pl-[7px] pr-[14px] rounded-pildora border-[1.5px] ${activa ? 'border-primario bg-crema' : 'border-linea bg-white'}`}
             >
-              <View style={[estilos.icono, activa && estilos.iconoActivo]}>
+              <View className={`w-[30px] h-[30px] rounded-[15px] items-center justify-center ${activa ? 'bg-secundario' : 'bg-crema'}`}>
                 <Ionicons name={c.icono} size={16} color={activa ? colores.blanco : colores.secundario} />
               </View>
               <View>
-                <Text style={[estilos.etiqueta, activa && estilos.textoActivo]}>{c.etiqueta}</Text>
-                <Text style={[estilos.detalle, activa && estilos.detalleActivo]} numberOfLines={1}>
+                <Text className={`text-[13.5px] font-extra ${activa ? 'text-secundario' : 'text-tinta'}`}>{c.etiqueta}</Text>
+                <Text className={`text-[11.5px] mt-[1px] ${activa ? 'text-secundario' : 'text-gris'}`} numberOfLines={1}>
                   {c.detalle}
                 </Text>
               </View>
@@ -64,29 +63,3 @@ export function CuentasDemo({ cuentas, onElegir, elegida }: Props) {
     </View>
   );
 }
-
-const estilos = StyleSheet.create({
-  caja: { gap: espacios.s },
-  cabeza: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  titulo: { fontSize: 12.5, fontFamily: fuentes.extra, color: neutros.gris, letterSpacing: 0.3 },
-  fila: { flexDirection: 'row', flexWrap: 'wrap', gap: espacios.s },
-  chip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: espacios.s,
-    paddingVertical: 7,
-    paddingLeft: 7,
-    paddingRight: 14,
-    borderRadius: radios.pildora,
-    borderWidth: 1.5,
-    borderColor: neutros.linea,
-    backgroundColor: neutros.blanco,
-  },
-  chipActivo: { borderColor: colores.primario, backgroundColor: colores.crema },
-  icono: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: colores.crema },
-  iconoActivo: { backgroundColor: colores.secundario },
-  etiqueta: { fontSize: 13.5, fontFamily: fuentes.extra, color: neutros.tinta },
-  textoActivo: { color: colores.secundario },
-  detalle: { fontSize: 11.5, color: neutros.gris, marginTop: 1 },
-  detalleActivo: { color: colores.secundario },
-});
