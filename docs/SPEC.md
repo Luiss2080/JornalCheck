@@ -68,10 +68,10 @@ Formato: **Dado** un contexto, **Cuando** el usuario hace algo, **Entonces** pas
 
 **Fase:** ver [PLANNING.md](PLANNING.md). **Funciona sin conexión.**
 
-- [ ] **Flujo principal:** Dado que la app tiene datos cargados, cuando marco la asistencia de una cuadrilla, entonces queda un registro por trabajador.
-- [ ] **Caso borde:** Dado el mismo contexto, cuando se intenta lo contrario de la regla RP-01, entonces la app lo impide o lo avisa: «No se marca dos veces el mismo día».
-- [ ] **Persistencia:** Dado que terminé la acción, cuando cierro y abro la app, entonces el resultado sigue ahí.
-- [ ] **Validación:** Dado un dato obligatorio vacío, cuando intento guardar, entonces veo qué falta y no se guarda nada.
+- [x] **Flujo principal:** Dado que la app tiene datos cargados, cuando marco la asistencia de una cuadrilla, entonces queda un registro por trabajador.
+- [x] **Caso borde:** Dado el mismo contexto, cuando se intenta lo contrario de la regla RP-01, entonces la app lo impide o lo avisa: «No se marca dos veces el mismo día».
+- [x] **Persistencia:** Dado que terminé la acción, cuando cierro y abro la app, entonces el resultado sigue ahí.
+- [x] **Validación:** Dado un dato obligatorio vacío, cuando intento guardar, entonces veo qué falta y no se guarda nada.
 
 ### HU-02 — Asistencia con foto y ubicación
 
@@ -79,10 +79,10 @@ Formato: **Dado** un contexto, **Cuando** el usuario hace algo, **Entonces** pas
 
 **Fase:** ver [PLANNING.md](PLANNING.md). **Funciona sin conexión.**
 
-- [ ] **Flujo principal:** Dado que la app tiene datos cargados, cuando marco con foto y permiso de ubicación, entonces se guardan foto, hora y coordenadas.
-- [ ] **Caso borde:** Dado el mismo contexto, cuando se intenta lo contrario de la regla RP-02, entonces la app lo impide o lo avisa: «Sin permiso se marca indicando que no hay ubicación».
-- [ ] **Persistencia:** Dado que terminé la acción, cuando cierro y abro la app, entonces el resultado sigue ahí.
-- [ ] **Validación:** Dado un dato obligatorio vacío, cuando intento guardar, entonces veo qué falta y no se guarda nada.
+- [x] **Flujo principal:** Dado que la app tiene datos cargados, cuando marco con foto y permiso de ubicación, entonces se guardan foto, hora y coordenadas.
+- [x] **Caso borde:** Dado el mismo contexto, cuando se intenta lo contrario de la regla RP-02, entonces la app lo impide o lo avisa: «Sin permiso se marca indicando que no hay ubicación».
+- [x] **Persistencia:** Dado que terminé la acción, cuando cierro y abro la app, entonces el resultado sigue ahí.
+- [x] **Validación:** Dado un dato obligatorio vacío, cuando intento guardar, entonces veo qué falta y no se guarda nada.
 
 ### HU-03 — Horas extra
 
@@ -90,10 +90,10 @@ Formato: **Dado** un contexto, **Cuando** el usuario hace algo, **Entonces** pas
 
 **Fase:** ver [PLANNING.md](PLANNING.md). **Funciona sin conexión.**
 
-- [ ] **Flujo principal:** Dado que la app tiene datos cargados, cuando cargo horas extra, entonces se calculan con la tarifa configurada.
-- [ ] **Caso borde:** Dado el mismo contexto, cuando se intenta lo contrario de la regla RP-03, entonces la app lo impide o lo avisa: «Cambiar la tarifa no altera semanas cerradas».
-- [ ] **Persistencia:** Dado que terminé la acción, cuando cierro y abro la app, entonces el resultado sigue ahí.
-- [ ] **Validación:** Dado un dato obligatorio vacío, cuando intento guardar, entonces veo qué falta y no se guarda nada.
+- [x] **Flujo principal:** Dado que la app tiene datos cargados, cuando cargo horas extra, entonces se calculan con la tarifa configurada.
+- [x] **Caso borde:** Dado el mismo contexto, cuando se intenta lo contrario de la regla RP-03, entonces la app lo impide o lo avisa: «Cambiar la tarifa no altera semanas cerradas».
+- [x] **Persistencia:** Dado que terminé la acción, cuando cierro y abro la app, entonces el resultado sigue ahí.
+- [x] **Validación:** Dado un dato obligatorio vacío, cuando intento guardar, entonces veo qué falta y no se guarda nada.
 
 ### HU-04 — Adelantos con firma
 
@@ -101,10 +101,10 @@ Formato: **Dado** un contexto, **Cuando** el usuario hace algo, **Entonces** pas
 
 **Fase:** ver [PLANNING.md](PLANNING.md). **Funciona sin conexión.**
 
-- [ ] **Flujo principal:** Dado que la app tiene datos cargados, cuando el trabajador firma en pantalla, entonces el adelanto se descuenta del saldo.
-- [ ] **Caso borde:** Dado el mismo contexto, cuando se intenta lo contrario de la regla RP-04, entonces la app lo impide o lo avisa: «Sin firma no se guarda el adelanto».
-- [ ] **Persistencia:** Dado que terminé la acción, cuando cierro y abro la app, entonces el resultado sigue ahí.
-- [ ] **Validación:** Dado un dato obligatorio vacío, cuando intento guardar, entonces veo qué falta y no se guarda nada.
+- [x] **Flujo principal:** Dado que la app tiene datos cargados, cuando el trabajador firma en pantalla, entonces el adelanto se descuenta del saldo.
+- [x] **Caso borde:** Dado el mismo contexto, cuando se intenta lo contrario de la regla RP-04, entonces la app lo impide o lo avisa: «Sin firma no se guarda el adelanto».
+- [x] **Persistencia:** Dado que terminé la acción, cuando cierro y abro la app, entonces el resultado sigue ahí.
+- [x] **Validación:** Dado un dato obligatorio vacío, cuando intento guardar, entonces veo qué falta y no se guarda nada.
 
 ### HU-05 — Planilla semanal
 
@@ -112,25 +112,25 @@ Formato: **Dado** un contexto, **Cuando** el usuario hace algo, **Entonces** pas
 
 **Fase:** ver [PLANNING.md](PLANNING.md). **Funciona sin conexión.**
 
-- [ ] **Flujo principal:** Dado que la app tiene datos cargados, cuando cierro la semana, entonces total es jornales más extras menos adelantos.
-- [ ] **Caso borde:** Dado el mismo contexto, cuando se intenta lo contrario de la regla RP-05, entonces la app lo impide o lo avisa: «Una semana cerrada no se edita».
-- [ ] **Persistencia:** Dado que terminé la acción, cuando cierro y abro la app, entonces el resultado sigue ahí.
-- [ ] **Validación:** Dado un dato obligatorio vacío, cuando intento guardar, entonces veo qué falta y no se guarda nada.
+- [x] **Flujo principal:** Dado que la app tiene datos cargados, cuando cierro la semana, entonces total es jornales más extras menos adelantos.
+- [x] **Caso borde:** Dado el mismo contexto, cuando se intenta lo contrario de la regla RP-05, entonces la app lo impide o lo avisa: «Una semana cerrada no se edita».
+- [x] **Persistencia:** Dado que terminé la acción, cuando cierro y abro la app, entonces el resultado sigue ahí.
+- [x] **Validación:** Dado un dato obligatorio vacío, cuando intento guardar, entonces veo qué falta y no se guarda nada.
 
 ## 5. Pantallas y navegación
-- `app/index.tsx` — Lista principal.
-- `app/nuevo.tsx` — Alta.
-- `app/detalle/[id].tsx` — Detalle.
-- HU-01: Lista de la cuadrilla.
-- HU-02: Marcado con cámara.
-- HU-03: Ajuste de tarifa y carga.
-- HU-04: Firma y lista de adelantos.
-- HU-05: Planilla y PDF.
+- `app/index.tsx` — Inicio (resumen; antes «Lista principal»).
+- `app/trabajador.tsx` — Alta y edición de un trabajador (antes `app/nuevo.tsx`).
+- `app/ficha/[id].tsx` — Ficha del trabajador (antes `app/detalle/[id].tsx`).
+- HU-01: Lista de la cuadrilla → `app/trabajadores.tsx` y `app/cuadrillas.tsx`.
+- HU-02: Marcado con cámara → `app/asistencia.tsx`.
+- HU-03: Ajuste de tarifa y carga → `app/ajustes.tsx` (factor) y horas en `app/asistencia.tsx`.
+- HU-04: Firma y lista de adelantos → `app/adelanto.tsx` y `app/adelantos.tsx`.
+- HU-05: Planilla y PDF → `app/planilla.tsx`.
 
 Detalle en [PANTALLAS.md](PANTALLAS.md).
 
 ## 6. Modelo de datos
-Tablas actuales: `obras`, `trabajadores`, `asistencias`, `adelantos`, `planillas`. Cambios previstos y SQL en [DATOS.md](DATOS.md).
+Tablas actuales (migración v8): `obras`, `cuadrillas`, `trabajadores`, `asistencias`, `adelantos`, `planillas`, `planilla_detalle`, `favoritos`, `reportes`, `avisos`, `avisos_usuario`, `ajustes`; y en la base de cuentas `usuarios`, `sesion`, `preferencias`. Cambios previstos y SQL en [DATOS.md](DATOS.md).
 
 ## 7. Casos borde a contemplar
 - Base vacía en el primer uso.
@@ -145,11 +145,11 @@ Tablas actuales: `obras`, `trabajadores`, `asistencias`, `adelantos`, `planillas
 - Una semana cerrada no se edita.
 
 ## 8. Requisitos no funcionales
-- Uso sin conexión en todo lo que no dependa de un servidor.
-- Textos en español.
-- Listas fluidas con 1.000 registros.
-- Botones táctiles de al menos 44 puntos y buen contraste.
-- Datos personales mínimos y borrables.
+- [x] Uso sin conexión en todo lo que no dependa de un servidor.
+- [x] Textos en español.
+- [x] Listas fluidas con 1.000 registros (Personal se pinta de a 50; prueba con 1.000 trabajadores).
+- [x] Botones táctiles de al menos 44 puntos y buen contraste (contraste AA probado en tema claro y oscuro).
+- [x] Datos personales mínimos y borrables (consentimiento al dar de alta, «Borrar sus datos personales», borrar cuenta de capataz).
 
 ### Capacidades que usa
 | Módulo | Para qué |
@@ -170,11 +170,11 @@ Tablas actuales: `obras`, `trabajadores`, `asistencias`, `adelantos`, `planillas
 | Permiso denegado | Alternativa manual en cada función |
 
 ## 10. Criterios para lanzar la 1.0.0
-- [ ] Todas las historias aceptadas.
-- [ ] `npx tsc --noEmit` y `npm test` sin errores.
-- [ ] APK probado en un teléfono limpio y en modo avión.
-- [ ] Respaldo y restauración probados.
-- [ ] Piloto de dos semanas sin errores que impidan trabajar.
+- [x] Todas las historias aceptadas (pruebas automáticas y verificación en web; ver [AUDITORIA.md](AUDITORIA.md)).
+- [x] `npx tsc --noEmit` y `npm test` sin errores.
+- [ ] APK probado en un teléfono limpio y en modo avión (requiere teléfono; el APK lo genera el usuario).
+- [x] Respaldo y restauración probados (`respaldo.test.ts`, con fotos).
+- [ ] Piloto de dos semanas sin errores que impidan trabajar (requiere clientes reales).
 
 ## 11. Glosario
 - **obras**: tabla con nombre, direccion.
