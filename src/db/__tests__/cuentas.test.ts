@@ -6,7 +6,9 @@ import {
   cambiarActivoUsuario,
   cambiarClaveUsuario,
   crearUsuario,
+  borrarUsuario,
   editarPerfil,
+  MENSAJE_BORRAR_CONTRATISTA,
   entrarConLimite,
   guardarPreferencias,
   guardarTemaEquipo,
@@ -69,6 +71,21 @@ describe('cuentas locales con rol', () => {
     await guardarSesion(db, null);
     expect(await leerSesion(db)).toBeNull();
     expect(await listarUsuarios(db, 'demo')).toHaveLength(1);
+  });
+});
+
+describe('borrar cuentas', () => {
+  it('borra la cuenta de un capataz con sus preferencias, pero no la del contratista', async () => {
+    const db = base();
+    const jefe = await crearUsuario(db, { usuario: 'jefe', nombre: 'Rodrigo', rol: 'contratista', empresa: 'demo', clave: 'obra2026' });
+    const id = await crearUsuario(db, { usuario: 'capataz', nombre: 'Marcos', rol: 'capataz', empresa: 'demo', clave: 'obra2026' });
+    await guardarPreferencias(db, id, { ...PREFERENCIAS_BASE, tema: 'oscuro' });
+    await guardarSesion(db, id);
+    await borrarUsuario(db, id);
+    expect(await obtenerUsuario(db, id)).toBeNull();
+    expect(await db.getFirstAsync('SELECT COUNT(*) AS n FROM preferencias')).toEqual({ n: 0 });
+    expect(await leerSesion(db)).toBeNull();
+    await expect(borrarUsuario(db, jefe)).rejects.toThrow(MENSAJE_BORRAR_CONTRATISTA);
   });
 });
 

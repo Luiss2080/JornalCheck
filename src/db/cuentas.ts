@@ -94,6 +94,21 @@ export async function cambiarActivoUsuario(db: SQLiteDatabase, id: number, activ
   await db.runAsync('UPDATE usuarios SET activo = ? WHERE id = ?', activo ? 1 : 0, id);
 }
 
+export const MENSAJE_BORRAR_CONTRATISTA = 'La cuenta del contratista no se borra desde aquí';
+
+/**
+ * Borra la cuenta de un capataz con sus preferencias (datos personales borrables). Sus marcas y adelantos
+ * quedan en la empresa: no guardan el id de la cuenta, solo el nombre en los reportes que haya creado.
+ */
+export async function borrarUsuario(db: SQLiteDatabase, id: number): Promise<void> {
+  const u = await obtenerUsuario(db, id);
+  if (!u) return;
+  if (u.rol !== 'capataz') throw new Error(MENSAJE_BORRAR_CONTRATISTA);
+  await db.runAsync('DELETE FROM preferencias WHERE usuario_id = ?', id);
+  await db.runAsync('DELETE FROM usuarios WHERE id = ?', id);
+  if ((await leerSesion(db)) === id) await guardarSesion(db, null);
+}
+
 export async function leerSesion(db: SQLiteDatabase): Promise<number | null> {
   const fila = await db.getFirstAsync<{ valor: string }>("SELECT valor FROM sesion WHERE clave = 'usuario_id'");
   return fila ? Number(fila.valor) : null;
