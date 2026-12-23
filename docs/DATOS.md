@@ -9,7 +9,21 @@ Base SQLite local (expo-sqlite). La parte 1 describe **las tablas que ya existen
 - Activar `PRAGMA foreign_keys = ON` y usar transacciones cuando se escriben varias tablas.
 - Consultas siempre con parámetros, sin concatenar texto del usuario.
 
-## 1. Tablas actuales
+## 0. Estado real (diciembre 2026)
+
+La fuente de verdad es `src/db/schema.ts`. Base de la empresa en la **v8**; base de cuentas en la **v2**.
+
+| Versión | Cambio |
+|---|---|
+| v1 a v6 | obras, trabajadores, asistencias, adelantos, planillas, cuadrillas, oficios, foto y ubicación, firma, planilla_detalle, avisos, favoritos, reportes |
+| v7 | `avisos_usuario (aviso_id, usuario_id, leido, borrado)`: «leído» y «borrado» por usuario |
+| v8 | `trabajadores.consentimiento_en` (fecha en que aceptó foto, ubicación y firma) y `trabajadores.anonimizado` (datos personales borrados) |
+
+En la base de cuentas, `sesion` guarda además el tema del teléfono (`tema`) y los intentos fallidos de acceso
+(`intentos:<usuario>`); `preferencias` guarda por usuario `avisos_apagados`, `texto`, `tema` y `recordatorios`.
+El respaldo (formato v2) incluye todas las tablas de la empresa y las fotos de asistencia en base64.
+
+## 1. Tablas actuales (versión base)
 
 ### `obras`
 
