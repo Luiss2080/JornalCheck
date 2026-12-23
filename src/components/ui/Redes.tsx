@@ -2,7 +2,6 @@ import { FontAwesome6 } from '@expo/vector-icons';
 import { Linking, StyleSheet, View } from 'react-native';
 
 import { Text } from '../Texto';
-import { neutros, fuentes } from '../../ui/tokens';
 import { useDialogos } from './Dialogos';
 import { Pulsa } from './Pulsa';
 
@@ -32,11 +31,11 @@ export function Redes() {
   }
 
   return (
-    <View style={estilos.caja}>
-      <Text style={estilos.titulo}>Síguenos en redes</Text>
-      <View style={estilos.fila}>
+    <View className="items-center gap-[10px] mt-[18px]">
+      <Text className="text-[13px] font-extra text-gris">Síguenos en redes</Text>
+      <View className="flex-row gap-[12px]">
         {REDES.map((r) => (
-          <Pulsa key={r.clave} accessibilityRole="link" accessibilityLabel={r.etiqueta} onPress={() => abrir(r.etiqueta, r.url)} style={[estilos.boton, { backgroundColor: r.color }]}>
+          <Pulsa key={r.clave} accessibilityRole="link" accessibilityLabel={r.etiqueta} onPress={() => abrir(r.etiqueta, r.url)} className="w-[46px] h-[46px] rounded-pildora items-center justify-center" style={[estilos.boton, { backgroundColor: r.color }]}>
             <FontAwesome6 name={r.icono} size={19} color="#FFFFFF" brand />
           </Pulsa>
         ))}
@@ -46,19 +45,5 @@ export function Redes() {
 }
 
 const estilos = StyleSheet.create({
-  caja: { alignItems: 'center', gap: 10, marginTop: 18 },
-  titulo: { fontSize: 13, fontFamily: fuentes.extra, color: neutros.gris },
-  fila: { flexDirection: 'row', gap: 12 },
-  boton: {
-    width: 46,
-    height: 46,
-    borderRadius: 999,
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: '#0F172A',
-    shadowOpacity: 0.12,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 3 },
-    elevation: 3,
-  },
+  boton: { shadowColor: '#0F172A', shadowOpacity: 0.12, shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: 3 },
 });
