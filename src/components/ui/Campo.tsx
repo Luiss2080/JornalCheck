@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, View, type TextInputProps } from 'react-native';
 
 import { colores } from '../../theme';
-import { neutros, radios } from '../../ui/tokens';
+import { neutros } from '../../ui/tokens';
 import { Text, TextInput } from '../Texto';
 
 type Props = Omit<TextInputProps, 'style'> & {
@@ -28,7 +28,10 @@ export function Campo({ etiqueta, icono, error, secreto, ayuda, sufijo, ...resto
   return (
     <View className="gap-[6px]">
       <Text className="text-[13px] font-negrita text-tinta ml-[4px]">{etiqueta}</Text>
-      <View style={[estilos.caja, varias && estilos.cajaVarias, { borderColor: borde }, enfocado && estilos.cajaEnfocada]}>
+      <View
+        className={`flex-row border-[1.5px] pl-[6px] pr-[14px] ${varias ? 'min-h-[110px] items-start rounded-boton py-[8px]' : 'h-[54px] items-center rounded-pildora'} ${enfocado ? 'bg-white' : 'bg-fondo-claro'}`}
+        style={{ borderColor: borde }}
+      >
         <View className="w-[40px] h-[40px] rounded-[20px] bg-crema items-center justify-center">
           <Ionicons name={icono} size={18} color={colores.secundario} />
         </View>
@@ -47,7 +50,8 @@ export function Campo({ etiqueta, icono, error, secreto, ayuda, sufijo, ...resto
             setEnfocado(false);
             resto.onBlur?.(e);
           }}
-          style={[estilos.entrada, varias && estilos.entradaVarias]}
+          className={`flex-1 text-[15px] text-tinta ml-[10px] min-w-0 ${varias ? 'min-h-[90px] pt-[10px] pb-0' : 'py-0'}`}
+          style={varias ? estilos.varias : null}
         />
         {sufijo ? <Text className="text-[14px] font-extra text-gris ml-[6px]">{sufijo}</Text> : null}
         {secreto ? (
@@ -75,18 +79,6 @@ export function Campo({ etiqueta, icono, error, secreto, ayuda, sufijo, ...resto
 }
 
 const estilos = StyleSheet.create({
-  caja: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: neutros.fondoClaro,
-    borderRadius: radios.pildora,
-    borderWidth: 1.5,
-    paddingLeft: 6,
-    paddingRight: 14,
-    height: 54,
-  },
-  cajaEnfocada: { backgroundColor: neutros.blanco },
-  cajaVarias: { height: undefined, minHeight: 110, alignItems: 'flex-start', borderRadius: radios.boton, paddingVertical: 8 },
-  entrada: { flex: 1, fontSize: 15, color: neutros.tinta, marginLeft: 10, paddingVertical: 0, minWidth: 0 },
-  entradaVarias: { minHeight: 90, textAlignVertical: 'top', paddingTop: 10 },
+  // Texto largo: el texto arranca arriba (textAlignVertical no tiene clase en NativeWind).
+  varias: { textAlignVertical: 'top' },
 });
