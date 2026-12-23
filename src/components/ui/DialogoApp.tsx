@@ -1,8 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Modal, Pressable, StyleSheet, View } from 'react-native';
+import { Modal, Pressable, View } from 'react-native';
 
 import { colores } from '../../theme';
-import { espacios, fuentes, neutros, radios } from '../../ui/tokens';
+import { espacios } from '../../ui/tokens';
 import { Text } from '../Texto';
 import { BotonDegradado } from './BotonDegradado';
 import { Hoja } from './Hoja';
@@ -26,41 +26,29 @@ type Props = {
 export function DialogoApp({ visible, titulo, mensaje, icono = 'information-circle-outline', textoAceptar = 'Aceptar', onAceptar, textoCancelar, onCancelar, peligro }: Props) {
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onCancelar ?? onAceptar}>
-      <View style={estilos.velo}>
-        <Hoja style={estilos.hoja} relleno={espacios.xxl} curva>
+      <View className="flex-1 bg-[rgba(15,23,42,0.55)] justify-center p-[24px]">
+        <Hoja className="rounded-tarjeta max-w-[440px] w-full self-center" relleno={espacios.xxl} curva>
           {peligro ? (
-            <View style={estilos.iconoPeligro}>
+            <View className="w-[56px] h-[56px] rounded-campo bg-[#FEE2E2] items-center justify-center">
               <Ionicons name={icono} size={28} color={colores.peligro} />
             </View>
           ) : (
             <IconoMarca icono={icono} tamano={56} />
           )}
-          <Text accessibilityRole="header" style={estilos.titulo}>
+          <Text accessibilityRole="header" className="mt-[16px] text-[21px] font-extra text-tinta">
             {titulo}
           </Text>
-          {mensaje ? <Text style={estilos.mensaje}>{mensaje}</Text> : null}
-          <View style={estilos.botones}>
+          {mensaje ? <Text className="mt-[8px] text-[15px] text-gris leading-[21px]">{mensaje}</Text> : null}
+          <View className="flex-row items-center justify-end gap-[12px] mt-[20px]">
             {textoCancelar && onCancelar ? (
-              <Pressable accessibilityRole="button" onPress={onCancelar} style={estilos.cancelar}>
-                <Text style={estilos.textoCancelar}>{textoCancelar}</Text>
+              <Pressable accessibilityRole="button" onPress={onCancelar} className="px-[12px] py-[12px]">
+                <Text className="text-secundario font-extra text-[15px]">{textoCancelar}</Text>
               </Pressable>
             ) : null}
-            <BotonDegradado texto={textoAceptar} onPress={onAceptar} variante={peligro ? 'peligro' : 'marca'} style={estilos.aceptar} />
+            <BotonDegradado texto={textoAceptar} onPress={onAceptar} variante={peligro ? 'peligro' : 'marca'} className="min-w-[140px]" />
           </View>
         </Hoja>
       </View>
     </Modal>
   );
 }
-
-const estilos = StyleSheet.create({
-  velo: { flex: 1, backgroundColor: 'rgba(15,23,42,0.55)', justifyContent: 'center', padding: espacios.xxl },
-  hoja: { borderRadius: radios.tarjeta, maxWidth: 440, width: '100%', alignSelf: 'center' },
-  iconoPeligro: { width: 56, height: 56, borderRadius: 16, backgroundColor: '#FEE2E2', alignItems: 'center', justifyContent: 'center' },
-  titulo: { marginTop: espacios.l, fontSize: 21, fontFamily: fuentes.extra, color: neutros.tinta },
-  mensaje: { marginTop: espacios.s, fontSize: 15, color: neutros.gris, lineHeight: 21 },
-  botones: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: espacios.m, marginTop: espacios.xl },
-  aceptar: { minWidth: 140 },
-  cancelar: { paddingHorizontal: espacios.m, paddingVertical: espacios.m },
-  textoCancelar: { color: colores.secundario, fontFamily: fuentes.extra, fontSize: 15 },
-});
