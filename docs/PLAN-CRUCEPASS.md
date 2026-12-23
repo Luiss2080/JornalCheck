@@ -38,6 +38,12 @@ Lista corta de lo que faltaba al empezar (revisión de README, SPEC, BACKLOG, PA
 - [x] La app abre y funciona en el navegador (expo-sqlite wasm + COOP/COEP), puerto 8086.
 - [x] Capturas 412×915 de todas las pantallas de cada rol.
 
+## Tercera vuelta
+- [x] Tema oscuro (Claro / Oscuro / Sistema) y tamaño de texto en Preferencias.
+- [x] Cabecera que se desplaza con el contenido, como CrucePass.
+- [x] Avisos por usuario, recordatorios del teléfono, límite de intentos y datos personales borrables.
+- [x] Formularios en dos columnas en tablet.
+
 ## Pendiente (honesto)
 - Probar cámara, GPS, firma y compartir PDF en un teléfono Android real (en web se probó con cámara y ubicación simuladas del navegador).
-- El respaldo no incluye las fotos de asistencia (solo su enlace).
+- ~~El respaldo no incluye las fotos de asistencia~~: hecho en la tercera vuelta (respaldo v2 con fotos en base64).
