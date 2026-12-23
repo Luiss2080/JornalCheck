@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { colores } from '../../theme';
 import { imagenes } from '../../ui/imagenes';
-import { degradados, espacios, fuentes } from '../../ui/tokens';
+import { degradados, espacios } from '../../ui/tokens';
 import { Text } from '../Texto';
 import { FondoDegradado } from './FondoDegradado';
 import { ImagenFondo } from './ImagenFondo';
@@ -26,7 +26,7 @@ export function BotonRedondo({ icono, etiqueta, onPress, contador }: BotonRedond
       accessibilityLabel={contador ? `${etiqueta}, ${contador} pendientes` : etiqueta}
       onPress={onPress}
       hitSlop={6}
-      style={({ pressed }) => [estilos.redondo, pressed && { opacity: 0.8 }]}
+      className="w-[46px] h-[46px] rounded-[23px] bg-[rgba(15,23,42,0.55)] border border-[rgba(255,255,255,0.25)] items-center justify-center active:opacity-80"
     >
       <Ionicons name={icono} size={22} color={colores.blanco} />
       {contador ? (
@@ -69,15 +69,15 @@ export function EncabezadoApp({ titulo, subtitulo, imagen = imagenes.cabeceraIni
         {izquierda}
         <View className="flex-1 mx-[12px]">
           {subtitulo && izquierda ? (
-            <Text className="text-[rgba(255,255,255,0.9)] text-[14px] font-negrita mt-[2px]" style={estilos.subtitulo} numberOfLines={1}>
+            <Text className="text-[rgba(255,255,255,0.9)] text-[14px] font-negrita mt-[2px]" style={estilos.sombra} numberOfLines={1}>
               {subtitulo}
             </Text>
           ) : null}
-          <Text accessibilityRole="header" style={[estilos.titulo, izquierda ? estilos.tituloGrande : null]} numberOfLines={1}>
+          <Text accessibilityRole="header" className={`text-white font-extra ${izquierda ? 'text-[28px]' : 'text-[22px]'}`} style={estilos.sombra} numberOfLines={1}>
             {titulo}
           </Text>
           {subtitulo && !izquierda ? (
-            <Text className="text-[rgba(255,255,255,0.9)] text-[14px] font-negrita mt-[2px]" style={estilos.subtitulo} numberOfLines={1}>
+            <Text className="text-[rgba(255,255,255,0.9)] text-[14px] font-negrita mt-[2px]" style={estilos.sombra} numberOfLines={1}>
               {subtitulo}
             </Text>
           ) : null}
@@ -90,8 +90,6 @@ export function EncabezadoApp({ titulo, subtitulo, imagen = imagenes.cabeceraIni
 }
 
 const estilos = StyleSheet.create({
-  titulo: { color: colores.blanco, fontSize: 22, fontFamily: fuentes.extra, textShadowColor: 'rgba(0,0,0,0.35)', textShadowRadius: 6 },
-  tituloGrande: { fontSize: 28 },
-  subtitulo: { textShadowColor: 'rgba(0,0,0,0.35)', textShadowRadius: 6 },
-  redondo: { width: 46, height: 46, borderRadius: 23, backgroundColor: 'rgba(15,23,42,0.55)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.25)', alignItems: 'center', justifyContent: 'center' },
+  // Sombra del texto sobre la foto (NativeWind no tiene clases de text-shadow).
+  sombra: { textShadowColor: 'rgba(0,0,0,0.35)', textShadowRadius: 6 },
 });
