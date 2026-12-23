@@ -1,3 +1,5 @@
+import '../global.css';
+import '../src/ui/nativewind';
 import {
   Nunito_400Regular,
   Nunito_600SemiBold,
