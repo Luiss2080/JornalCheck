@@ -13,9 +13,11 @@ import { guardarAjuste, leerAjuste } from '../src/db/ajustes';
 import { factorExtra } from '../src/db/consultas';
 import { CLAVE_MIN } from '../src/lib/roles';
 import { validarFactor, validarNombre } from '../src/lib/validacion';
-import { espacios, neutros } from '../src/ui/tokens';
+import { espacios } from '../src/ui/tokens';
+import { useTema } from '../src/ui/tema';
 
 export default function Ajustes() {
+  const { c } = useTema();
   const db = useSQLiteContext();
   const { usuario, nombreRol, salir, puede } = useSesion();
   const { avisar, confirmar } = useDialogos();
@@ -67,15 +69,15 @@ export default function Ajustes() {
           <Pulsa className="flex-row items-center gap-[16px]" accessibilityLabel="Editar perfil" onPress={() => router.push('/perfil')}>
             <Avatar nombre={usuario?.nombre ?? '?'} avatar={usuario?.avatar} tamano={64} borde={false} />
             <View style={{ flex: 1, gap: 4 }}>
-              <Text className="text-[18px] font-extra text-tinta">{usuario?.nombre}</Text>
-              <Text className="text-gris text-[13.5px] leading-[19px]">@{usuario?.usuario}</Text>
+              <Text className="text-[18px] font-extra text-tinta dark:text-noche-tinta">{usuario?.nombre}</Text>
+              <Text className="text-gris dark:text-noche-gris text-[13.5px] leading-[19px]">@{usuario?.usuario}</Text>
               <Insignia texto={nombreRol} tono="marca" icono={usuario?.rol === 'capataz' ? 'construct' : 'briefcase'} />
             </View>
-            <Ionicons name="chevron-forward" size={20} color={neutros.gris} />
+            <Ionicons name="chevron-forward" size={20} color={c.gris} />
           </Pulsa>
           <Separador />
           <OpcionHoja icono="person-circle" texto="Mi perfil" detalle="Foto, nombre y seguridad" onPress={() => router.push('/perfil')} />
-          <OpcionHoja icono="options" texto="Preferencias" detalle="Avisos y tamaño del texto" onPress={() => router.push('/preferencias')} />
+          <OpcionHoja icono="options" texto="Preferencias" detalle="Avisos, tema y tamaño del texto" onPress={() => router.push('/preferencias')} />
           <OpcionHoja icono="key" texto="Cambiar contraseña" detalle={`Mínimo ${CLAVE_MIN} caracteres`} onPress={() => setHojaClave(true)} />
           <OpcionHoja icono="log-out" texto="Cerrar sesión" peligro onPress={cerrarSesion} />
         </Hoja>
@@ -135,7 +137,7 @@ export default function Ajustes() {
       <Aparece indice={4}>
         <Hoja relleno={espacios.l} style={{ gap: 6 }}>
           <TituloSeccion titulo="Acerca de" />
-          <Text className="text-gris text-[13.5px] leading-[19px]">JornalCheck {Constants.expoConfig?.version ?? ''} · Funciona sin internet. Los datos se guardan solo en este teléfono.</Text>
+          <Text className="text-gris dark:text-noche-gris text-[13.5px] leading-[19px]">JornalCheck {Constants.expoConfig?.version ?? ''} · Funciona sin internet. Los datos se guardan solo en este teléfono.</Text>
         </Hoja>
       </Aparece>
 

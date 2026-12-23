@@ -60,11 +60,11 @@ export default function Perfil() {
         <Hoja relleno={espacios.xl} curva style={{ alignItems: 'center', gap: espacios.m }}>
           <Pulsa accessibilityLabel="Cambiar foto de perfil" onPress={opcionesFoto} className="self-center">
             <Avatar nombre={nombre || usuario.nombre} avatar={avatar} tamano={104} borde={false} />
-            <View className="absolute right-0 bottom-[2px] w-[34px] h-[34px] rounded-[17px] bg-secundario border-[3px] border-white items-center justify-center">
+            <View className="absolute right-0 bottom-[2px] w-[34px] h-[34px] rounded-[17px] bg-secundario border-[3px] border-white dark:border-noche-superficie items-center justify-center">
               <Ionicons name="camera" size={18} color={colores.blanco} />
             </View>
           </Pulsa>
-          <Text className="text-[22px] font-extra text-tinta text-center">{nombre.trim() || usuario.nombre}</Text>
+          <Text className="text-[22px] font-extra text-tinta dark:text-noche-tinta text-center">{nombre.trim() || usuario.nombre}</Text>
           <View style={{ alignItems: 'center' }}>
             <Insignia texto={nombreRol} icono={usuario.rol === 'capataz' ? 'construct' : 'briefcase'} />
           </View>
@@ -87,7 +87,7 @@ export default function Perfil() {
             maxLength={60}
           />
           <View style={{ gap: espacios.s }}>
-            <Text className="text-[14px] font-negrita text-tinta">Color del avatar</Text>
+            <Text className="text-[14px] font-negrita text-tinta dark:text-noche-tinta">Color del avatar</Text>
             <View className="flex-row flex-wrap gap-[12px]" accessibilityRole="radiogroup">
               {COLORES_AVATAR.map((c) => {
                 const elegido = !foto && c === color;
@@ -107,7 +107,7 @@ export default function Perfil() {
         <Hoja relleno={espacios.m}>
           <OpcionHoja icono="key" texto="Cambiar contraseña" detalle="Pide la contraseña actual" onPress={() => setHojaClave(true)} />
           <Separador />
-          <OpcionHoja icono="options" texto="Preferencias" detalle="Avisos y tamaño del texto" onPress={() => router.push('/preferencias')} />
+          <OpcionHoja icono="options" texto="Preferencias" detalle="Avisos, tema y tamaño del texto" onPress={() => router.push('/preferencias')} />
           <Separador />
           <OpcionHoja icono="shield-checkmark" texto="Términos y privacidad" onPress={() => router.push('/legal')} />
           <Separador />
