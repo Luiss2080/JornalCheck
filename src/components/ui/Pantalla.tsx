@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { espacios } from '../../ui/tokens';
 import { BarraInferior, ALTO_TOTAL_BARRA } from './BarraInferior';
-import { ANCHO_MAXIMO, usePantalla } from './responsive';
+import { usePantalla } from './responsive';
 
 type Props = {
   /** La cabecera (normalmente un EncabezadoApp). */
@@ -34,7 +34,8 @@ export function Pantalla({ encabezado, children, solape = 30, refreshControl, pi
       <View className="flex-1 z-[1]" style={{ marginTop: -solape }}>
         <ScrollView
           className="flex-1 z-[1]"
-          contentContainerStyle={[estilos.contenido, tablet && estilos.contenidoTablet, { paddingBottom: reservado }]}
+          contentContainerClassName={tablet ? 'w-full max-w-[960px] self-center px-[24px] gap-[20px]' : 'px-[16px] gap-[16px]'}
+          contentContainerStyle={{ paddingBottom: reservado }}
           refreshControl={refreshControl}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
@@ -44,7 +45,7 @@ export function Pantalla({ encabezado, children, solape = 30, refreshControl, pi
       </View>
       {pie ? (
         <View className="z-[2] px-[20px] pt-[12px] bg-white rounded-tl-[24px] rounded-tr-[24px]" style={[estilos.pie, { paddingBottom: bottom + espacios.m }]}>
-          <View className="w-full self-center" style={estilos.centrado}>{pie}</View>
+          <View className="w-full max-w-[960px] self-center">{pie}</View>
         </View>
       ) : null}
       {barra ? (
@@ -57,8 +58,6 @@ export function Pantalla({ encabezado, children, solape = 30, refreshControl, pi
 }
 
 const estilos = StyleSheet.create({
-  contenido: { paddingHorizontal: espacios.l, gap: espacios.l },
-  contenidoTablet: { width: '100%', maxWidth: ANCHO_MAXIMO, alignSelf: 'center', paddingHorizontal: espacios.xxl, gap: espacios.xl },
-  centrado: { maxWidth: ANCHO_MAXIMO },
+  // Sombra hacia arriba del pie fijo (desplazamiento negativo: no hay clase equivalente).
   pie: { shadowColor: '#0F172A', shadowOpacity: 0.08, shadowRadius: 16, shadowOffset: { width: 0, height: -4 }, elevation: 12 },
 });
