@@ -14,28 +14,51 @@
     "android": {
       "package": "com.luiss2080.jornalcheck",
       "adaptiveIcon": {
-        "foregroundImage": "./assets/images/icon.png",
-        "backgroundColor": "#b45309"
-      }
+        "foregroundImage": "./assets/images/marca/adaptive-icon.png",
+        "backgroundColor": "#B45309"
+      },
+      "permissions": [
+        "CAMERA",
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION"
+      ]
     },
     "plugins": [
       "expo-router",
       [
         "expo-splash-screen",
         {
-          "image": "./assets/images/splash.png",
+          "image": "./assets/images/marca/splash.png",
           "resizeMode": "cover",
-          "backgroundColor": "#e8780f"
+          "backgroundColor": "#D97706"
         }
       ],
-      "expo-font"
+      "expo-font",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "JornalCheck usa la cámara para la foto de la cuadrilla al marcar asistencia.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "JornalCheck guarda la ubicación de la obra al marcar asistencia para evitar marcas falsas."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true
     },
-    "icon": "./assets/images/icon.png",
+    "icon": "./assets/images/marca/icon.png",
     "web": {
-      "bundler": "metro"
+      "bundler": "metro",
+      "favicon": "./assets/images/marca/favicon.png",
+      "name": "JornalCheck",
+      "themeColor": "#B45309",
+      "backgroundColor": "#F1F4F7"
     }
   }
 }
