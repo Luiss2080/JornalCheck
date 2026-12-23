@@ -26,3 +26,4 @@ export { Pantalla } from './Pantalla';
 export { Pulsa } from './Pulsa';
 export { TituloSeccion } from './TituloSeccion';
 export { useReducirMovimiento } from './movimiento';
+export { Redes, REDES } from './Redes';

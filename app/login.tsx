@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useSesion } from '../src/auth';
 import { Text } from '../src/components/Texto';
-import { Aparece, BotonDegradado, Campo, CuentasDemo, Hoja, ImagenAncha, TituloSeccion, useDialogos, type CuentaDemo } from '../src/components/ui';
+import { Aparece, BotonDegradado, Campo, CuentasDemo, Hoja, ImagenAncha, Redes, TituloSeccion, useDialogos, type CuentaDemo } from '../src/components/ui';
 import { CUENTAS_DEMO } from '../src/lib/demo';
 import { ESLOGAN, colores } from '../src/theme';
 import { imagenes, proporciones } from '../src/ui/imagenes';
@@ -136,6 +136,8 @@ export default function Login() {
             </View>
           </Hoja>
         </Aparece>
+
+        <Redes />
 
         <View style={estilos.pie}>
           <Ionicons name="cloud-offline-outline" size={14} color={neutros.gris} />
