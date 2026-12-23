@@ -36,40 +36,40 @@
 
 **Fase:** 2 — Núcleo de la propuesta. **Estimación:** 3 días.
 
-- [ ] Dado que uso la app, cuando marco la asistencia de una cuadrilla, entonces queda un registro por trabajador.
-- [ ] Caso borde: No se marca dos veces el mismo día.
+- [x] Dado que uso la app, cuando marco la asistencia de una cuadrilla, entonces queda un registro por trabajador.
+- [x] Caso borde: No se marca dos veces el mismo día.
 
 ### HU-02 — Asistencia con foto y ubicación
 **Como** contratista **quiero** asistencia con foto y ubicación **para** evitar asistencias falsas.
 
 **Fase:** 2 — Núcleo de la propuesta. **Estimación:** 4 días.
 
-- [ ] Dado que uso la app, cuando marco con foto y permiso de ubicación, entonces se guardan foto, hora y coordenadas.
-- [ ] Caso borde: Sin permiso se marca indicando que no hay ubicación.
+- [x] Dado que uso la app, cuando marco con foto y permiso de ubicación, entonces se guardan foto, hora y coordenadas.
+- [x] Caso borde: Sin permiso se marca indicando que no hay ubicación.
 
 ### HU-03 — Horas extra
 **Como** contratista **quiero** horas extra **para** pagar lo trabajado.
 
 **Fase:** 2 — Núcleo de la propuesta. **Estimación:** 2 días.
 
-- [ ] Dado que uso la app, cuando cargo horas extra, entonces se calculan con la tarifa configurada.
-- [ ] Caso borde: Cambiar la tarifa no altera semanas cerradas.
+- [x] Dado que uso la app, cuando cargo horas extra, entonces se calculan con la tarifa configurada.
+- [x] Caso borde: Cambiar la tarifa no altera semanas cerradas.
 
 ### HU-04 — Adelantos con firma
 **Como** contratista **quiero** adelantos con firma **para** dejar constancia del dinero.
 
 **Fase:** 3 — Diferenciador. **Estimación:** 3 días.
 
-- [ ] Dado que uso la app, cuando el trabajador firma en pantalla, entonces el adelanto se descuenta del saldo.
-- [ ] Caso borde: Sin firma no se guarda el adelanto.
+- [x] Dado que uso la app, cuando el trabajador firma en pantalla, entonces el adelanto se descuenta del saldo.
+- [x] Caso borde: Sin firma no se guarda el adelanto.
 
 ### HU-05 — Planilla semanal
 **Como** contratista **quiero** planilla semanal **para** pagar el sábado sin errores.
 
 **Fase:** 3 — Diferenciador. **Estimación:** 3 días.
 
-- [ ] Dado que uso la app, cuando cierro la semana, entonces total es jornales más extras menos adelantos.
-- [ ] Caso borde: Una semana cerrada no se edita.
+- [x] Dado que uso la app, cuando cierro la semana, entonces total es jornales más extras menos adelantos.
+- [x] Caso borde: Una semana cerrada no se edita.
 
 ## 5. Pantallas
 | Historia | Pantalla |
@@ -101,7 +101,7 @@ Se agregan como migraciones nuevas sobre `src/db/schema.ts`; revisa las tablas e
 Ninguna función planificada lo requiere.
 
 ## 9. Privacidad
-Guardar solo los datos necesarios, pedir consentimiento antes de usar datos de terceros y permitir borrarlos.
+Guardar solo los datos necesarios, pedir consentimiento antes de usar datos de terceros y permitir borrarlos. **Hecho:** el alta de un trabajador pide confirmar su consentimiento (foto, ubicación y firma); un trabajador de baja con movimientos tiene «Borrar sus datos personales»; la cuenta de un capataz se puede borrar.
 
 ## 10. Riesgos
 | Riesgo | Mitigación |
@@ -112,6 +112,6 @@ Guardar solo los datos necesarios, pedir consentimiento antes de usar datos de t
 | Un permiso denegado bloquea el uso | Toda función con cámara o ubicación tiene alternativa manual |
 
 ## 11. Criterios para lanzar
-- [ ] Todas las historias aceptadas.
-- [ ] Respaldo y restauración probados.
-- [ ] Piloto de dos semanas sin errores que impidan trabajar.
+- [x] Todas las historias aceptadas (ver [AUDITORIA.md](AUDITORIA.md)).
+- [x] Respaldo y restauración probados (con fotos desde la v2 del respaldo).
+- [ ] Piloto de dos semanas sin errores que impidan trabajar (requiere clientes reales).
