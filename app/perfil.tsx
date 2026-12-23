@@ -65,7 +65,9 @@ export default function Perfil() {
             </View>
           </Pulsa>
           <Text style={estilos.nombre}>{nombre.trim() || usuario.nombre}</Text>
-          <Insignia texto={nombreRol} icono={usuario.rol === 'capataz' ? 'construct' : 'briefcase'} />
+          <View style={{ alignItems: 'center' }}>
+            <Insignia texto={nombreRol} icono={usuario.rol === 'capataz' ? 'construct' : 'briefcase'} />
+          </View>
         </Hoja>
       </Aparece>
 
