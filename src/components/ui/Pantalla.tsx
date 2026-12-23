@@ -21,28 +21,29 @@ type Props = {
 
 /** Marco común: fondo claro, cabecera de marca y contenido que se monta encima con scroll. */
 export function Pantalla({ encabezado, children, solape = 30, refreshControl, pie, barra }: Props) {
-  const { bottom } = useSafeAreaInsets();
+  const { top, bottom } = useSafeAreaInsets();
   const { tablet } = usePantalla();
   const abajo = Math.max(bottom, 10);
   const reservado = barra ? ALTO_TOTAL_BARRA + abajo + espacios.l : pie ? espacios.l : espacios.xxl + bottom;
   return (
     <View className="flex-1 bg-fondo-claro">
-      {encabezado}
-      {/* El margen va en una vista envolvente: en web, el ScrollView aplicaba su marginTop
-          también al contenido, que quedaba recortado arriba. zIndex: las capas absolutas de
-          la cabecera se pintaban encima del contenido que la solapa. */}
-      <View className="flex-1 z-[1]" style={{ marginTop: -solape }}>
-        <ScrollView
-          className="flex-1 z-[1]"
-          contentContainerClassName={tablet ? 'w-full max-w-[960px] self-center px-[24px] gap-[20px]' : 'px-[16px] gap-[16px]'}
-          contentContainerStyle={{ paddingBottom: reservado }}
-          refreshControl={refreshControl}
-          keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}
-        >
+      {/* La cabecera va dentro del scroll y se desplaza con el contenido, como en CrucePass:
+          fija, los títulos sin tarjeta pasaban por encima de su borde inferior. zIndex: la
+          hoja que la solapa se pinta encima de sus capas absolutas. */}
+      <ScrollView
+        className="flex-1"
+        contentContainerStyle={{ paddingBottom: reservado }}
+        refreshControl={refreshControl}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+      >
+        {encabezado}
+        <View className={tablet ? 'z-[1] w-full max-w-[960px] self-center px-[24px] gap-[20px]' : 'z-[1] px-[16px] gap-[16px]'} style={{ marginTop: -solape }}>
           {children}
-        </ScrollView>
-      </View>
+        </View>
+      </ScrollView>
+      {/* Franja de marca bajo la barra de estado: al irse la cabecera, los íconos claros siguen legibles. */}
+      {top > 0 ? <View className="absolute top-0 left-0 right-0 z-[4] bg-secundario" style={{ height: top }} pointerEvents="none" /> : null}
       {pie ? (
         <View className="z-[2] px-[20px] pt-[12px] bg-white rounded-tl-[24px] rounded-tr-[24px]" style={[estilos.pie, { paddingBottom: bottom + espacios.m }]}>
           <View className="w-full max-w-[960px] self-center">{pie}</View>
