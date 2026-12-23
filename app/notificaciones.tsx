@@ -148,7 +148,7 @@ export default function Notificaciones() {
                   accessibilityLabel={`${a.leido ? '' : 'Sin leer. '}${a.titulo}. ${a.mensaje}`}
                   className=""
                 >
-                  <Hoja relleno={espacios.m} style={[estilos.tarjeta, !a.leido && estilos.noLeido]}>
+                  <Hoja relleno={espacios.m} className={`flex-row items-center gap-[12px] ${a.leido ? '' : 'border-l-[4px] border-l-primario'}`} style={estilos.tarjeta}>
                     <IconoMarca icono={TIPOS_AVISO[a.tipo]?.icono as keyof typeof Ionicons.glyphMap} tamano={46} variante={a.leido ? 'suave' : a.tipo === 'semana' ? 'oscuro' : 'marca'} />
                     <View style={{ flex: 1 }}>
                       <Text className={`text-[15.5px] ${!!a.leido ? 'font-negrita text-[#334155]' : 'font-extra text-tinta'}`} numberOfLines={2}>
@@ -174,6 +174,6 @@ export default function Notificaciones() {
 }
 
 const estilos = StyleSheet.create({
-  tarjeta: { flexDirection: 'row', alignItems: 'center', gap: espacios.m, shadowOpacity: 0.04 },
-  noLeido: { borderLeftWidth: 4, borderLeftColor: colores.primario },
+  // Sombra más suave que la de Hoja (solo se cambia la opacidad).
+  tarjeta: { shadowOpacity: 0.04 },
 });
