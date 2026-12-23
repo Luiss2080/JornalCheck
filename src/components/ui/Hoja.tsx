@@ -2,11 +2,13 @@ import { useState, type ReactNode } from 'react';
 import { Image, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { imagenes } from '../../ui/imagenes';
-import { espacios, neutros, radios, sombra } from '../../ui/tokens';
+import { espacios, sombra } from '../../ui/tokens';
 
 type Props = {
   children: ReactNode;
   style?: StyleProp<ViewStyle>;
+  /** Clases de Tailwind extra. */
+  className?: string;
   /** Relleno interno; por defecto 16. */
   relleno?: number;
   /** Curva ámbar decorativa en la esquina inferior derecha (como la ola verde de CrucePass). */
@@ -14,15 +16,16 @@ type Props = {
 };
 
 /** Tarjeta blanca de esquinas 24 con sombra suave (equivale a `Hoja` de CrucePass). */
-export function Hoja({ children, style, relleno = espacios.l, curva }: Props) {
+export function Hoja({ children, style, className, relleno = espacios.l, curva }: Props) {
   const [medida, setMedida] = useState({ ancho: 0, alto: 0 });
   return (
     <View
-      style={[estilos.hoja, { padding: relleno }, style]}
+      className={`bg-white rounded-tarjeta ${className ?? ''}`}
+      style={[sombra, { padding: relleno }, style]}
       onLayout={curva ? (e) => setMedida({ ancho: Math.round(e.nativeEvent.layout.width), alto: Math.round(e.nativeEvent.layout.height) }) : undefined}
     >
       {curva && medida.ancho > 0 ? (
-        <View style={[StyleSheet.absoluteFill, estilos.recorte]} pointerEvents="none">
+        <View style={StyleSheet.absoluteFill} className="rounded-tarjeta overflow-hidden" pointerEvents="none">
           <Image
             source={imagenes.curva}
             resizeMode="stretch"
@@ -35,8 +38,3 @@ export function Hoja({ children, style, relleno = espacios.l, curva }: Props) {
     </View>
   );
 }
-
-const estilos = StyleSheet.create({
-  hoja: { backgroundColor: neutros.blanco, borderRadius: radios.tarjeta, ...sombra },
-  recorte: { borderRadius: radios.tarjeta, overflow: 'hidden' },
-});
