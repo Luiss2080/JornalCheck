@@ -1,17 +1,19 @@
 # Pantallas — JornalCheck
 
-## Mapa de navegación
+## Mapa de navegación (rutas reales)
 ```
-app/index.tsx  (Lista principal)
-├── app/nuevo.tsx  (Alta)
-├── app/detalle/[id].tsx  (Detalle)
-├── app/trabajadores-y-cuadrillas.tsx  (HU-01, propuesta)
-├── app/asistencia-foto-y-ubicacion.tsx  (HU-02, propuesta)
-├── app/horas-extra.tsx  (HU-03, propuesta)
-├── app/adelantos-firma.tsx  (HU-04, propuesta)
-└── app/planilla-semanal.tsx  (HU-05, propuesta)
+app/bienvenida.tsx → app/login.tsx / app/registro.tsx
+app/index.tsx  (Inicio)                        barra: Inicio · Personal · Asistencia · Planilla · Ajustes
+├── app/trabajadores.tsx  (HU-01 lista)  → app/ficha/[id].tsx (detalle) → app/trabajador.tsx (alta y edición)
+├── app/cuadrillas.tsx · app/obras.tsx  (HU-01)
+├── app/asistencia.tsx  (HU-02 marcado con cámara, HU-03 horas)
+├── app/adelantos.tsx → app/adelanto.tsx  (HU-04 firma)
+├── app/planilla.tsx  (HU-05 planilla y PDF)
+├── app/ajustes.tsx  (HU-03 tarifa) → perfil, preferencias, usuarios, respaldo, legal
+└── app/notificaciones.tsx · estadisticas.tsx · historial.tsx · favoritos.tsx · ayuda.tsx
 ```
-Las rutas marcadas como propuesta son sugeridas; algunas pueden quedar como sección del detalle.
+Los nombres sugeridos al planificar (`app/nuevo.tsx`, `app/detalle/[id].tsx`, `app/horas-extra.tsx`…) quedaron
+con las rutas de arriba. Todas tienen estado de carga, vacío y error, y se ven en tema claro y oscuro.
 
 ## Elementos comunes
 - Encabezado con título y botón volver.
@@ -24,17 +26,17 @@ Las rutas marcadas como propuesta son sugeridas; algunas pueden quedar como secc
 ### Lista principal — `app/index.tsx`
 - **Objetivo:** Ver registros y abrir uno.
 - **Estado vacío:** «Todavía no hay registros».
-- **Pendiente:** editar, borrar y buscar.
+- **Hecho:** editar, borrar y buscar (buscador en Personal, edición en `app/trabajador.tsx`, borrado con confirmación).
 
 ### Alta — `app/nuevo.tsx`
 - **Objetivo:** Cargar un registro nuevo con validación.
 - **Estado vacío:** «Todavía no hay registros».
-- **Pendiente:** editar, borrar y buscar.
+- **Hecho:** editar, borrar y buscar (buscador en Personal, edición en `app/trabajador.tsx`, borrado con confirmación).
 
 ### Detalle — `app/detalle/[id].tsx`
 - **Objetivo:** Ver el registro, sus movimientos y el total.
 - **Estado vacío:** «Todavía no hay registros».
-- **Pendiente:** editar, borrar y buscar.
+- **Hecho:** editar, borrar y buscar (buscador en Personal, edición en `app/trabajador.tsx`, borrado con confirmación).
 
 ## Pantallas de la propuesta
 
