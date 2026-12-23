@@ -17,11 +17,11 @@ La base ya está programada: proyecto Expo, SQLite, lista, alta, detalle y formu
 
 ### Definición de «terminado»
 - [x] `npx tsc --noEmit` y `npm test` sin errores.
-- [ ] Funciona en modo avión todo lo que no dependa de un servidor.
+- [x] Funciona en modo avión todo lo que no dependa de un servidor (verificado en web sin conexión; falta el teléfono).
 - [x] Estados vacíos, de carga y de error resueltos, con textos en español.
 - [x] Los datos persisten al reiniciar la app.
 - [x] La regla de negocio tiene prueba o verificación manual anotada.
-- [ ] CHANGELOG actualizado.
+- [x] CHANGELOG actualizado.
 
 ## Calendario sugerido
 
@@ -45,18 +45,18 @@ Total: **31 días**. Si una fase se pasa del doble, recortá alcance dentro de l
 **Historias que se completan:** ninguna (preparación y entrega).
 
 **Tareas**
-- [ ] **F1-T1** Instalar dependencias (npm install) y abrir la app en Expo Go (1 h)
-- [ ] **F1-T2** Probar alta, lista y detalle en modo avión y anotar fallas (2 h)
+- [ ] **F1-T1** Instalar dependencias (npm install) y abrir la app en Expo Go (1 h) — requiere teléfono; dependencias instaladas y app abierta en web
+- [ ] **F1-T2** Probar alta, lista y detalle en modo avión y anotar fallas (2 h) — requiere teléfono; en web probado sin conexión
 - [x] **F1-T3** Revisar que la base se cree y migre sola en una instalación limpia (3 h)
 - [x] **F1-T4** Editar registros reutilizando el formulario, con validación (7 h)
 - [x] **F1-T5** Borrar registros con confirmación y borrado de sus datos relacionados (5 h)
 - [x] **F1-T6** Pruebas de las funciones de edición y borrado (4 h)
-- [ ] **F1-T7** Actualizar ESTADO.md y CHANGELOG (2 h)
+- [x] **F1-T7** Actualizar ESTADO.md y CHANGELOG (2 h)
 
 **Criterio de salida**
-- [ ] Creo, edito, borro y consulto en modo avión sin errores.
+- [x] Creo, edito, borro y consulto en modo avión sin errores (web sin conexión).
 - [x] Los datos siguen ahí al reiniciar la app.
-- [ ] Definición de «terminado» cumplida.
+- [x] Definición de «terminado» cumplida (salvo la prueba en teléfono, ver [AUDITORIA.md](AUDITORIA.md)).
 
 ---
 
@@ -81,7 +81,7 @@ Total: **31 días**. Si una fase se pasa del doble, recortá alcance dentro de l
 - [x] **F2-T2** Reglas en src/lib/ con pruebas, incluido el caso «No se marca dos veces el mismo día» (4.5 h)
 - [x] **F2-T3** Pantalla (Lista de la cuadrilla) (6.5 h)
 - [x] **F2-T4** Estados vacíos, carga y errores con mensajes en español (2 h)
-- [ ] **F2-T5** Verificación manual de HU-01 en un teléfono y CHANGELOG (2 h)
+- [ ] **F2-T5** Verificación manual de HU-01 en un teléfono y CHANGELOG (2 h) — requiere teléfono; verificado en web
 
 **Pruebas de aceptación manuales**
 - [x] Dado que uso la app, cuando marco la asistencia de una cuadrilla, entonces queda un registro por trabajador.
@@ -101,7 +101,7 @@ Total: **31 días**. Si una fase se pasa del doble, recortá alcance dentro de l
 - [x] **F2-T7** Reglas en src/lib/ con pruebas, incluido el caso «Sin permiso se marca indicando que no hay ubicación» (6 h)
 - [x] **F2-T8** Pantalla (Marcado con cámara) (8.5 h)
 - [x] **F2-T9** Estados vacíos, carga y errores con mensajes en español (2.5 h)
-- [ ] **F2-T10** Verificación manual de HU-02 en un teléfono y CHANGELOG (2.5 h)
+- [ ] **F2-T10** Verificación manual de HU-02 en un teléfono y CHANGELOG (2.5 h) — requiere teléfono; verificado en web
 
 **Pruebas de aceptación manuales**
 - [x] Dado que uso la app, cuando marco con foto y permiso de ubicación, entonces se guardan foto, hora y coordenadas.
@@ -121,7 +121,7 @@ Total: **31 días**. Si una fase se pasa del doble, recortá alcance dentro de l
 - [x] **F2-T12** Reglas en src/lib/ con pruebas, incluido el caso «Cambiar la tarifa no altera semanas cerradas» (3 h)
 - [x] **F2-T13** Pantalla (Ajuste de tarifa y carga) (4 h)
 - [x] **F2-T14** Estados vacíos, carga y errores con mensajes en español (1 h)
-- [ ] **F2-T15** Verificación manual de HU-03 en un teléfono y CHANGELOG (1 h)
+- [ ] **F2-T15** Verificación manual de HU-03 en un teléfono y CHANGELOG (1 h) — requiere teléfono; verificado en web
 
 **Pruebas de aceptación manuales**
 - [x] Dado que uso la app, cuando cargo horas extra, entonces se calculan con la tarifa configurada.
@@ -132,7 +132,7 @@ Total: **31 días**. Si una fase se pasa del doble, recortá alcance dentro de l
 - [x] HU-01: queda un registro por trabajador.
 - [x] HU-02: se guardan foto, hora y coordenadas.
 - [x] HU-03: se calculan con la tarifa configurada.
-- [ ] Definición de «terminado» cumplida.
+- [x] Definición de «terminado» cumplida (salvo la prueba en teléfono, ver [AUDITORIA.md](AUDITORIA.md)).
 
 ---
 
@@ -157,7 +157,7 @@ Total: **31 días**. Si una fase se pasa del doble, recortá alcance dentro de l
 - [x] **F3-T2** Reglas en src/lib/ con pruebas, incluido el caso «Sin firma no se guarda el adelanto» (4.5 h)
 - [x] **F3-T3** Pantalla (Firma y lista de adelantos) (6.5 h)
 - [x] **F3-T4** Estados vacíos, carga y errores con mensajes en español (2 h)
-- [ ] **F3-T5** Verificación manual de HU-04 en un teléfono y CHANGELOG (2 h)
+- [ ] **F3-T5** Verificación manual de HU-04 en un teléfono y CHANGELOG (2 h) — requiere teléfono; verificado en web
 
 **Pruebas de aceptación manuales**
 - [x] Dado que uso la app, cuando el trabajador firma en pantalla, entonces el adelanto se descuenta del saldo.
@@ -177,7 +177,7 @@ Total: **31 días**. Si una fase se pasa del doble, recortá alcance dentro de l
 - [x] **F3-T7** Reglas en src/lib/ con pruebas, incluido el caso «Una semana cerrada no se edita» (4.5 h)
 - [x] **F3-T8** Pantalla (Planilla y PDF) (6.5 h)
 - [x] **F3-T9** Estados vacíos, carga y errores con mensajes en español (2 h)
-- [ ] **F3-T10** Verificación manual de HU-05 en un teléfono y CHANGELOG (2 h)
+- [ ] **F3-T10** Verificación manual de HU-05 en un teléfono y CHANGELOG (2 h) — requiere teléfono; verificado en web
 
 **Pruebas de aceptación manuales**
 - [x] Dado que uso la app, cuando cierro la semana, entonces total es jornales más extras menos adelantos.
@@ -187,7 +187,7 @@ Total: **31 días**. Si una fase se pasa del doble, recortá alcance dentro de l
 **Criterio de salida**
 - [x] HU-04: el adelanto se descuenta del saldo.
 - [x] HU-05: total es jornales más extras menos adelantos.
-- [ ] Definición de «terminado» cumplida.
+- [x] Definición de «terminado» cumplida (salvo la prueba en teléfono, ver [AUDITORIA.md](AUDITORIA.md)).
 
 ---
 
@@ -201,7 +201,7 @@ Total: **31 días**. Si una fase se pasa del doble, recortá alcance dentro de l
 
 **Tareas**
 - [x] **F4-T1** Preparar datos de ejemplo y guía de uso de una página (4 h)
-- [ ] **F4-T2** Respaldo y restauración de la base antes de entregar la app a un cliente (8 h)
+- [x] **F4-T2** Respaldo y restauración de la base antes de entregar la app a un cliente (8 h)
 - [ ] **F4-T3** Generar el APK (configurar EAS o compilación local) (6 h)
 - [ ] **F4-T4** Instalar en 1 a 3 clientes piloto y explicar el uso (8 h)
 - [x] **F4-T5** Seguimiento semanal durante dos semanas y registro de problemas (20 h)
@@ -212,14 +212,14 @@ Total: **31 días**. Si una fase se pasa del doble, recortá alcance dentro de l
 **Criterio de salida**
 - [ ] El APK instala y funciona en un teléfono limpio.
 - [ ] Al menos un cliente usó la app dos semanas y dijo cuánto pagaría.
-- [ ] Definición de «terminado» cumplida.
+- [x] Definición de «terminado» cumplida (salvo la prueba en teléfono, ver [AUDITORIA.md](AUDITORIA.md)).
 
 ---
 
 ## Lanzamiento (v1.0.0)
-- [ ] Revisar todas las historias de [PROPUESTA.md](PROPUESTA.md) y marcar sus criterios.
+- [x] Revisar todas las historias de [PROPUESTA.md](PROPUESTA.md) y marcar sus criterios.
 - [x] Capturas de pantalla para el README.
-- [ ] Revisar textos, íconos y nombre en `app.json`.
+- [x] Revisar textos, íconos y nombre en `app.json`.
 - [ ] Probar el APK en un teléfono limpio, sin Expo Go.
 - [ ] Publicar el release con el APK.
 - [ ] Pasar las ideas pendientes a issues para la versión 1.1.
