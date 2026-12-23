@@ -4,6 +4,20 @@ Todos los cambios notables de este proyecto se documentan aquí. El formato sigu
 
 ## [Sin publicar]
 
+### Agregado (tercera vuelta)
+- Tema oscuro Claro / Oscuro / Sistema con NativeWind (`dark:` y paleta `noche`), guardado por usuario.
+- Recordatorios del teléfono con expo-notifications (asistencia 9:00, cierre del viernes 17:00).
+- Respaldo v2 con las fotos de asistencia dentro del archivo.
+- Límite de 5 intentos de acceso; carnet y obra sin repetir; consentimiento al dar de alta; borrar datos
+  personales de un trabajador de baja y la cuenta de un capataz.
+- Formularios en dos columnas en tablet; Personal se pinta de a 50.
+- `docs/AUDITORIA.md` con los hallazgos y el cumplimiento de cada documento.
+
+### Corregido (tercera vuelta)
+- Cambiar una preferencia o el perfil devolvía al Inicio (la base se reabría en cada render).
+- Los títulos de sección pasaban sobre la cabecera al desplazar: ahora la cabecera se va con el contenido.
+- «Leído» de los avisos era compartido entre usuarios; el capataz veía avisos de cierre de semana.
+
 ### Agregado
 - Estructura inicial del repositorio: licencia MIT, guía de contribución, código de conducta, política de seguridad, soporte, plantillas de issues y pull requests, CI y Dependabot.
 - Proyecto Expo (TypeScript) con Expo Router, SQLite local con migraciones, tema, utilidades de formato y CSV, y pruebas.
