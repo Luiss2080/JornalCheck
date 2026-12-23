@@ -8,7 +8,7 @@ import { View } from 'react-native';
 import { useSesion } from '../src/auth';
 import { Text } from '../src/components/Texto';
 import { HojaClave } from '../src/components/HojaClave';
-import { Aparece, Avatar, BotonDegradado, Campo, EncabezadoApp, Hoja, Insignia, OpcionHoja, Pantalla, Pulsa, Separador, TituloSeccion, useDialogos } from '../src/components/ui';
+import { Aparece, Avatar, BotonDegradado, Campo, EncabezadoApp, Hoja, Insignia, OpcionHoja, Pantalla, Pulsa, Separador, TituloSeccion, useDialogos, Grilla } from '../src/components/ui';
 import { guardarAjuste, leerAjuste } from '../src/db/ajustes';
 import { factorExtra } from '../src/db/consultas';
 import { CLAVE_MIN } from '../src/lib/roles';
@@ -64,6 +64,8 @@ export default function Ajustes() {
 
   return (
     <Pantalla encabezado={encabezado} barra="ajustes">
+      {/* En tablet las hojas se reparten en dos columnas. */}
+      <Grilla alinear="inicio">
       <Aparece>
         <Hoja relleno={espacios.xl} style={{ gap: espacios.m }}>
           <Pulsa className="flex-row items-center gap-[16px]" accessibilityLabel="Editar perfil" onPress={() => router.push('/perfil')}>
@@ -140,6 +142,8 @@ export default function Ajustes() {
           <Text className="text-gris dark:text-noche-gris text-[13.5px] leading-[19px]">JornalCheck {Constants.expoConfig?.version ?? ''} · Funciona sin internet. Los datos se guardan solo en este teléfono.</Text>
         </Hoja>
       </Aparece>
+
+      </Grilla>
 
       <HojaClave visible={hojaClave} onCerrar={() => setHojaClave(false)} />
     </Pantalla>
