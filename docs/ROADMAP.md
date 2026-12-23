@@ -2,7 +2,7 @@
 
 > Asistencia con foto y ubicación, adelantos firmados y planilla semanal.
 
-La base ya está programada: proyecto Expo, SQLite, lista, alta, detalle y formularios (ver [ESTADO.md](ESTADO.md)). Falta probarla en un teléfono.
+**Estado (diciembre 2026):** fases 1 a 3 hechas y verificadas en el navegador; de la fase 4 están hechos los datos de ejemplo, el respaldo (con fotos) y las capturas. Falta lo que pide un teléfono real o al usuario: APK, piloto y release. Detalle ítem por ítem en [AUDITORIA.md](AUDITORIA.md).
 
 ## Resumen
 - **Objetivo:** Asistencia con foto y ubicación, adelantos firmados y planilla semanal.
@@ -12,12 +12,12 @@ La base ya está programada: proyecto Expo, SQLite, lista, alta, detalle y formu
 
 ## Línea de tiempo
 
-| Fase | Nombre | Objetivo | Días | Semana acumulada |
-|---|---|---|---|---|
-| 1 | Completar la base | Dejar lo ya programado verificado en un teléfono y permitir corregir errores de carga. | 4 | 1 |
-| 2 | Núcleo de la propuesta | Construir lo que el cliente usa cada semana. | 9 | 3 |
-| 3 | Diferenciador | Construir lo que justifica pagar por la app. | 6 | 4 |
-| 4 | Piloto y lanzamiento | Validar con clientes reales y publicar la versión 1.0.0. | 12 | 7 |
+| Fase | Nombre | Objetivo | Días | Semana acumulada | Estado |
+|---|---|---|---|---|---|
+| 1 | Completar la base | Dejar lo ya programado verificado en un teléfono y permitir corregir errores de carga. | 4 | 1 | Hecha (falta probar en teléfono) |
+| 2 | Núcleo de la propuesta | Construir lo que el cliente usa cada semana. | 9 | 3 | Hecha |
+| 3 | Diferenciador | Construir lo que justifica pagar por la app. | 6 | 4 | Hecha |
+| 4 | Piloto y lanzamiento | Validar con clientes reales y publicar la versión 1.0.0. | 12 | 7 | En parte: falta APK, piloto y release (usuario) |
 
 ## Hitos
 
@@ -108,4 +108,5 @@ La base ya está programada: proyecto Expo, SQLite, lista, alta, detalle y formu
 - Versión iOS y publicación en tiendas.
 - Sincronización y respaldo en la nube.
 - Varios usuarios con permisos (hecho: contratista y capataz, cada uno con lo suyo).
+- Tema oscuro, recordatorios del teléfono y respaldo con fotos (hechos en la tercera vuelta).
 - Lo que pidan los clientes del piloto y no haya entrado.
