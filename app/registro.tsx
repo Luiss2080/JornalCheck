@@ -4,7 +4,7 @@ import { KeyboardAvoidingView, Platform, View } from 'react-native';
 
 import { useSesion } from '../src/auth';
 import { Text } from '../src/components/Texto';
-import { Aparece, BotonDegradado, Campo, EncabezadoApp, Hoja, Pantalla, TituloSeccion } from '../src/components/ui';
+import { Aparece, BotonDegradado, Campo, EncabezadoApp, Hoja, Pantalla, TituloSeccion, Grilla } from '../src/components/ui';
 import { imagenes } from '../src/ui/imagenes';
 import { espacios } from '../src/ui/tokens';
 
@@ -34,6 +34,7 @@ export default function Registro() {
         <Aparece>
           <Hoja relleno={espacios.xl} style={{ gap: espacios.l }}>
             <TituloSeccion titulo="Tus datos" subtitulo="Después puedes crear cuentas para tus capataces" />
+            <Grilla>
             <Campo etiqueta="Nombre completo" icono="person" placeholder="Ej.: Rodrigo Suárez" value={nombre} onChangeText={setNombre} error={errores.nombre} autoCapitalize="words" />
             <Campo
               etiqueta="Usuario"
@@ -45,8 +46,11 @@ export default function Registro() {
               autoCapitalize="none"
               ayuda="Sin espacios ni tildes. Lo usas para entrar."
             />
+            </Grilla>
+            <Grilla>
             <Campo etiqueta="Contraseña" icono="lock-closed" placeholder="Mínimo 6 caracteres" secreto value={clave} onChangeText={setClave} error={errores.clave} />
             <Campo etiqueta="Repetir contraseña" icono="shield-checkmark" placeholder="Escríbela de nuevo" secreto value={repetir} onChangeText={setRepetir} error={errores.repetir} onSubmitEditing={enviar} />
+            </Grilla>
             {errores.general ? <Text className="text-peligro dark:text-noche-peligro font-negrita">{errores.general}</Text> : null}
             <BotonDegradado texto="Crear cuenta y entrar" icono="person-add-outline" onPress={enviar} cargando={enviando} />
             <View className="items-center">
