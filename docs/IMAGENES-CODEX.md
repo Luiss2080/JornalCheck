@@ -49,7 +49,8 @@ Las imágenes están en `assets/images/<tipo>/` y se usan solo a través del cat
 | `marca/` | `icon.png`, `adaptive-icon.png` (fondo `#B45309`), `splash.png` (fondo `#D97706`), `favicon.png`, `planilla-marca.png` | `app.json` (ícono, Android, splash, web), logo del login e Inicio |
 | `cabeceras/` | `cabecera-login.png` (1536×977), `pie-login.png` (1536×466), `cabecera-inicio.png` (1536×685) | Login (arriba y pie), `EncabezadoApp` de todas las pantallas |
 | `decor/` | `card-curve.png` | Curva decorativa de la `Hoja` con resumen (Inicio, Ficha, Planilla, Adelantos) |
-| `vacios/` | `vacio-obras`, `vacio-trabajadores`, `vacio-asistencia`, `vacio-adelantos`, `vacio-planilla`, `vacio-cuadrillas`, `vacio-busqueda`, `vacio-fotos`, `vacio-usuarios` | Componente `Aviso` en cada estado vacío |
+| `vacios/` | `vacio-obras`, `vacio-trabajadores`, `vacio-asistencia`, `vacio-adelantos`, `vacio-planilla`, `vacio-cuadrillas`, `vacio-busqueda`, `vacio-fotos`, `vacio-usuarios`, `vacio-avisos`, `vacio-favoritos`, `vacio-ayuda` | Componente `Aviso` en cada estado vacío (los tres últimos: Avisos, Favoritos y Reportes del Centro de ayuda) |
+| `bienvenida/` | `bienvenida-asistencia`, `bienvenida-adelantos`, `bienvenida-planilla` (800×800, transparentes; sección 11) | Pantalla de bienvenida de 3 pasos (`app/bienvenida.tsx`) |
 | `oficios/` | `albanil`, `ayudante`, `armador`, `carpintero`, `electricista`, `plomero`, `pintor`, `operador` | Catálogo de oficios del formulario de trabajador, listas de Personal, Asistencia, Adelanto y Ficha |
 | `ilustraciones/` | `marcado-camara`, `firma-adelanto`, `respaldo`, `planilla-cerrada` | Evidencia de asistencia, firma del adelanto, pantalla de Respaldo y semana cerrada |
 
