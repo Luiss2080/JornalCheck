@@ -6,6 +6,8 @@ import {
   cambiarClaveUsuario,
   editarPerfil as editarPerfilDb,
   guardarPreferencias,
+  guardarTemaEquipo,
+  leerTemaEquipo,
   leerPreferencias,
   marcarBienvenida,
   PREFERENCIAS_BASE,
@@ -19,6 +21,7 @@ import {
   verificarCredenciales,
   type Usuario,
 } from './db/cuentas';
+import { aplicarTema, type ModoTema } from './ui/tema';
 import { NOMBRE_ROL, puede, validarClave, validarUsuario, type Accion } from './lib/roles';
 
 export type Resultado = { ok: true } | { ok: false; error: string; campo?: 'usuario' | 'clave' | 'nombre' | 'actual' | 'nueva' };
@@ -65,16 +68,31 @@ export function SesionProvider({ children }: { children: ReactNode }) {
   const [usuario, setUsuario] = useState<Usuario | null>(null);
   const [preferencias, setPreferencias] = useState<Preferencias>(PREFERENCIAS_BASE);
   const [bienvenida, setBienvenida] = useState(true);
+  // Tema del teléfono (el último elegido) y de quién son las preferencias cargadas.
+  const [temaEquipo, setTemaEquipo] = useState<ModoTema>(PREFERENCIAS_BASE.tema);
+  const [preferenciasDe, setPreferenciasDe] = useState<number | null>(null);
 
   useEffect(() => {
     if (!usuario) return;
-    leerPreferencias(db, usuario.id).then(setPreferencias).catch(console.error);
+    leerPreferencias(db, usuario.id)
+      .then((p) => {
+        setPreferencias(p);
+        setPreferenciasDe(usuario.id);
+      })
+      .catch(console.error);
   }, [db, usuario]);
+
+  // Mientras se leen las preferencias del usuario se mantiene el tema del teléfono (sin parpadeo).
+  const tema = usuario && preferenciasDe === usuario.id ? preferencias.tema : temaEquipo;
+  useEffect(() => {
+    aplicarTema(tema);
+  }, [tema]);
 
   useEffect(() => {
     (async () => {
       try {
         setBienvenida(await bienvenidaVista(db));
+        setTemaEquipo(await leerTemaEquipo(db));
         const id = await leerSesion(db);
         const guardado = id != null ? await obtenerUsuario(db, id) : null;
         if (guardado?.activo) setUsuario(guardado);
@@ -153,9 +171,13 @@ export function SesionProvider({ children }: { children: ReactNode }) {
   const cambiarPreferencias = useCallback(
     async (p: Preferencias) => {
       setPreferencias(p);
+      if (p.tema !== temaEquipo) {
+        setTemaEquipo(p.tema);
+        await guardarTemaEquipo(db, p.tema);
+      }
       if (usuario) await guardarPreferencias(db, usuario.id, p);
     },
-    [db, usuario],
+    [db, usuario, temaEquipo],
   );
 
   const editarPerfil = useCallback<Sesion['editarPerfil']>(

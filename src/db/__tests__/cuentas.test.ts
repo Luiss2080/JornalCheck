@@ -9,6 +9,8 @@ import {
   editarPerfil,
   entrarConLimite,
   guardarPreferencias,
+  guardarTemaEquipo,
+  leerTemaEquipo,
   guardarSesion,
   leerPreferencias,
   leerSesion,
@@ -93,11 +95,18 @@ describe('perfil y preferencias', () => {
     await expect(editarPerfil(db, id, { nombre: 'A', avatar: null })).rejects.toThrow('al menos 3');
 
     expect(await leerPreferencias(db, id)).toEqual(PREFERENCIAS_BASE);
-    await guardarPreferencias(db, id, { avisosApagados: ['adelanto', 'semana'], texto: 1.15 });
-    await guardarPreferencias(db, id, { avisosApagados: ['adelanto'], texto: 1.3 });
-    expect(await leerPreferencias(db, id)).toEqual({ avisosApagados: ['adelanto'], texto: 1.3 });
+    await guardarPreferencias(db, id, { avisosApagados: ['adelanto', 'semana'], texto: 1.15, tema: 'oscuro' });
+    await guardarPreferencias(db, id, { avisosApagados: ['adelanto'], texto: 1.3, tema: 'sistema' });
+    expect(await leerPreferencias(db, id)).toEqual({ avisosApagados: ['adelanto'], texto: 1.3, tema: 'sistema' });
     await db.runAsync("UPDATE preferencias SET valor = '7' WHERE clave = 'texto'");
-    expect((await leerPreferencias(db, id)).texto).toBe(1);
+    await db.runAsync("UPDATE preferencias SET valor = 'violeta' WHERE clave = 'tema'");
+    expect(await leerPreferencias(db, id)).toMatchObject({ texto: 1, tema: 'claro' });
+
+    // El último tema elegido queda en el teléfono para la pantalla de acceso.
+    expect(await leerTemaEquipo(db)).toBe('claro');
+    await guardarTemaEquipo(db, 'oscuro');
+    await guardarTemaEquipo(db, 'oscuro');
+    expect(await leerTemaEquipo(db)).toBe('oscuro');
 
     expect(await bienvenidaVista(db)).toBe(false);
     await marcarBienvenida(db);

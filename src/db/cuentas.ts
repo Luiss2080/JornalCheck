@@ -3,6 +3,7 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 import { generarSal, hashClave } from '../lib/hash';
 import { leerIntentos, mensajeBloqueo, segundosBloqueo, SIN_FALLOS, sumarFallo } from '../lib/intentos';
 import { esRol, type Rol } from '../lib/roles';
+import { esModoTema, type ModoTema } from '../ui/tema';
 
 export type Usuario = { id: number; usuario: string; nombre: string; rol: Rol; empresa: string; activo: number; avatar?: string | null };
 type FilaUsuario = Usuario & { sal: string; clave_hash: string };
@@ -121,9 +122,11 @@ export type Preferencias = {
   avisosApagados: string[];
   /** Escala del texto: 1 normal, 1.15 grande, 1.3 muy grande. */
   texto: number;
+  /** Tema: claro, oscuro o el del sistema. */
+  tema: ModoTema;
 };
 
-export const PREFERENCIAS_BASE: Preferencias = { avisosApagados: [], texto: 1 };
+export const PREFERENCIAS_BASE: Preferencias = { avisosApagados: [], texto: 1, tema: 'claro' };
 export const ESCALAS_TEXTO = [
   { valor: 1, texto: 'Normal' },
   { valor: 1.15, texto: 'Grande' },
@@ -137,6 +140,7 @@ export async function leerPreferencias(db: SQLiteDatabase, usuarioId: number): P
   return {
     avisosApagados: (mapa.get('avisos_apagados') ?? '').split(',').filter(Boolean),
     texto: ESCALAS_TEXTO.some((e) => e.valor === escala) ? escala : 1,
+    tema: esModoTema(mapa.get('tema')) ? (mapa.get('tema') as ModoTema) : PREFERENCIAS_BASE.tema,
   };
 }
 
@@ -144,6 +148,7 @@ export async function guardarPreferencias(db: SQLiteDatabase, usuarioId: number,
   const pares: [string, string][] = [
     ['avisos_apagados', p.avisosApagados.join(',')],
     ['texto', String(p.texto)],
+    ['tema', p.tema],
   ];
   for (const [clave, valor] of pares) {
     await db.runAsync(
@@ -153,6 +158,16 @@ export async function guardarPreferencias(db: SQLiteDatabase, usuarioId: number,
       valor,
     );
   }
+}
+
+/** Último tema elegido en este teléfono: se usa en el acceso, antes de saber quién entra. */
+export async function leerTemaEquipo(db: SQLiteDatabase): Promise<ModoTema> {
+  const fila = await db.getFirstAsync<{ valor: string }>("SELECT valor FROM sesion WHERE clave = 'tema'");
+  return esModoTema(fila?.valor) ? fila.valor : PREFERENCIAS_BASE.tema;
+}
+
+export async function guardarTemaEquipo(db: SQLiteDatabase, tema: ModoTema): Promise<void> {
+  await db.runAsync("INSERT INTO sesion (clave, valor) VALUES ('tema', ?) ON CONFLICT(clave) DO UPDATE SET valor = excluded.valor", tema);
 }
 
 /** Bienvenida de 3 pasos: se muestra una sola vez por instalación. */
