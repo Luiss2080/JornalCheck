@@ -1,33 +1,17 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useMemo, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { useSesion } from '../src/auth';
 import { VerFirma } from '../src/components/Firma';
 import { Text } from '../src/components/Texto';
-import {
-  Aparece,
-  Aviso,
-  BotonDegradado,
-  BotonRedondo,
-  Cargando,
-  Chips,
-  EncabezadoApp,
-  FilaDato,
-  Hoja,
-  HojaApp,
-  Insignia,
-  OpcionHoja,
-  ListaHojas, Pantalla,
-  TituloSeccion,
-  useDialogos,
-} from '../src/components/ui';
+import { Aparece, Aviso, BotonDegradado, BotonRedondo, Cargando, Chips, EncabezadoApp, FilaDato, Hoja, HojaApp, Insignia, OpcionHoja, ListaHojas, Pantalla, TituloSeccion, useDialogos } from '../src/components/ui';
 import { borrarAdelanto, listarAdelantos, planillaQueContiene, MENSAJE_CERRADA, type Adelanto } from '../src/db/consultas';
 import { fechaCorta, rangoSemana } from '../src/lib/fechas';
 import { formatearMonto } from '../src/lib/format';
 import { imagenes } from '../src/ui/imagenes';
-import { espacios, fuentes, neutros } from '../src/ui/tokens';
+import { espacios } from '../src/ui/tokens';
 
 type Filtro = 'semana' | 'todos' | 'adelanto' | 'descuento';
 
@@ -100,9 +84,9 @@ export default function Adelantos() {
         <>
           <Aparece>
             <Hoja relleno={espacios.xl} curva style={{ gap: espacios.m }}>
-              <Text style={estilos.etiqueta}>Esta semana ({fechaCorta(desde).slice(0, 5)} al {fechaCorta(hasta).slice(0, 5)})</Text>
-              <Text style={estilos.grande}>{formatearMonto(totalAdelantos + totalDescuentos)}</Text>
-              <View style={estilos.fila}>
+              <Text className="text-gris text-[13.5px] font-negrita">Esta semana ({fechaCorta(desde).slice(0, 5)} al {fechaCorta(hasta).slice(0, 5)})</Text>
+              <Text className="text-[36px] font-extra text-tinta">{formatearMonto(totalAdelantos + totalDescuentos)}</Text>
+              <View className="flex-row flex-wrap gap-[8px]">
                 <Insignia texto={`Adelantos ${formatearMonto(totalAdelantos)}`} tono="marca" icono="create" />
                 <Insignia texto={`Descuentos ${formatearMonto(totalDescuentos)}`} tono="peligro" icono="remove-circle" />
               </View>
@@ -139,7 +123,7 @@ export default function Adelantos() {
                       icono={a.tipo === 'descuento' ? 'remove-circle' : 'create'}
                       texto={a.nombre}
                       detalle={`${fechaCorta(a.fecha)}${a.nota ? ` · ${a.nota}` : ''}${a.tipo === 'adelanto' ? ' · firmado' : ''}`}
-                      derecha={<Text style={[estilos.monto, a.tipo === 'descuento' && { color: '#B91C1C' }]}>−{formatearMonto(a.monto)}</Text>}
+                      derecha={<Text className="font-extra text-tinta text-[15px]" style={a.tipo === 'descuento' && { color: '#B91C1C' }}>−{formatearMonto(a.monto)}</Text>}
                       onPress={() => void abrir(a)}
                     />
                   </View>
@@ -159,7 +143,7 @@ export default function Adelantos() {
             <FilaDato etiqueta="Semana" valor={detalle.cerrada ? 'Cerrada (no se edita)' : 'Abierta'} separador={false} />
             {detalle.tipo === 'adelanto' ? (
               <>
-                <Text style={estilos.etiqueta}>Firma del trabajador</Text>
+                <Text className="text-gris text-[13.5px] font-negrita">Firma del trabajador</Text>
                 <VerFirma firma={detalle.firma} alto={130} />
               </>
             ) : null}
@@ -170,10 +154,3 @@ export default function Adelantos() {
     </Pantalla>
   );
 }
-
-const estilos = StyleSheet.create({
-  etiqueta: { color: neutros.gris, fontSize: 13.5, fontFamily: fuentes.negrita },
-  grande: { fontSize: 36, fontFamily: fuentes.extra, color: neutros.tinta },
-  fila: { flexDirection: 'row', flexWrap: 'wrap', gap: espacios.s },
-  monto: { fontFamily: fuentes.extra, color: neutros.tinta, fontSize: 15 },
-});
