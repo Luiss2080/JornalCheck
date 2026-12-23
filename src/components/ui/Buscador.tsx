@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { neutros, sombra } from '../../ui/tokens';
 import { TextInput } from '../Texto';
@@ -9,7 +9,7 @@ type Props = { valor: string; onCambiar: (texto: string) => void; placeholder?: 
 /** Campo de búsqueda en píldora con lupa y botón para borrar. */
 export function Buscador({ valor, onCambiar, placeholder = 'Buscar' }: Props) {
   return (
-    <View className="flex-row items-center bg-white rounded-pildora px-[16px] h-[50px]" style={estilos.caja}>
+    <View className="flex-row items-center bg-white rounded-pildora px-[16px] h-[50px]" style={sombra}>
       <Ionicons name="search" size={20} color={neutros.gris} />
       <TextInput
         value={valor}
@@ -29,7 +29,3 @@ export function Buscador({ valor, onCambiar, placeholder = 'Buscar' }: Props) {
     </View>
   );
 }
-
-const estilos = StyleSheet.create({
-  caja: { ...sombra },
-});
