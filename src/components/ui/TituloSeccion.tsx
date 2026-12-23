@@ -1,7 +1,5 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
-import { colores } from '../../theme';
-import { espacios, fuentes, neutros } from '../../ui/tokens';
 import { Text } from '../Texto';
 
 type Props = {
@@ -15,28 +13,19 @@ type Props = {
 /** Título de sección con la barra vertical de color (equivale a `TituloSeccion`). */
 export function TituloSeccion({ titulo, subtitulo, accion, onAccion }: Props) {
   return (
-    <View style={estilos.fila}>
-      <View style={estilos.barra} />
+    <View className="flex-row items-center gap-[8px]">
+      <View className="w-[4px] self-stretch min-h-[20px] rounded-[2px] bg-primario" />
       <View style={{ flex: 1 }}>
-        <Text accessibilityRole="header" style={estilos.titulo}>
+        <Text accessibilityRole="header" className="text-[18px] font-extra text-tinta">
           {titulo}
         </Text>
-        {subtitulo ? <Text style={estilos.subtitulo}>{subtitulo}</Text> : null}
+        {subtitulo ? <Text className="text-[13px] text-gris">{subtitulo}</Text> : null}
       </View>
       {accion && onAccion ? (
-        <Pressable accessibilityRole="button" accessibilityLabel={accion} onPress={onAccion} hitSlop={10} style={estilos.enlace}>
-          <Text style={estilos.accion}>{accion}</Text>
+        <Pressable accessibilityRole="button" accessibilityLabel={accion} onPress={onAccion} hitSlop={10} className="min-h-[32px] justify-center">
+          <Text className="text-[14px] font-extra text-secundario">{accion}</Text>
         </Pressable>
       ) : null}
     </View>
   );
 }
-
-const estilos = StyleSheet.create({
-  fila: { flexDirection: 'row', alignItems: 'center', gap: espacios.s },
-  barra: { width: 4, alignSelf: 'stretch', minHeight: 20, borderRadius: 2, backgroundColor: colores.primario },
-  titulo: { fontSize: 18, fontFamily: fuentes.extra, color: neutros.tinta },
-  subtitulo: { fontSize: 13, color: neutros.gris },
-  enlace: { minHeight: 32, justifyContent: 'center' },
-  accion: { fontSize: 14, fontFamily: fuentes.extra, color: colores.secundario },
-});
