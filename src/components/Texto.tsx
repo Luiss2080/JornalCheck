@@ -8,7 +8,7 @@ export function Text({ style, ...resto }: TextProps) {
 }
 
 /** En web se quita el contorno negro del navegador al enfocar: el campo en píldora ya marca el foco. */
-const sinContorno = Platform.OS === 'web' ? { outlineWidth: 0 } : null;
+const sinContorno = Platform.OS === 'web' ? ({ outlineWidth: 0, outlineColor: 'transparent' } as const) : null;
 
 export function TextInput({ style, ...resto }: TextInputProps) {
   return <CampoRN {...resto} style={[{ fontFamily: FUENTE_BASE }, sinContorno, style]} />;
