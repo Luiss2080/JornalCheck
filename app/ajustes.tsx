@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons';
 import Constants from 'expo-constants';
 import { router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
@@ -6,17 +7,17 @@ import { StyleSheet, View } from 'react-native';
 
 import { useSesion } from '../src/auth';
 import { Text } from '../src/components/Texto';
-import { Aparece, BotonDegradado, Campo, EncabezadoApp, Hoja, HojaApp, Insignia, OpcionHoja, Pantalla, Separador, TituloSeccion, useDialogos } from '../src/components/ui';
+import { HojaClave } from '../src/components/HojaClave';
+import { Aparece, Avatar, BotonDegradado, Campo, EncabezadoApp, Hoja, Insignia, OpcionHoja, Pantalla, Pulsa, Separador, TituloSeccion, useDialogos } from '../src/components/ui';
 import { guardarAjuste, leerAjuste } from '../src/db/ajustes';
 import { factorExtra } from '../src/db/consultas';
 import { CLAVE_MIN } from '../src/lib/roles';
 import { validarFactor, validarNombre } from '../src/lib/validacion';
-import { colores } from '../src/theme';
 import { espacios, fuentes, neutros } from '../src/ui/tokens';
 
 export default function Ajustes() {
   const db = useSQLiteContext();
-  const { usuario, nombreRol, salir, cambiarClave, puede } = useSesion();
+  const { usuario, nombreRol, salir, puede } = useSesion();
   const { avisar, confirmar } = useDialogos();
 
   const [empresa, setEmpresa] = useState('');
@@ -26,11 +27,6 @@ export default function Ajustes() {
   const [guardando, setGuardando] = useState(false);
 
   const [hojaClave, setHojaClave] = useState(false);
-  const [actual, setActual] = useState('');
-  const [nueva, setNueva] = useState('');
-  const [repetir, setRepetir] = useState('');
-  const [erroresClave, setErroresClave] = useState<{ actual?: string; nueva?: string; repetir?: string }>({});
-  const [guardandoClave, setGuardandoClave] = useState(false);
 
   useFocusEffect(
     useCallback(() => {
@@ -57,27 +53,6 @@ export default function Ajustes() {
     }
   }
 
-  async function guardarClave() {
-    const e: typeof erroresClave = {};
-    if (!actual) e.actual = 'Completá este campo';
-    if (nueva.length < CLAVE_MIN) e.nueva = `Usá al menos ${CLAVE_MIN} caracteres`;
-    if (repetir !== nueva) e.repetir = 'Las contraseñas no coinciden';
-    setErroresClave(e);
-    if (Object.keys(e).length) return;
-    setGuardandoClave(true);
-    const r = await cambiarClave(actual, nueva);
-    setGuardandoClave(false);
-    if (!r.ok) {
-      setErroresClave({ [r.campo === 'nueva' ? 'nueva' : 'actual']: r.error });
-      return;
-    }
-    setHojaClave(false);
-    setActual('');
-    setNueva('');
-    setRepetir('');
-    void avisar({ titulo: 'Contraseña cambiada', mensaje: 'La próxima vez entrá con la contraseña nueva.', tipo: 'exito' });
-  }
-
   async function cerrarSesion() {
     const ok = await confirmar({ titulo: '¿Cerrar sesión?', mensaje: 'Tus datos quedan guardados en este teléfono.', icono: 'log-out-outline', textoAceptar: 'Cerrar sesión' });
     if (ok) await salir();
@@ -89,17 +64,18 @@ export default function Ajustes() {
     <Pantalla encabezado={encabezado} barra="ajustes">
       <Aparece>
         <Hoja relleno={espacios.xl} style={{ gap: espacios.m }}>
-          <View style={estilos.perfil}>
-            <View style={estilos.avatar}>
-              <Text style={estilos.avatarTexto}>{usuario?.nombre.charAt(0) ?? '?'}</Text>
-            </View>
+          <Pulsa style={estilos.perfil} accessibilityLabel="Editar perfil" onPress={() => router.push('/perfil')}>
+            <Avatar nombre={usuario?.nombre ?? '?'} avatar={usuario?.avatar} tamano={64} borde={false} />
             <View style={{ flex: 1, gap: 4 }}>
               <Text style={estilos.nombre}>{usuario?.nombre}</Text>
               <Text style={estilos.gris}>@{usuario?.usuario}</Text>
               <Insignia texto={nombreRol} tono="marca" icono={usuario?.rol === 'capataz' ? 'construct' : 'briefcase'} />
             </View>
-          </View>
+            <Ionicons name="chevron-forward" size={20} color={neutros.gris} />
+          </Pulsa>
           <Separador />
+          <OpcionHoja icono="person-circle" texto="Mi perfil" detalle="Foto, nombre y seguridad" onPress={() => router.push('/perfil')} />
+          <OpcionHoja icono="options" texto="Preferencias" detalle="Avisos y tamaño del texto" onPress={() => router.push('/preferencias')} />
           <OpcionHoja icono="key" texto="Cambiar contraseña" detalle={`Mínimo ${CLAVE_MIN} caracteres`} onPress={() => setHojaClave(true)} />
           <OpcionHoja icono="log-out" texto="Cerrar sesión" peligro onPress={cerrarSesion} />
         </Hoja>
@@ -141,28 +117,35 @@ export default function Ajustes() {
       ) : null}
 
       <Aparece indice={3}>
+        <Hoja relleno={espacios.m}>
+          <OpcionHoja icono="notifications" texto="Avisos" detalle="Semana por cerrar, adelantos y pendientes" onPress={() => router.push('/notificaciones')} />
+          <Separador />
+          <OpcionHoja icono="stats-chart" texto="Estadísticas" detalle="Asistencia, costos y horas extra" onPress={() => router.push('/estadisticas')} />
+          <Separador />
+          <OpcionHoja icono="time" texto="Historial" detalle="Todos los movimientos con filtros" onPress={() => router.push('/historial')} />
+          <Separador />
+          <OpcionHoja icono="star" texto="Favoritos" detalle="Trabajadores a un toque" onPress={() => router.push('/favoritos')} />
+          <Separador />
+          <OpcionHoja icono="help-buoy" texto="Centro de ayuda" detalle="Preguntas frecuentes y reportes" onPress={() => router.push('/ayuda')} />
+          <Separador />
+          <OpcionHoja icono="document-text" texto="Términos y privacidad" onPress={() => router.push('/legal')} />
+        </Hoja>
+      </Aparece>
+
+      <Aparece indice={4}>
         <Hoja relleno={espacios.l} style={{ gap: 6 }}>
           <TituloSeccion titulo="Acerca de" />
           <Text style={estilos.gris}>JornalCheck {Constants.expoConfig?.version ?? ''} · Funciona sin internet. Los datos se guardan solo en este teléfono.</Text>
         </Hoja>
       </Aparece>
 
-      <HojaApp visible={hojaClave} titulo="Cambiar contraseña" subtitulo={`Mínimo ${CLAVE_MIN} caracteres`} onCerrar={() => setHojaClave(false)}>
-        <View style={{ gap: espacios.l, paddingTop: espacios.m }}>
-          <Campo etiqueta="Contraseña actual" icono="lock-closed" placeholder="Tu contraseña" value={actual} onChangeText={setActual} error={erroresClave.actual} secreto />
-          <Campo etiqueta="Contraseña nueva" icono="key" placeholder="Nueva contraseña" value={nueva} onChangeText={setNueva} error={erroresClave.nueva} secreto />
-          <Campo etiqueta="Repetí la contraseña nueva" icono="key" placeholder="Repetir" value={repetir} onChangeText={setRepetir} error={erroresClave.repetir} secreto />
-          <BotonDegradado texto="Cambiar contraseña" icono="checkmark" onPress={guardarClave} cargando={guardandoClave} />
-        </View>
-      </HojaApp>
+      <HojaClave visible={hojaClave} onCerrar={() => setHojaClave(false)} />
     </Pantalla>
   );
 }
 
 const estilos = StyleSheet.create({
   perfil: { flexDirection: 'row', alignItems: 'center', gap: espacios.l },
-  avatar: { width: 64, height: 64, borderRadius: 22, backgroundColor: colores.primario, alignItems: 'center', justifyContent: 'center' },
-  avatarTexto: { color: colores.blanco, fontSize: 26, fontFamily: fuentes.extra },
   nombre: { fontSize: 18, fontFamily: fuentes.extra, color: neutros.tinta },
   gris: { color: neutros.gris, fontSize: 13.5, lineHeight: 19 },
 });
