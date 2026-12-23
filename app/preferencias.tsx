@@ -1,13 +1,13 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { useSesion } from '../src/auth';
 import { Text } from '../src/components/Texto';
 import { Aparece, Chips, EncabezadoApp, Hoja, Interruptor, Pantalla, Separador, TituloSeccion, useDialogos } from '../src/components/ui';
 import { ESCALAS_TEXTO } from '../src/db/cuentas';
 import { TIPOS, TIPOS_AVISO, type TipoAviso } from '../src/db/extras';
-import { espacios, fuentes, neutros } from '../src/ui/tokens';
+import { espacios, neutros } from '../src/ui/tokens';
 
 export default function Preferencias() {
   const { preferencias, cambiarPreferencias, puede } = useSesion();
@@ -46,9 +46,9 @@ export default function Preferencias() {
             onCambiar={(v) => void cambiarPreferencias({ ...preferencias, texto: v })}
             etiqueta="Tamaño del texto"
           />
-          <View style={estilos.muestra}>
-            <Text style={estilos.muestraTitulo}>Juan Pérez · Presente</Text>
-            <Text style={estilos.muestraTexto}>Así se ve el texto con el tamaño elegido.</Text>
+          <View className="bg-fondo-claro rounded-campo p-[16px] gap-[4px]">
+            <Text className="text-[16px] font-extra text-tinta">Juan Pérez · Presente</Text>
+            <Text className="text-[14px] text-gris leading-[20px]">Así se ve el texto con el tamaño elegido.</Text>
           </View>
         </Hoja>
       </Aparece>
@@ -56,15 +56,9 @@ export default function Preferencias() {
       <Aparece indice={2}>
         <Hoja relleno={espacios.l} style={{ flexDirection: 'row', gap: espacios.m, alignItems: 'center' }}>
           <Ionicons name="information-circle" size={22} color={neutros.gris} />
-          <Text style={[estilos.muestraTexto, { flex: 1 }]}>El tema oscuro y otros idiomas todavía no están disponibles. La app funciona en español.</Text>
+          <Text className="text-[14px] text-gris leading-[20px]" style={{ flex: 1 }}>El tema oscuro y otros idiomas todavía no están disponibles. La app funciona en español.</Text>
         </Hoja>
       </Aparece>
     </Pantalla>
   );
 }
-
-const estilos = StyleSheet.create({
-  muestra: { backgroundColor: neutros.fondoClaro, borderRadius: 16, padding: espacios.l, gap: 4 },
-  muestraTitulo: { fontSize: 16, fontFamily: fuentes.extra, color: neutros.tinta },
-  muestraTexto: { fontSize: 14, color: neutros.gris, lineHeight: 20 },
-});
