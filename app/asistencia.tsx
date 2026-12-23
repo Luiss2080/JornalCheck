@@ -23,6 +23,7 @@ import {
 import { fechaLarga, sumarDias } from '../src/lib/fechas';
 import { hoyISO } from '../src/lib/format';
 import { HORAS_JORNADA } from '../src/lib/pago';
+import { imagenes } from '../src/ui/imagenes';
 import { colores } from '../src/theme';
 import { Text } from '../src/components/Texto';
 
@@ -120,7 +121,7 @@ export default function Asistencia() {
     return (
       <Marco titulo="Asistencia diaria" subtitulo="Marcá a tu cuadrilla en segundos">
         <Vacio
-          imagen={require('../assets/images/vacio-obras.png')}
+          imagen={imagenes.vacios.obras}
           titulo="Primero creá una obra"
           texto="La asistencia se marca por obra."
           accion={{ titulo: 'Agregar obra', onPress: () => router.push('/obras') }}
@@ -132,7 +133,7 @@ export default function Asistencia() {
     return (
       <Marco titulo="Asistencia diaria" subtitulo="Marcá a tu cuadrilla en segundos">
         <Vacio
-          imagen={require('../assets/images/vacio-trabajadores.png')}
+          imagen={imagenes.vacios.trabajadores}
           titulo="Todavía no hay trabajadores"
           texto="Registrá a tu cuadrilla con su jornal diario."
           accion={{ titulo: 'Agregar trabajador', onPress: () => router.push('/trabajador') }}

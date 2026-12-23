@@ -2,7 +2,7 @@ import { Image, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-n
 
 import { colores, radios, sombra } from '../theme';
 
-const CURVA = require('../../assets/images/card-curve.png');
+const CURVA = require('../../assets/images/decor/card-curve.png');
 
 type Props = {
   children: React.ReactNode;

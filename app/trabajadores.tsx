@@ -11,6 +11,7 @@ import { Tarjeta } from '../src/components/Tarjeta';
 import { Vacio } from '../src/components/Vacio';
 import { listarFichas, type TrabajadorFicha } from '../src/db/consultas';
 import { formatearMonto } from '../src/lib/format';
+import { imagenes } from '../src/ui/imagenes';
 import { colores, degradadoMarca } from '../src/theme';
 import { Text } from '../src/components/Texto';
 
@@ -39,7 +40,7 @@ export default function Trabajadores() {
     >
       {cargado && fichas.length === 0 ? (
         <Vacio
-          imagen={require('../assets/images/vacio-trabajadores.png')}
+          imagen={imagenes.vacios.trabajadores}
           titulo="Todavía no hay trabajadores"
           texto="Registrá a tu cuadrilla con su jornal diario."
           accion={{ titulo: 'Agregar trabajador', onPress: () => router.push('/trabajador') }}

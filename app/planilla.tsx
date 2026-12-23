@@ -24,6 +24,7 @@ import { csvPlanilla, htmlPlanilla, totalNeto } from '../src/lib/exportar';
 import { fechaCorta, rangoSemana, sumarDias } from '../src/lib/fechas';
 import { formatearMonto, hoyISO } from '../src/lib/format';
 import { formatearDias } from '../src/lib/pago';
+import { imagenes } from '../src/ui/imagenes';
 import { colores, degradadoMarca, radios } from '../src/theme';
 import { Text } from '../src/components/Texto';
 
@@ -126,7 +127,7 @@ export default function Planilla() {
 
       {cargado && filas.length === 0 ? (
         <Vacio
-          imagen={require('../assets/images/vacio-planilla.png')}
+          imagen={imagenes.vacios.planilla}
           titulo="Sin movimientos esta semana"
           texto="Marcá la asistencia de tu cuadrilla y la planilla se arma sola."
           accion={{ titulo: 'Marcar asistencia', onPress: () => router.push('/asistencia') }}

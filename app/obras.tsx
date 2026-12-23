@@ -12,6 +12,7 @@ import { Tarjeta } from '../src/components/Tarjeta';
 import { Vacio } from '../src/components/Vacio';
 import { borrarObra, crearObra, listarObras, type Obra } from '../src/db/consultas';
 import { hoyISO } from '../src/lib/format';
+import { imagenes } from '../src/ui/imagenes';
 import { colores, degradadoMarca } from '../src/theme';
 import { Text } from '../src/components/Texto';
 
@@ -81,7 +82,7 @@ export default function Obras() {
 
       {cargado && obras.length === 0 && !mostrarForm ? (
         <Vacio
-          imagen={require('../assets/images/vacio-obras.png')}
+          imagen={imagenes.vacios.obras}
           titulo="Todavía no hay obras"
           texto="Agregá tu primera obra para marcar la asistencia de la cuadrilla."
           accion={{ titulo: 'Agregar obra', onPress: () => setMostrarForm(true) }}

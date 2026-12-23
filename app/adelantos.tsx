@@ -19,6 +19,7 @@ import {
 } from '../src/db/consultas';
 import { fechaCorta } from '../src/lib/fechas';
 import { formatearMonto, hoyISO } from '../src/lib/format';
+import { imagenes } from '../src/ui/imagenes';
 import { colores, radios } from '../src/theme';
 import { Text } from '../src/components/Texto';
 
@@ -79,7 +80,7 @@ export default function Adelantos() {
     return (
       <Marco titulo="Adelantos" subtitulo="Adelantos y descuentos por trabajador">
         <Vacio
-          imagen={require('../assets/images/vacio-trabajadores.png')}
+          imagen={imagenes.vacios.trabajadores}
           titulo="Todavía no hay trabajadores"
           texto="Registrá a alguien para anotarle adelantos y descuentos."
           accion={{ titulo: 'Agregar trabajador', onPress: () => router.push('/trabajador') }}
@@ -111,7 +112,7 @@ export default function Adelantos() {
       <Text style={estilos.seccion}>Historial</Text>
       {cargado && lista.length === 0 ? (
         <Vacio
-          imagen={require('../assets/images/vacio-adelantos.png')}
+          imagen={imagenes.vacios.adelantos}
           titulo="Sin adelantos todavía"
           texto="Lo que anotes se resta solo de la planilla semanal."
         />
