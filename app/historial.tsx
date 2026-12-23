@@ -1,7 +1,7 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useEffect, useState } from 'react';
-import { RefreshControl, StyleSheet, View } from 'react-native';
+import { RefreshControl, View } from 'react-native';
 
 import { Text } from '../src/components/Texto';
 import { Aparece, Aviso, BotonRedondo, Buscador, Cargando, Chips, EncabezadoApp, Insignia, OpcionHoja, ListaHojas, Pantalla, useDialogos } from '../src/components/ui';
@@ -14,7 +14,7 @@ import { agruparPorFecha, tituloFecha } from '../src/lib/listas';
 import { colores } from '../src/theme';
 import { ESTADOS } from '../src/ui/estados';
 import { imagenes } from '../src/ui/imagenes';
-import { espacios, fuentes, neutros } from '../src/ui/tokens';
+import { espacios } from '../src/ui/tokens';
 
 const ORDENES: Record<OrdenHistorial, string> = { reciente: 'Más recientes primero', antiguo: 'Más antiguos primero', nombre: 'Por nombre (A a Z)' };
 
@@ -106,7 +106,7 @@ export default function Historial() {
           onCambiar={setFiltro}
           etiqueta="Filtrar movimientos"
         />
-        <Text style={estilos.orden}>
+        <Text className="text-[13px] text-gris ml-[4px]">
           {lista ? `${lista.length} movimientos · ` : ''}
           {ORDENES[orden]}
         </Text>
@@ -125,7 +125,7 @@ export default function Historial() {
       ) : (
         grupos.map((g, gi) => (
           <Aparece key={g.fecha || 'todos'} indice={Math.min(gi + 1, 6)} style={{ gap: espacios.s }}>
-            {g.fecha ? <Text style={estilos.grupo}>{tituloFecha(g.fecha, hoy)}</Text> : null}
+            {g.fecha ? <Text className="text-[13px] font-extra text-gris uppercase tracking-[0.6px] ml-[4px]">{tituloFecha(g.fecha, hoy)}</Text> : null}
             <ListaHojas>
               {g.items.map((m, i) => (
                 <View key={m.clave}>
@@ -141,7 +141,7 @@ export default function Historial() {
                       m.tipo === 'asistencia' ? (
                         <Insignia texto={ESTADOS[m.estado ?? '']?.texto ?? m.estado ?? ''} tono={ESTADOS[m.estado ?? '']?.tono ?? 'neutro'} />
                       ) : (
-                        <Text style={[estilos.monto, m.tipo === 'descuento' && { color: colores.peligro }]}>−{formatearMonto(m.monto ?? 0)}</Text>
+                        <Text className="text-[15px] font-extra text-tinta" style={m.tipo === 'descuento' && { color: colores.peligro }}>−{formatearMonto(m.monto ?? 0)}</Text>
                       )
                     }
                     onPress={() => router.push(`/ficha/${m.trabajador_id}`)}
@@ -155,9 +155,3 @@ export default function Historial() {
     </Pantalla>
   );
 }
-
-const estilos = StyleSheet.create({
-  orden: { fontSize: 13, color: neutros.gris, marginLeft: 4 },
-  grupo: { fontSize: 13, fontFamily: fuentes.extra, color: neutros.gris, textTransform: 'uppercase', letterSpacing: 0.6, marginLeft: 4 },
-  monto: { fontSize: 15, fontFamily: fuentes.extra, color: neutros.tinta },
-});
