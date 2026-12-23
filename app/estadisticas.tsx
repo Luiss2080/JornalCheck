@@ -130,7 +130,7 @@ export default function Estadisticas() {
               <View style={estilos.linea} />
               <View style={estilos.fila2}>
                 <Dato icono="time" valor={horasExtra} formato={(n) => `${n} h`} etiqueta="horas extra" oscuro />
-                {verCostos ? <Dato icono="cash" valor={costo} formato={formatearMonto} etiqueta="mano de obra" /> : <Dato icono="close-circle" valor={faltas} etiqueta="faltas" />}
+                {verCostos ? <Dato icono="cash" valor={Math.round(costo)} formato={(n) => formatearMonto(n).replace(/,00$/, '')} etiqueta="mano de obra" /> : <Dato icono="close-circle" valor={faltas} etiqueta="faltas" />}
               </View>
             </Hoja>
           </Seccion>
