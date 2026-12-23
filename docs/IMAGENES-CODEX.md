@@ -244,6 +244,22 @@ Fondo de la pantalla #F8FAFC. Todos los textos en español y sin faltas. Sin mar
 
 ---
 
+## 11. Bienvenida y vacíos nuevos (segunda vuelta CrucePass)
+
+Seis ilustraciones con la plantilla de la sección 9 (estilo 3D suave, paleta ámbar y pizarra, **PNG transparente**,
+sin texto, letras, números, rostros detallados ni marcas). Generación 1024×1024.
+
+| Archivo | Final | Escena |
+|---|---|---|
+| `assets/images/bienvenida/bienvenida-asistencia.png` | 800×800 | Un teléfono inclinado con la cámara apuntando a un casco ámbar, un pin de ubicación pizarra flotando a un lado y un check grande ámbar |
+| `assets/images/bienvenida/bienvenida-adelantos.png` | 800×800 | Un fajo de billetes crema y monedas ámbar junto a una hoja con una línea de firma dibujada a mano y un bolígrafo pizarra |
+| `assets/images/bienvenida/bienvenida-planilla.png` | 800×800 | Una planilla con filas (rayas, sin texto), una calculadora pizarra, un casco ámbar y un sello redondo con check |
+| `assets/images/vacios/vacio-avisos.png` | 600×600 | Una campana ámbar en reposo con pequeñas estrellas de sueño alrededor, apoyada sobre un casco crema |
+| `assets/images/vacios/vacio-favoritos.png` | 600×600 | Una estrella ámbar grande con brillo apoyada sobre un casco pizarra y una tarjeta de trabajador en blanco |
+| `assets/images/vacios/vacio-ayuda.png` | 600×600 | Unos auriculares de soporte pizarra con micrófono alrededor de un casco ámbar y un salvavidas crema detrás |
+
+---
+
 ## Lista de control al recibir las imágenes
 
 - [ ] Los colores coinciden con la paleta: ámbar, naranja quemado, crema y azul pizarra, sin verdes dominantes.
