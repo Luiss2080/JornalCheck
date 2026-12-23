@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { useSesion } from '../src/auth';
 import { Camara } from '../src/components/Camara';
@@ -11,7 +11,7 @@ import { Aparece, Avatar, BotonDegradado, Campo, EncabezadoApp, Hoja, Insignia, 
 import { COLORES_AVATAR } from '../src/db/cuentas';
 import { guardarFoto } from '../src/lib/archivos';
 import { colores } from '../src/theme';
-import { espacios, fuentes, neutros } from '../src/ui/tokens';
+import { espacios } from '../src/ui/tokens';
 
 export default function Perfil() {
   const { usuario, nombreRol, editarPerfil, salir } = useSesion();
@@ -58,13 +58,13 @@ export default function Perfil() {
     <Pantalla encabezado={encabezado} solape={60}>
       <Aparece>
         <Hoja relleno={espacios.xl} curva style={{ alignItems: 'center', gap: espacios.m }}>
-          <Pulsa accessibilityLabel="Cambiar foto de perfil" onPress={opcionesFoto} style={estilos.avatarCaja}>
+          <Pulsa accessibilityLabel="Cambiar foto de perfil" onPress={opcionesFoto} className="self-center">
             <Avatar nombre={nombre || usuario.nombre} avatar={avatar} tamano={104} borde={false} />
-            <View style={estilos.camara}>
+            <View className="absolute right-0 bottom-[2px] w-[34px] h-[34px] rounded-[17px] bg-secundario border-[3px] border-white items-center justify-center">
               <Ionicons name="camera" size={18} color={colores.blanco} />
             </View>
           </Pulsa>
-          <Text style={estilos.nombre}>{nombre.trim() || usuario.nombre}</Text>
+          <Text className="text-[22px] font-extra text-tinta text-center">{nombre.trim() || usuario.nombre}</Text>
           <View style={{ alignItems: 'center' }}>
             <Insignia texto={nombreRol} icono={usuario.rol === 'capataz' ? 'construct' : 'briefcase'} />
           </View>
@@ -87,12 +87,12 @@ export default function Perfil() {
             maxLength={60}
           />
           <View style={{ gap: espacios.s }}>
-            <Text style={estilos.etiqueta}>Color del avatar</Text>
-            <View style={estilos.colores} accessibilityRole="radiogroup">
+            <Text className="text-[14px] font-negrita text-tinta">Color del avatar</Text>
+            <View className="flex-row flex-wrap gap-[12px]" accessibilityRole="radiogroup">
               {COLORES_AVATAR.map((c) => {
                 const elegido = !foto && c === color;
                 return (
-                  <Pulsa key={c} accessibilityRole="radio" accessibilityLabel={`Color ${c}`} accessibilityState={{ selected: elegido }} onPress={() => setAvatar(`color:${c}`)} style={[estilos.color, { backgroundColor: c }, elegido && estilos.colorElegido]}>
+                  <Pulsa key={c} accessibilityRole="radio" accessibilityLabel={`Color ${c}`} accessibilityState={{ selected: elegido }} onPress={() => setAvatar(`color:${c}`)} className={`w-[40px] h-[40px] rounded-[20px] items-center justify-center ${elegido ? 'border-[3px] border-claro' : ''}`} style={{ backgroundColor: c }}>
                     {elegido ? <Ionicons name="checkmark" size={18} color={colores.blanco} /> : <View />}
                   </Pulsa>
                 );
@@ -128,13 +128,3 @@ export default function Perfil() {
     </Pantalla>
   );
 }
-
-const estilos = StyleSheet.create({
-  avatarCaja: { alignSelf: 'center' },
-  camara: { position: 'absolute', right: 0, bottom: 2, width: 34, height: 34, borderRadius: 17, backgroundColor: colores.secundario, borderWidth: 3, borderColor: colores.blanco, alignItems: 'center', justifyContent: 'center' },
-  nombre: { fontSize: 22, fontFamily: fuentes.extra, color: neutros.tinta, textAlign: 'center' },
-  etiqueta: { fontSize: 14, fontFamily: fuentes.negrita, color: neutros.tinta },
-  colores: { flexDirection: 'row', flexWrap: 'wrap', gap: espacios.m },
-  color: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
-  colorElegido: { borderWidth: 3, borderColor: colores.claro },
-});
