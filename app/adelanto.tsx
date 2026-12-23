@@ -153,8 +153,14 @@ export default function NuevoAdelanto() {
         <Aparece indice={2}>
           <Hoja relleno={espacios.xl} style={{ gap: espacios.l }}>
             <TituloSeccion titulo="Monto y motivo" />
-            <Campo etiqueta="Monto" icono="cash" placeholder="Ej.: 200" value={monto} onChangeText={setMonto} error={errores.monto} keyboardType="decimal-pad" sufijo="Bs" />
-            <Campo etiqueta={tipo === 'descuento' ? 'Motivo' : 'Motivo (opcional)'} icono="chatbubble-ellipses" placeholder={tipo === 'descuento' ? 'Ej.: Casco extraviado' : 'Ej.: Compra de herramientas'} value={nota} onChangeText={setNota} error={errores.nota} maxLength={80} />
+            <Campo etiqueta="Monto" icono="cash" placeholder="Ej.: 200" value={monto} onChangeText={(t) => {
+              setMonto(t);
+              if (errores.monto) setErrores((e) => ({ ...e, monto: undefined }));
+            }} error={errores.monto} keyboardType="decimal-pad" sufijo="Bs" />
+            <Campo etiqueta={tipo === 'descuento' ? 'Motivo' : 'Motivo (opcional)'} icono="chatbubble-ellipses" placeholder={tipo === 'descuento' ? 'Ej.: Casco extraviado' : 'Ej.: Compra de herramientas'} value={nota} onChangeText={(t) => {
+              setNota(t);
+              if (errores.nota) setErrores((e) => ({ ...e, nota: undefined }));
+            }} error={errores.nota} maxLength={80} />
           </Hoja>
         </Aparece>
 
