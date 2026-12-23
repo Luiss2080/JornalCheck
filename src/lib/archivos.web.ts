@@ -34,3 +34,12 @@ export async function elegirArchivoTexto(): Promise<{ nombre: string; texto: str
   if (r.canceled || !r.assets?.length || !r.assets[0].file) return null;
   return { nombre: r.assets[0].name, texto: await r.assets[0].file.text() };
 }
+
+/** En web las fotos ya son data URL dentro de la base: el respaldo las lleva tal cual. */
+export async function leerFotoParaRespaldo(uri: string, tope: number): Promise<string | null> {
+  return uri.startsWith('data:') && uri.length <= tope ? uri : null;
+}
+
+export async function guardarFotoDeRespaldo(dataUrl: string): Promise<string> {
+  return dataUrl;
+}

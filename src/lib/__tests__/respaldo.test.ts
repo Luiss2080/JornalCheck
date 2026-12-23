@@ -3,7 +3,7 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 import { sembrarDemo } from '../../db/demo';
 import { calcularPlanilla, listarFichas } from '../../db/consultas';
 import { MIGRACIONES } from '../../db/schema';
-import { crearRespaldo, leerRespaldo, MENSAJE_ARCHIVO_INVALIDO, restaurarRespaldo, resumenRespaldo } from '../respaldo';
+import { crearRespaldo, leerRespaldo, MENSAJE_ARCHIVO_INVALIDO, restaurarRespaldo, resumenRespaldo, TOPE_FOTO } from '../respaldo';
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const { DatabaseSync } = require('node:sqlite') as { DatabaseSync: new (ruta: string) => { exec: (s: string) => void; prepare: (s: string) => { all: (...p: never[]) => unknown[]; get: (...p: never[]) => unknown; run: (...p: never[]) => { lastInsertRowid: number | bigint; changes: number | bigint } } } };
@@ -67,5 +67,35 @@ describe('respaldo (HU-06)', () => {
     const malo = leerRespaldo(JSON.stringify({ formato: 'jornalcheck-respaldo', version: 1, tablas: { asistencias: [{ id: 1, trabajador_id: 999, obra_id: 999, fecha: HOY, estado: 'presente', horas: 8 }] } }));
     await expect(restaurarRespaldo(db, malo)).rejects.toThrow();
     expect(await listarFichas(db)).toEqual(antes);
+  });
+
+  it('lleva las fotos dentro del archivo y al restaurar las marcas apuntan a las fotos nuevas', async () => {
+    const origen = base();
+    await sembrarDemo(origen, DIA);
+    const [a, b, c] = await origen.getAllAsync<{ id: number }>('SELECT id FROM asistencias ORDER BY id LIMIT 3');
+    await origen.runAsync("UPDATE asistencias SET foto_uri = 'file:///fotos/a.jpg' WHERE id = ?", a.id);
+    await origen.runAsync("UPDATE asistencias SET foto_uri = 'file:///fotos/grande.jpg' WHERE id = ?", b.id);
+    await origen.runAsync("UPDATE asistencias SET foto_uri = 'file:///fotos/borrada.jpg' WHERE id = ?", c.id);
+    const disco: Record<string, string> = { 'file:///fotos/a.jpg': 'data:image/jpeg;base64,QUFB', 'file:///fotos/grande.jpg': `data:image/jpeg;base64,${'A'.repeat(TOPE_FOTO)}` };
+    const r = await crearRespaldo(origen, 'demo', new Date(), async (uri) => disco[uri] ?? null);
+    expect(r.version).toBe(2);
+    expect(r.fotos).toEqual({ 'file:///fotos/a.jpg': 'data:image/jpeg;base64,QUFB' });
+    expect(resumenRespaldo(r)).toMatchObject({ fotos: 1, fotosOmitidas: 2 });
+
+    const destino = base();
+    const guardadas: string[] = [];
+    await restaurarRespaldo(destino, leerRespaldo(JSON.stringify(r)), async (dato) => {
+      guardadas.push(dato);
+      return 'file:///nuevo/foto-1.jpg';
+    });
+    expect(guardadas).toEqual(['data:image/jpeg;base64,QUFB']);
+    expect(await destino.getFirstAsync('SELECT foto_uri FROM asistencias WHERE id = ?', a.id)).toEqual({ foto_uri: 'file:///nuevo/foto-1.jpg' });
+    // La que no entró conserva su enlace viejo (se ve como foto no disponible).
+    expect(await destino.getFirstAsync('SELECT foto_uri FROM asistencias WHERE id = ?', b.id)).toEqual({ foto_uri: 'file:///fotos/grande.jpg' });
+  });
+
+  it('lee los respaldos v1 sin fotos y rechaza fotos que no son imágenes', () => {
+    expect(leerRespaldo('{"formato":"jornalcheck-respaldo","version":1,"tablas":{}}').fotos).toBeUndefined();
+    expect(() => leerRespaldo('{"formato":"jornalcheck-respaldo","version":2,"tablas":{},"fotos":{"x":"javascript:alert(1)"}}')).toThrow(MENSAJE_ARCHIVO_INVALIDO);
   });
 });

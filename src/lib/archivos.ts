@@ -38,3 +38,21 @@ export async function elegirArchivoTexto(): Promise<{ nombre: string; texto: str
   const a = r.assets[0];
   return { nombre: a.name, texto: await new File(a.uri).text() };
 }
+
+/** Foto del teléfono como data URL para el respaldo; null si ya no existe o pesa más que `tope` bytes. */
+export async function leerFotoParaRespaldo(uri: string, tope: number): Promise<string | null> {
+  if (uri.startsWith('data:')) return uri;
+  const archivo = new File(uri);
+  if (!archivo.exists || (archivo.size ?? 0) * 1.37 > tope) return null;
+  return `data:image/jpeg;base64,${await archivo.base64()}`;
+}
+
+/** Escribe una foto que vino en un respaldo y devuelve su enlace en este teléfono. */
+export async function guardarFotoDeRespaldo(dataUrl: string): Promise<string> {
+  const carpeta = new Directory(Paths.document, 'fotos');
+  if (!carpeta.exists) carpeta.create({ intermediates: true, idempotent: true });
+  const destino = new File(carpeta, `respaldo-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`);
+  destino.create();
+  await destino.write(dataUrl.slice(dataUrl.indexOf(',') + 1), { encoding: 'base64' });
+  return destino.uri;
+}
