@@ -6,7 +6,7 @@ import { useSesion } from '../src/auth';
 import { Text } from '../src/components/Texto';
 import { Aparece, BotonDegradado, Campo, EncabezadoApp, Hoja, Pantalla, TituloSeccion } from '../src/components/ui';
 import { imagenes } from '../src/ui/imagenes';
-import { espacios, neutros } from '../src/ui/tokens';
+import { espacios } from '../src/ui/tokens';
 
 /** Registro de un contratista nuevo: crea su empresa con la base vacía y entra. */
 export default function Registro() {
@@ -47,10 +47,10 @@ export default function Registro() {
             />
             <Campo etiqueta="Contraseña" icono="lock-closed" placeholder="Mínimo 6 caracteres" secreto value={clave} onChangeText={setClave} error={errores.clave} />
             <Campo etiqueta="Repetir contraseña" icono="shield-checkmark" placeholder="Escríbela de nuevo" secreto value={repetir} onChangeText={setRepetir} error={errores.repetir} onSubmitEditing={enviar} />
-            {errores.general ? <Text style={estilos.error}>{errores.general}</Text> : null}
+            {errores.general ? <Text className="text-peligro" style={estilos.error}>{errores.general}</Text> : null}
             <BotonDegradado texto="Crear cuenta y entrar" icono="person-add-outline" onPress={enviar} cargando={enviando} />
-            <View style={estilos.nota}>
-              <Text style={estilos.notaTexto}>La cuenta y los datos quedan solo en este teléfono. Haz respaldos desde Ajustes.</Text>
+            <View className="items-center">
+              <Text className="text-gris text-[12.5px] text-center">La cuenta y los datos quedan solo en este teléfono. Haz respaldos desde Ajustes.</Text>
             </View>
           </Hoja>
         </Aparece>
@@ -60,7 +60,5 @@ export default function Registro() {
 }
 
 const estilos = StyleSheet.create({
-  error: { color: '#DC2626', fontFamily: 'Nunito_700Bold' },
-  nota: { alignItems: 'center' },
-  notaTexto: { color: neutros.gris, fontSize: 12.5, textAlign: 'center' },
+  error: { fontFamily: 'Nunito_700Bold' },
 });
