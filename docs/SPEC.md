@@ -1,6 +1,6 @@
 # Especificación — JornalCheck
 
-> Documento vivo. Si una decisión cambia, se actualiza acá primero y después en el código.
+> Documento vivo. Si una decisión cambia, se actualiza aquí primero y después en el código.
 
 ## 1. Resumen
 
@@ -187,10 +187,10 @@ Tablas actuales: `obras`, `trabajadores`, `asistencias`, `adelantos`, `planillas
 | Situación | Mensaje |
 |---|---|
 | Guardado | Guardado correctamente. |
-| Error al guardar | No se pudo guardar. Intentá de nuevo. |
-| Campo vacío | Completá este campo. |
+| Error al guardar | No se pudo guardar. Intenta de nuevo. |
+| Campo vacío | Completa este campo. |
 | Lista vacía | Todavía no hay registros. |
-| Confirmar borrado | ¿Seguro que querés borrarlo? Esta acción no se puede deshacer. |
+| Confirmar borrado | ¿Seguro que quieres borrarlo? Esta acción no se puede deshacer. |
 | RP-01 | No se marca dos veces el mismo día. |
 | RP-02 | Sin permiso se marca indicando que no hay ubicación. |
 | RP-03 | Cambiar la tarifa no altera semanas cerradas. |

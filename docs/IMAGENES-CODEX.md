@@ -236,7 +236,7 @@ Mockup de una pantalla de app móvil dentro de un iPhone moderno con Dynamic Isl
 
 Arriba (38%): cabecera ilustrada con un edificio en obra con andamios, una grúa torre ámbar y un camión mezclador a la derecha, en un atardecer dorado. A la izquierda, un ícono cuadrado redondeado con un casco ámbar con check, y el texto "JornalCheck" en azul pizarra #0F172A con "Check" en ámbar #F59E0B; debajo, más pequeño, "Tu cuadrilla, tu planilla, sin cuaderno". La cabecera termina con una curva diagonal blanca y una cinta fina ámbar y naranja quemado.
 
-Centro: una tarjeta blanca con esquinas de 24 px y sombra suave. Título "Iniciar sesión" con una barra vertical ámbar a la izquierda, y el subtítulo "Entrá para ver tu cuadrilla". Dos campos píldora gris muy claro con un ícono a la izquierda: "Usuario" (persona) y "Contraseña" (candado, con un ojo a la derecha). Una casilla "Recordarme". Un botón píldora con degradado de #B45309 a #F59E0B y el texto "Entrar" en blanco.
+Centro: una tarjeta blanca con esquinas de 24 px y sombra suave. Título "Iniciar sesión" con una barra vertical ámbar a la izquierda, y el subtítulo "Entra para ver tu cuadrilla". Dos campos píldora gris muy claro con un ícono a la izquierda: "Usuario" (persona) y "Contraseña" (candado, con un ojo a la derecha). Una casilla "Recordarme". Un botón píldora con degradado de #B45309 a #F59E0B y el texto "Entrar" en blanco.
 
 Abajo: una fila de 4 botones redondos blancos de redes sociales con íconos genéricos y, debajo, una ola azul pizarra #0F172A con líneas finas ámbar y una silueta tenue de grúas.
 

@@ -16,7 +16,7 @@
 
 **Evitá en todas las imágenes:** texto largo, marcas o logos reales, rostros realistas identificables, fondos negros y verdes (son de otra app).
 
-**Guardá los archivos en** `assets/images/` con los nombres indicados. Si Codex los genera en `docs/`, movelos ahí antes de usarlos.
+**Guarda los archivos en** `assets/images/` con los nombres indicados. Si Codex los genera en `docs/`, muévelos ahí antes de usarlos.
 
 ---
 
@@ -37,7 +37,7 @@ Diseñá un ícono de aplicación móvil moderno y limpio para "JornalCheck", un
 - **Uso:** banner superior de la pantalla de inicio de sesión, con el logo y el nombre encima.
 
 ```
-Ilustración de cabecera para la pantalla de inicio de sesión de una app móvil de control de obreros de construcción. Escena panorámica al atardecer de una obra moderna: una grúa torre amarilla, un edificio en construcción con andamios y estructura de hormigón, un camión mezclador y una pequeña cuadrilla de obreros con cascos y chalecos reflectivos vistos de lejos y estilizados (sin rostros detallados). Cielo con degradado cálido de ámbar #f59e0b a durazno claro, con nubes suaves y destellos de luz dorada. Estilo ilustración 3D semirrealista, moderna y limpia, colores cálidos dominantes en ámbar y naranja quemado #b45309 con detalles en azul pizarra #0f172a. En la esquina superior izquierda dejá un espacio libre y despejado de unos 400x250 px para colocar un logo encima. La parte inferior de la imagen se desvanece suavemente a blanco #f8fafc con una curva ondulada, como una ola, para continuar con una tarjeta blanca. Sin texto, sin marcas de agua, sin logos. Formato 1080x900 px, vertical-horizontal, alta nitidez.
+Ilustración de cabecera para la pantalla de inicio de sesión de una app móvil de control de obreros de construcción. Escena panorámica al atardecer de una obra moderna: una grúa torre amarilla, un edificio en construcción con andamios y estructura de hormigón, un camión mezclador y una pequeña cuadrilla de obreros con cascos y chalecos reflectivos vistos de lejos y estilizados (sin rostros detallados). Cielo con degradado cálido de ámbar #f59e0b a durazno claro, con nubes suaves y destellos de luz dorada. Estilo ilustración 3D semirrealista, moderna y limpia, colores cálidos dominantes en ámbar y naranja quemado #b45309 con detalles en azul pizarra #0f172a. En la esquina superior izquierda deja un espacio libre y despejado de unos 400x250 px para colocar un logo encima. La parte inferior de la imagen se desvanece suavemente a blanco #f8fafc con una curva ondulada, como una ola, para continuar con una tarjeta blanca. Sin texto, sin marcas de agua, sin logos. Formato 1080x900 px, vertical-horizontal, alta nitidez.
 ```
 
 ---
@@ -78,7 +78,7 @@ Pantalla de carga vertical para la app "JornalCheck". Fondo con degradado diagon
 ## 6. Ilustraciones de estado vacío
 
 - **Archivos:** `assets/images/vacio-obras.png`, `vacio-trabajadores.png`, `vacio-asistencia.png`, `vacio-adelantos.png`, `vacio-planilla.png` (600×600 cada una, fondo transparente).
-- **Uso:** listas sin datos («Todavía no hay nada acá. Tocá «+» para empezar»).
+- **Uso:** listas sin datos («Todavía no hay nada aquí. Toca «+» para empezar»).
 
 Generá una por una cambiando `{ESCENA}`:
 

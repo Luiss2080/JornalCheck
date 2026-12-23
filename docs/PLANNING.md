@@ -9,11 +9,11 @@ La base ya está programada: proyecto Expo, SQLite, lista, alta, detalle y formu
 ## Forma de trabajo
 
 1. **Una fase por rama:** `git checkout -b fase-N-nombre`.
-2. **Un issue por tarea** (usá los títulos de abajo) y un milestone por fase.
+2. **Un issue por tarea** (usa los títulos de abajo) y un milestone por fase.
 3. **Commits chicos** con prefijo: `feat:`, `fix:`, `test:`, `docs:`, `chore:`.
 4. **Pull request al cerrar la fase** con los criterios de salida marcados.
 5. **Primero la lógica pura y sus pruebas** (en `src/lib/`), después la pantalla.
-6. **Probá en el teléfono** al terminar cada tarea de pantalla.
+6. **Prueba en el teléfono** al terminar cada tarea de pantalla.
 
 ### Definición de «terminado»
 - [ ] `npx tsc --noEmit` y `npm test` sin errores.
@@ -271,11 +271,11 @@ Jornadas de 6 horas efectivas. Si un día se atrasa, mové la tarea al siguiente
 
 ## Rutina diaria
 1. Releé la tarea del día en [BACKLOG.md](BACKLOG.md) y su historia en [PROPUESTA.md](PROPUESTA.md).
-2. Escribí primero la prueba de la lógica, después el código.
-3. Probá en el teléfono antes del commit.
-4. Cerrá con un commit, el issue marcado y una línea en el CHANGELOG.
+2. Escribe primero la prueba de la lógica, después el código.
+3. Prueba en el teléfono antes del commit.
+4. Cierra con un commit, el issue marcado y una línea en el CHANGELOG.
 
-## Qué hacer si te trabás
-- Más de 2 horas sin avanzar: reducí al caso mínimo y anotá lo que quedó fuera como issue `mejora`.
+## Qué hacer si te trabas
+- Más de 2 horas sin avanzar: reduce al caso mínimo y anota lo que quedó fuera como issue `mejora`.
 - Duda de alcance: [PROPUESTA.md](PROPUESTA.md); si no está, no entra en la 1.0.
 - Duda de reglas de la versión base: [SPEC.md](SPEC.md).

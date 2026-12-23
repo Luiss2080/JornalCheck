@@ -32,4 +32,4 @@ vez que se abre la empresa.
 
 - **Crear cuenta** en el login registra un contratista nuevo con su propia empresa vacía.
 - El contratista crea capataces desde **Ajustes → Capataces**.
-- Para empezar de cero en la web, borrá los datos del sitio `localhost:8086` en el navegador.
+- Para empezar de cero en la web, borra los datos del sitio `localhost:8086` en el navegador.
