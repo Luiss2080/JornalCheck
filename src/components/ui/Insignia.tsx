@@ -1,8 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { colores } from '../../theme';
-import { fuentes, radios } from '../../ui/tokens';
 import { Text } from '../Texto';
 
 const TONOS = {
@@ -19,16 +18,11 @@ type Props = { texto: string; tono?: keyof typeof TONOS; icono?: keyof typeof Io
 export function Insignia({ texto, tono = 'marca', icono }: Props) {
   const t = TONOS[tono];
   return (
-    <View style={[estilos.caja, { backgroundColor: t.fondo, borderColor: t.borde }]}>
+    <View className="flex-row items-center gap-[4px] px-[10px] py-[4px] rounded-pildora border self-start" style={{ backgroundColor: t.fondo, borderColor: t.borde }}>
       {icono ? <Ionicons name={icono} size={13} color={t.texto} /> : null}
-      <Text style={[estilos.texto, { color: t.texto }]} numberOfLines={1}>
+      <Text className="text-[12px] font-extra" style={{ color: t.texto }} numberOfLines={1}>
         {texto}
       </Text>
     </View>
   );
 }
-
-const estilos = StyleSheet.create({
-  caja: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 4, borderRadius: radios.pildora, borderWidth: 1, alignSelf: 'flex-start' },
-  texto: { fontSize: 12, fontFamily: fuentes.extra },
-});
