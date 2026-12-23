@@ -1,7 +1,6 @@
-import { Image, StyleSheet, View } from 'react-native';
+import { Image, View } from 'react-native';
 
 import { colores } from '../../theme';
-import { fuentes } from '../../ui/tokens';
 import { Text } from '../Texto';
 
 /** «color:#hex» → color; cualquier otro valor es el uri de una foto. */
@@ -18,19 +17,13 @@ export function Avatar({ nombre, avatar, tamano = 60, borde = true }: { nombre: 
   return (
     <View
       accessibilityLabel={`Foto de ${nombre}`}
-      style={[estilos.caja, { width: tamano, height: tamano, borderRadius: tamano / 2, backgroundColor: color }, borde && estilos.borde]}
+      className={`items-center justify-center overflow-hidden ${borde ? 'border-[2.5px] border-[rgba(255,255,255,0.85)]' : ''}`} style={{ width: tamano, height: tamano, borderRadius: tamano / 2, backgroundColor: color }}
     >
       {foto ? (
         <Image source={{ uri: foto }} style={{ width: '100%', height: '100%' }} accessibilityIgnoresInvertColors />
       ) : (
-        <Text style={[estilos.inicial, { fontSize: Math.round(tamano * 0.43) }]}>{inicial}</Text>
+        <Text className="text-white font-extra" style={{ fontSize: Math.round(tamano * 0.43) }}>{inicial}</Text>
       )}
     </View>
   );
 }
-
-const estilos = StyleSheet.create({
-  caja: { alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
-  borde: { borderWidth: 2.5, borderColor: 'rgba(255,255,255,0.85)' },
-  inicial: { color: colores.blanco, fontFamily: fuentes.extra },
-});
