@@ -6,7 +6,7 @@ import { RefreshControl, StyleSheet, View } from 'react-native';
 
 import { useSesion } from '../src/auth';
 import { Text } from '../src/components/Texto';
-import { Aparece, Aviso, BotonRedondo, Cargando, Chips, Deslizable, EncabezadoApp, Hoja, IconoMarca, Pantalla, Pulsa, useDialogos } from '../src/components/ui';
+import { Aparece, Aviso, BotonRedondo, Cargando, Chips, Deslizable, EncabezadoApp, Grilla, Hoja, IconoMarca, Pantalla, Pulsa, useDialogos } from '../src/components/ui';
 import { borrarAviso, generarAvisos, listarAvisos, marcarLeido, marcarTodosLeidos, TIPOS, TIPOS_AVISO, type Aviso as AvisoDatos, type TipoAviso } from '../src/db/extras';
 import { agruparPorFecha, tituloFecha } from '../src/lib/listas';
 import { hoyISO } from '../src/lib/format';
@@ -127,6 +127,7 @@ export default function Notificaciones() {
         grupos.map((g, gi) => (
           <Aparece key={g.fecha} indice={gi + 1} style={{ gap: espacios.s }}>
             <Text style={estilos.grupo}>{tituloFecha(g.fecha, hoy)}</Text>
+            <Grilla separacion={espacios.s}>
             {g.items.map((a) => (
               <Deslizable
                 key={a.id}
@@ -163,6 +164,7 @@ export default function Notificaciones() {
                 </Pulsa>
               </Deslizable>
             ))}
+            </Grilla>
           </Aparece>
         ))
       )}
