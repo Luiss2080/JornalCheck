@@ -4,8 +4,8 @@ import { useCallback, useState } from 'react';
 import { Image, KeyboardAvoidingView, Platform, StyleSheet, View } from 'react-native';
 
 import { Text } from '../src/components/Texto';
-import { Aparece, BotonDegradado, Campo, Cargando, Chips, EncabezadoApp, Hoja, Pantalla, Pulsa, TituloSeccion, useDialogos } from '../src/components/ui';
-import { borrarFicha, cambiarActivo, guardarFicha, listarCuadrillas, obtenerFicha, tieneMovimientos, type Cuadrilla, type TrabajadorFicha } from '../src/db/consultas';
+import { Aparece, BotonDegradado, Campo, Cargando, Chips, EncabezadoApp, Grilla, Hoja, Interruptor, Pantalla, Pulsa, TituloSeccion, useDialogos } from '../src/components/ui';
+import { anonimizarTrabajador, borrarFicha, cambiarActivo, documentoRepetido, guardarFicha, listarCuadrillas, MENSAJE_SIN_CONSENTIMIENTO, obtenerFicha, tieneMovimientos, type Cuadrilla, type TrabajadorFicha } from '../src/db/consultas';
 import { leerMonto, validarTrabajador, type DatosTrabajador } from '../src/lib/validacion';
 import { colores } from '../src/theme';
 import { OFICIOS } from '../src/ui/estados';
@@ -30,7 +30,8 @@ export default function Trabajador() {
   const [datos, setDatos] = useState<DatosTrabajador>({ nombre: '', telefono: '', jornal: '', documento: '' });
   const [oficio, setOficio] = useState<string>('albanil');
   const [cuadrilla, setCuadrilla] = useState<number | 0>(0);
-  const [errores, setErrores] = useState<Partial<Record<keyof DatosTrabajador, string>>>({});
+  const [errores, setErrores] = useState<Partial<Record<keyof DatosTrabajador | 'consentimiento', string>>>({});
+  const [consentimiento, setConsentimiento] = useState(false);
   const [guardando, setGuardando] = useState(false);
 
   useFocusEffect(
@@ -56,7 +57,12 @@ export default function Trabajador() {
   };
 
   async function guardar() {
-    const nuevos = validarTrabajador(datos);
+    const nuevos: typeof errores = validarTrabajador(datos);
+    if (!nuevos.documento) {
+      const otro = await documentoRepetido(db, datos.documento, id);
+      if (otro) nuevos.documento = `Ese carnet ya es de ${otro}`;
+    }
+    if (id == null && !consentimiento) nuevos.consentimiento = MENSAJE_SIN_CONSENTIMIENTO;
     setErrores(nuevos);
     if (Object.keys(nuevos).length) return;
     setGuardando(true);
@@ -70,6 +76,7 @@ export default function Trabajador() {
         jornal,
         oficio,
         cuadrilla_id: cuadrilla || null,
+        consentimiento_en: id == null ? new Date().toISOString() : undefined,
       });
       await avisar({
         titulo: 'Guardado correctamente',
@@ -99,6 +106,25 @@ export default function Trabajador() {
     volver();
   }
 
+  async function borrarDatos() {
+    if (!ficha) return;
+    const ok = await confirmar({
+      titulo: '¿Borrar sus datos personales?',
+      mensaje: `El nombre pasa a «Trabajador ${ficha.id}» y se quitan el teléfono y el carnet, también en las planillas cerradas. Las marcas y los montos se conservan como constancia. No se puede deshacer.`,
+      icono: 'eye-off-outline',
+      textoAceptar: 'Borrar datos',
+      peligro: true,
+    });
+    if (!ok) return;
+    try {
+      await anonimizarTrabajador(db, ficha.id);
+      await avisar({ titulo: 'Datos personales borrados', tipo: 'exito' });
+      volver();
+    } catch (e) {
+      void avisar({ titulo: 'No se pudo borrar', mensaje: e instanceof Error ? e.message : undefined, tipo: 'error' });
+    }
+  }
+
   async function borrar() {
     if (!ficha) return;
     if (await tieneMovimientos(db, ficha.id)) {
@@ -123,6 +149,7 @@ export default function Trabajador() {
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <Pantalla encabezado={encabezado} pie={<BotonDegradado texto={id == null ? 'Agregar trabajador' : 'Guardar cambios'} icono="checkmark" onPress={guardar} cargando={guardando} />}>
+        <Grilla alinear="inicio">
         <Aparece>
           <Hoja relleno={espacios.xl} style={{ gap: espacios.l }}>
             <TituloSeccion titulo="Datos personales" />
@@ -143,6 +170,7 @@ export default function Trabajador() {
           </Hoja>
         </Aparece>
 
+        <View style={{ gap: espacios.l }}>
         <Aparece indice={1}>
           <Hoja relleno={espacios.xl} style={{ gap: espacios.m }}>
             <TituloSeccion titulo="Oficio" subtitulo="Elige del catálogo" />
@@ -173,12 +201,23 @@ export default function Trabajador() {
             />
           </Hoja>
         </Aparece>
+        {id == null ? (
+          <Aparece indice={3}>
+            <Hoja relleno={espacios.l} style={{ gap: espacios.s }}>
+              <Interruptor icono="shield-checkmark" texto="El trabajador está de acuerdo" detalle="Aceptó que se guarden su foto en las marcas, su ubicación y su firma en los adelantos" valor={consentimiento} onCambiar={(v) => { setConsentimiento(v); if (v) setErrores((e) => ({ ...e, consentimiento: undefined })); }} />
+              {errores.consentimiento ? <Text className="text-[13px] font-negrita text-peligro">{errores.consentimiento}</Text> : null}
+            </Hoja>
+          </Aparece>
+        ) : null}
+        </View>
+        </Grilla>
 
         {ficha ? (
           <Aparece indice={3}>
             <Hoja relleno={espacios.xl} style={{ gap: espacios.m }}>
               <TituloSeccion titulo="Más acciones" />
               <BotonDegradado texto={ficha.activo ? 'Dar de baja' : 'Reactivar'} icono={ficha.activo ? 'person-remove-outline' : 'person-add-outline'} variante="contorno" onPress={alternarBaja} />
+              {!ficha.activo && !ficha.anonimizado ? <BotonDegradado texto="Borrar sus datos personales" icono="eye-off-outline" variante="contorno" onPress={borrarDatos} /> : null}
               <BotonDegradado texto="Borrar trabajador" icono="trash-outline" variante="peligro" onPress={borrar} />
             </Hoja>
           </Aparece>
