@@ -41,13 +41,21 @@ ALTER TABLE planillas ADD COLUMN factor REAL;
 DELETE FROM asistencias WHERE id NOT IN (SELECT MAX(id) FROM asistencias GROUP BY trabajador_id, fecha);
 CREATE UNIQUE INDEX idx_asistencia_unica ON asistencias (trabajador_id, fecha);
 CREATE INDEX idx_trabajadores_cuadrilla ON trabajadores (cuadrilla_id);`,
+  // v6: avisos del centro de notificaciones, trabajadores favoritos y reportes de problemas con su estado.
+  `CREATE TABLE avisos (id INTEGER PRIMARY KEY AUTOINCREMENT, clave TEXT NOT NULL UNIQUE, tipo TEXT NOT NULL, titulo TEXT NOT NULL, mensaje TEXT NOT NULL, ruta TEXT, creado_en TEXT NOT NULL, leido INTEGER NOT NULL DEFAULT 0, borrado INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE favoritos (trabajador_id INTEGER PRIMARY KEY REFERENCES trabajadores(id) ON DELETE CASCADE, creado_en TEXT NOT NULL);
+CREATE TABLE reportes (id INTEGER PRIMARY KEY AUTOINCREMENT, tema TEXT NOT NULL, detalle TEXT NOT NULL, estado TEXT NOT NULL DEFAULT 'abierto' CHECK (estado IN ('abierto','en_revision','resuelto')), respuesta TEXT, creado_por TEXT, creado_en TEXT NOT NULL, actualizado_en TEXT NOT NULL);
+CREATE INDEX idx_avisos_creado ON avisos (borrado, creado_en);`,
 ];
 
 /** Tablas de datos de una empresa, en orden de inserción (respaldo y restauración). */
-export const TABLAS = ['obras', 'cuadrillas', 'trabajadores', 'asistencias', 'adelantos', 'planillas', 'planilla_detalle', 'ajustes'] as const;
+export const TABLAS = ['obras', 'cuadrillas', 'trabajadores', 'asistencias', 'adelantos', 'planillas', 'planilla_detalle', 'favoritos', 'reportes', 'avisos', 'ajustes'] as const;
 
 /** Base de cuentas (una por instalación): usuarios con rol y la sesión recordada. */
 export const MIGRACIONES_CUENTAS: string[] = [
   `CREATE TABLE usuarios (id INTEGER PRIMARY KEY AUTOINCREMENT, usuario TEXT NOT NULL UNIQUE COLLATE NOCASE, nombre TEXT NOT NULL, rol TEXT NOT NULL CHECK (rol IN ('contratista','capataz')), empresa TEXT NOT NULL, sal TEXT NOT NULL, clave_hash TEXT NOT NULL, activo INTEGER NOT NULL DEFAULT 1, creado_en TEXT NOT NULL);
 CREATE TABLE sesion (clave TEXT PRIMARY KEY, valor TEXT NOT NULL);`,
+  // v2: avatar (color o foto) y preferencias de cada usuario (avisos, tamaño de texto).
+  `ALTER TABLE usuarios ADD COLUMN avatar TEXT;
+CREATE TABLE preferencias (usuario_id INTEGER NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE, clave TEXT NOT NULL, valor TEXT NOT NULL, PRIMARY KEY (usuario_id, clave));`,
 ];
