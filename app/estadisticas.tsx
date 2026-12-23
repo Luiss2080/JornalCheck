@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
-import { RefreshControl, StyleSheet, View } from 'react-native';
+import { RefreshControl, View } from 'react-native';
 
 import { useSesion } from '../src/auth';
 import { Text } from '../src/components/Texto';
@@ -13,7 +13,7 @@ import { formatearMonto, hoyISO } from '../src/lib/format';
 import { porcentaje } from '../src/lib/listas';
 import { formatearDias } from '../src/lib/pago';
 import { colores } from '../src/theme';
-import { espacios, fuentes, neutros } from '../src/ui/tokens';
+import { espacios } from '../src/ui/tokens';
 
 type Periodo = 'semana' | '14' | '30';
 const INICIALES = ['D', 'L', 'M', 'M', 'J', 'V', 'S'];
@@ -196,13 +196,9 @@ function Dato({ icono, valor, etiqueta, oscuro, formato }: { icono: keyof typeof
     <View className="flex-1 flex-row items-center gap-[12px]">
       <IconoMarca icono={icono} tamano={44} variante={oscuro ? 'oscuro' : 'marca'} />
       <View style={{ flexShrink: 1 }}>
-        <Contador valor={valor} formato={formato} decimales={formato === formatearMonto ? 2 : 1} style={estilos.datoValor} numberOfLines={1} adjustsFontSizeToFit />
+        <Contador valor={valor} formato={formato} decimales={formato === formatearMonto ? 2 : 1} className="text-[20px] font-extra text-tinta" numberOfLines={1} adjustsFontSizeToFit />
         <Text className="text-[13px] text-gris">{etiqueta}</Text>
       </View>
     </View>
   );
 }
-
-const estilos = StyleSheet.create({
-  datoValor: { fontSize: 20, fontFamily: fuentes.extra, color: neutros.tinta },
-});
