@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import Svg, { Circle, Defs, G, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import { colores } from '../../theme';
-import { espacios, fuentes, neutros } from '../../ui/tokens';
+import { neutros } from '../../ui/tokens';
 import { Text } from '../Texto';
 import { useProgreso } from './useProgreso';
 
@@ -22,9 +22,9 @@ export function GraficoBarras({ datos, alto = 120, formato = (n: number) => Stri
   const grosor = Math.min(26, Math.max(8, paso * 0.55));
   return (
     <View onLayout={(e) => setAncho(e.nativeEvent.layout.width)} accessible accessibilityLabel={datos.map((d) => `${d.etiqueta}: ${d.texto ?? formato(d.valor)}`).join(', ')}>
-      <View style={estilos.valores}>
+      <View className="flex-row mb-[4px]">
         {datos.map((d, i) => (
-          <Text key={i} style={[estilos.valor, { width: paso }]} numberOfLines={1}>
+          <Text key={i} className="text-center text-[12px] font-extra text-tinta" style={{ width: paso }} numberOfLines={1}>
             {d.valor > 0 ? (d.texto ?? formato(d.valor)) : ''}
           </Text>
         ))}
@@ -49,9 +49,9 @@ export function GraficoBarras({ datos, alto = 120, formato = (n: number) => Stri
       ) : (
         <View style={{ height: alto }} />
       )}
-      <View style={estilos.etiquetas}>
+      <View className="flex-row mt-[6px]">
         {datos.map((d, i) => (
-          <Text key={i} style={[estilos.etiqueta, { width: paso }, d.resaltada && estilos.resaltada]} numberOfLines={1}>
+          <Text key={i} className={`text-center text-[12px] ${d.resaltada ? 'text-secundario font-extra' : 'font-negrita text-gris'}`} style={{ width: paso }} numberOfLines={1}>
             {d.etiqueta}
           </Text>
         ))}
@@ -74,7 +74,7 @@ export function Dona({ datos, centro, subcentro, tamano = 150 }: { datos: Porcio
   const circ = 2 * Math.PI * r;
   let acumulado = 0;
   return (
-    <View style={estilos.dona}>
+    <View className="flex-row items-center gap-[16px]">
       <View style={{ width: tamano, height: tamano }} accessible accessibilityLabel={`${centro} ${subcentro ?? ''}. ${datos.map((d) => `${d.etiqueta}: ${d.texto ?? d.valor}`).join(', ')}`}>
         <Svg width={tamano} height={tamano}>
           <Circle cx={tamano / 2} cy={tamano / 2} r={r} stroke={neutros.fondoClaro} strokeWidth={grosor} fill="none" />
@@ -101,22 +101,22 @@ export function Dona({ datos, centro, subcentro, tamano = 150 }: { datos: Porcio
               : null}
           </G>
         </Svg>
-        <View style={[StyleSheet.absoluteFill, estilos.centro]} pointerEvents="none">
-          <Text style={estilos.centroTexto} numberOfLines={1} adjustsFontSizeToFit>
+        <View className="items-center justify-center px-[24px]" style={StyleSheet.absoluteFill} pointerEvents="none">
+          <Text className="text-[17px] font-extra text-tinta" numberOfLines={1} adjustsFontSizeToFit>
             {centro}
           </Text>
-          {subcentro ? <Text style={estilos.centroSub}>{subcentro}</Text> : null}
+          {subcentro ? <Text className="text-[12px] text-gris">{subcentro}</Text> : null}
         </View>
       </View>
-      <View style={estilos.leyenda}>
+      <View className="flex-1 gap-[8px]">
         {datos.map((d, i) => (
-          <View key={i} style={estilos.leyendaFila}>
-            <View style={[estilos.punto, { backgroundColor: d.color }]} />
+          <View key={i} className="flex-row items-center gap-[8px]">
+            <View className="w-[12px] h-[12px] rounded-[6px]" style={{ backgroundColor: d.color }} />
             <View style={{ flex: 1 }}>
-              <Text style={estilos.leyendaTexto} numberOfLines={1}>
+              <Text className="text-[14px] font-extra text-tinta" numberOfLines={1}>
                 {d.etiqueta}
               </Text>
-              <Text style={estilos.leyendaValor}>{d.texto ?? d.valor}</Text>
+              <Text className="text-[12.5px] text-gris">{d.texto ?? d.valor}</Text>
             </View>
           </View>
         ))}
@@ -130,37 +130,15 @@ export function BarraProgreso({ etiqueta, texto, fraccion }: { etiqueta: string;
   const p = useProgreso(fraccion, 900);
   return (
     <View style={{ gap: 6 }} accessible accessibilityLabel={`${etiqueta}: ${texto}`}>
-      <View style={estilos.progresoFila}>
-        <Text style={estilos.progresoEtiqueta} numberOfLines={1}>
+      <View className="flex-row justify-between gap-[8px]">
+        <Text className="flex-1 text-[15px] font-extra text-tinta" numberOfLines={1}>
           {etiqueta}
         </Text>
-        <Text style={estilos.progresoTexto}>{texto}</Text>
+        <Text className="text-[13.5px] text-gris">{texto}</Text>
       </View>
-      <View style={estilos.pista}>
-        <View style={[estilos.relleno, { width: `${Math.max(2, Math.min(1, fraccion) * 100 * p)}%` }]} />
+      <View className="h-[12px] rounded-[6px] bg-fondo-claro overflow-hidden">
+        <View className="h-[12px] rounded-[6px] bg-secundario" style={{ width: `${Math.max(2, Math.min(1, fraccion) * 100 * p)}%` }} />
       </View>
     </View>
   );
 }
-
-const estilos = StyleSheet.create({
-  valores: { flexDirection: 'row', marginBottom: 4 },
-  valor: { textAlign: 'center', fontSize: 12, fontFamily: fuentes.extra, color: neutros.tinta },
-  etiquetas: { flexDirection: 'row', marginTop: 6 },
-  etiqueta: { textAlign: 'center', fontSize: 12, fontFamily: fuentes.negrita, color: neutros.gris },
-  resaltada: { color: colores.secundario, fontFamily: fuentes.extra },
-  dona: { flexDirection: 'row', alignItems: 'center', gap: espacios.l },
-  centro: { alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24 },
-  centroTexto: { fontSize: 17, fontFamily: fuentes.extra, color: neutros.tinta },
-  centroSub: { fontSize: 12, color: neutros.gris },
-  leyenda: { flex: 1, gap: espacios.s },
-  leyendaFila: { flexDirection: 'row', alignItems: 'center', gap: espacios.s },
-  punto: { width: 12, height: 12, borderRadius: 6 },
-  leyendaTexto: { fontSize: 14, fontFamily: fuentes.extra, color: neutros.tinta },
-  leyendaValor: { fontSize: 12.5, color: neutros.gris },
-  progresoFila: { flexDirection: 'row', justifyContent: 'space-between', gap: espacios.s },
-  progresoEtiqueta: { flex: 1, fontSize: 15, fontFamily: fuentes.extra, color: neutros.tinta },
-  progresoTexto: { fontSize: 13.5, color: neutros.gris },
-  pista: { height: 12, borderRadius: 6, backgroundColor: neutros.fondoClaro, overflow: 'hidden' },
-  relleno: { height: 12, borderRadius: 6, backgroundColor: colores.secundario },
-});
