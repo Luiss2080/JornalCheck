@@ -4,7 +4,8 @@
  * @type {import('tailwindcss').Config}
  */
 module.exports = {
-  darkMode: 'class', // la app no tiene modo oscuro; así NativeWind no sigue el tema del sistema
+  // Tema oscuro por clase: lo elige la persona en Preferencias (Claro / Oscuro / Sistema) con colorScheme.set().
+  darkMode: 'class',
   content: ['./app/**/*.{ts,tsx}', './src/**/*.{ts,tsx}'],
   presets: [require('nativewind/preset')],
   theme: {
@@ -24,6 +25,19 @@ module.exports = {
         // Estados
         exito: '#16A34A',
         peligro: { DEFAULT: '#DC2626', claro: '#FEF2F2' },
+        // Paleta oscura (variantes dark:). Los mismos valores están en src/ui/tema.ts para estilos en línea.
+        noche: {
+          fondo: '#0B1220',
+          superficie: '#172033',
+          suave: '#22304A',
+          tinta: '#F1F5F9',
+          gris: '#A3B1C6',
+          linea: '#2E3B52',
+          crema: '#3A2A12',
+          marca: '#FBBF24',
+          peligro: '#F87171',
+          'peligro-claro': '#3B1717',
+        },
       },
       fontFamily: {
         nunito: ['Nunito_400Regular'],
