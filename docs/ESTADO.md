@@ -18,6 +18,23 @@ react-native-web, solo para probar (`npx expo start --web --port 8086`).
   RP-03), PDF (expo-print) y CSV.
 - **Obras, cuadrillas, ajustes** (empresa, factor de horas extra) y **respaldo** JSON con restauración.
 - Interfaz con la fórmula CrucePass (`src/components/ui`) y diálogos propios (sin `Alert.alert`).
+- **Segunda vuelta CrucePass** (migración v6 de empresa y v2 de cuentas, `src/db/extras.ts`):
+  - **Avisos** (`app/notificaciones.tsx`): semana por cerrar, semana anterior sin cerrar, adelantos y descuentos
+    de los últimos 7 días, cuadrillas sin marcar hoy y cambios de estado de los reportes. Leídos/no leídos,
+    marcar todos, deslizar para leer o borrar con «Deshacer», globito en la campana del Inicio. Son avisos
+    dentro de la app (no hay notificaciones del sistema: expo-notifications no está instalado).
+  - **Estadísticas** (`app/estadisticas.tsx`): semana / 14 / 30 días, contadores animados, barras por día,
+    dona de costo por obra (solo contratista), horas extra de 6 semanas y ranking de jornales.
+  - **Historial** (`app/historial.tsx`): asistencias, adelantos y descuentos juntos, chips, buscador, orden,
+    agrupado por fecha y compartir en CSV.
+  - **Favoritos** (`app/favoritos.tsx`, estrella en la ficha, fila en el Inicio).
+  - **Centro de ayuda** (`app/ayuda.tsx`): preguntas en acordeón, reportes de problemas con estado
+    (abierto, en revisión, resuelto; el contratista responde), redes y términos (`app/legal.tsx`).
+  - **Mi perfil** (`app/perfil.tsx`: foto con la cámara o color, nombre, contraseña) y **Preferencias**
+    (`app/preferencias.tsx`: qué avisos recibir y tamaño del texto para toda la app).
+  - **Bienvenida** de 3 pasos la primera vez (`app/bienvenida.tsx`), repetible desde Ayuda.
+  - Animaciones: entrada escalonada, escala al tocar, contadores, esqueletos con brillo, hoja inferior con
+    resorte, toast con «Deshacer», fundido entre pestañas, gráficos que crecen; todas respetan «reducir movimiento».
 
 ## Verificación
 - `npx tsc --noEmit`, `npx expo lint` y `npm test` (pruebas de reglas de pago, asistencia, firma, roles,
@@ -25,6 +42,7 @@ react-native-web, solo para probar (`npx expo start --web --port 8086`).
 
 ## Pendiente
 - Probar en un teléfono Android real la cámara, el GPS y compartir el PDF.
+- Tema oscuro (los colores son constantes en los estilos) y notificaciones del sistema (expo-notifications).
 
 ## Cómo empezar
 ```bash
