@@ -8,7 +8,7 @@ import { Text } from '../src/components/Texto';
 import { BotonDegradado, FondoDegradado, useReducirMovimiento } from '../src/components/ui';
 import { colores, NOMBRE } from '../src/theme';
 import { imagenes } from '../src/ui/imagenes';
-import { espacios, fuentes, neutros } from '../src/ui/tokens';
+import { espacios, neutros } from '../src/ui/tokens';
 
 const PASOS: { imagen: ImageSourcePropType; titulo: string; resaltado: string; texto: string }[] = [
   { imagen: imagenes.bienvenida.asistencia, titulo: 'Marca la asistencia', resaltado: 'con foto', texto: 'Una foto de la cuadrilla, la hora y la ubicación quedan como constancia. Sin internet.' },
@@ -39,18 +39,18 @@ export default function Bienvenida() {
   }
 
   return (
-    <View style={[estilos.raiz, { paddingTop: top + espacios.m, paddingBottom: bottom + espacios.xl }]}>
-      <View style={estilos.fondo} pointerEvents="none">
+    <View className="flex-1 items-center justify-between bg-fondo-claro" style={{ paddingTop: top + espacios.m, paddingBottom: bottom + espacios.xl }}>
+      <View className="absolute top-0 left-0 right-0 bottom-0" pointerEvents="none">
         <FondoDegradado colores={[colores.crema, neutros.fondoClaro]} direccion="vertical" />
       </View>
-      <View style={[estilos.barra, { width: ancho }]}>
-        <View style={estilos.marca}>
+      <View className="flex-row items-center justify-between px-[20px]" style={{ width: ancho }}>
+        <View className="flex-row items-center gap-[8px]">
           <Image source={imagenes.logo} style={estilos.logo} accessibilityIgnoresInvertColors />
-          <Text style={estilos.nombre}>{NOMBRE}</Text>
+          <Text className="text-[19px] font-extra text-tinta">{NOMBRE}</Text>
         </View>
         {paso < PASOS.length - 1 ? (
           <Pressable accessibilityRole="button" onPress={() => void terminar()} hitSlop={10}>
-            <Text style={estilos.saltar}>Saltar</Text>
+            <Text className="text-[15.5px] font-extra text-secundario">Saltar</Text>
           </Pressable>
         ) : null}
       </View>
@@ -69,7 +69,7 @@ export default function Bienvenida() {
         {PASOS.map((p, i) => {
           const entrada = { inputRange: [(i - 1) * ancho, i * ancho, (i + 1) * ancho], extrapolate: 'clamp' as const };
           return (
-            <View key={p.titulo} style={[estilos.pagina, { width: ancho }]} accessibilityLabel={`Paso ${i + 1} de ${PASOS.length}. ${p.titulo} ${p.resaltado}. ${p.texto}`}>
+            <View key={p.titulo} className="items-center px-[24px]" style={{ width: ancho }} accessibilityLabel={`Paso ${i + 1} de ${PASOS.length}. ${p.titulo} ${p.resaltado}. ${p.texto}`}>
               <Animated.Image
                 source={p.imagen}
                 resizeMode="contain"
@@ -80,31 +80,28 @@ export default function Bienvenida() {
                   reducir ? null : { transform: [{ scale: desplazamiento.interpolate({ ...entrada, outputRange: [0.7, 1, 0.7] }) }], opacity: desplazamiento.interpolate({ ...entrada, outputRange: [0.2, 1, 0.2] }) },
                 ]}
               />
-              <Text style={estilos.titulo}>
-                {p.titulo} <Text style={estilos.resaltado}>{p.resaltado}</Text>
+              <Text className="text-[28px] font-extra text-tinta text-center mt-[12px]">
+                {p.titulo} <Text className="text-secundario">{p.resaltado}</Text>
               </Text>
-              <Text style={estilos.texto}>{p.texto}</Text>
+              <Text className="text-[16px] text-gris text-center leading-[23px] mt-[8px] max-w-[340px]">{p.texto}</Text>
             </View>
           );
         })}
       </Animated.ScrollView>
 
-      <View style={[estilos.pie, { width: ancho }]}>
-        <View style={estilos.puntos} accessibilityRole="tablist">
+      <View className="px-[20px] gap-[20px] items-center" style={{ width: ancho }}>
+        <View className="flex-row gap-[8px] items-center" accessibilityRole="tablist">
           {PASOS.map((_, i) => {
             const rango = { inputRange: [(i - 1) * ancho, i * ancho, (i + 1) * ancho], extrapolate: 'clamp' as const };
             return (
               <Pressable key={i} accessibilityRole="tab" accessibilityLabel={`Paso ${i + 1}`} accessibilityState={{ selected: paso === i }} onPress={() => ir(i)} hitSlop={8}>
                 <Animated.View
-                  style={[
-                    estilos.punto,
-                    reducir
+                  className="h-[10px] rounded-[5px]" style={reducir
                       ? { width: paso === i ? 26 : 10, backgroundColor: paso === i ? colores.secundario : colores.claro }
                       : {
                           width: desplazamiento.interpolate({ ...rango, outputRange: [10, 26, 10] }),
                           backgroundColor: desplazamiento.interpolate({ ...rango, outputRange: [colores.claro, colores.secundario, colores.claro] }),
-                        },
-                  ]}
+                        }}
                 />
               </Pressable>
             );
@@ -122,19 +119,6 @@ export default function Bienvenida() {
 }
 
 const estilos = StyleSheet.create({
-  raiz: { flex: 1, alignItems: 'center', justifyContent: 'space-between', backgroundColor: neutros.fondoClaro },
-  fondo: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
-  barra: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: espacios.xl },
-  marca: { flexDirection: 'row', alignItems: 'center', gap: espacios.s },
   logo: { width: 40, height: 40, borderRadius: 12 },
-  nombre: { fontSize: 19, fontFamily: fuentes.extra, color: neutros.tinta },
-  saltar: { fontSize: 15.5, fontFamily: fuentes.extra, color: colores.secundario },
-  pagina: { alignItems: 'center', paddingHorizontal: espacios.xxl },
   imagen: { maxHeight: 380, maxWidth: 380 },
-  titulo: { fontSize: 28, fontFamily: fuentes.extra, color: neutros.tinta, textAlign: 'center', marginTop: espacios.m },
-  resaltado: { color: colores.secundario },
-  texto: { fontSize: 16, color: neutros.gris, textAlign: 'center', lineHeight: 23, marginTop: espacios.s, maxWidth: 340 },
-  pie: { paddingHorizontal: espacios.xl, gap: espacios.xl, alignItems: 'center' },
-  puntos: { flexDirection: 'row', gap: espacios.s, alignItems: 'center' },
-  punto: { height: 10, borderRadius: 5 },
 });
