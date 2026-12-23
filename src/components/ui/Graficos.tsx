@@ -150,7 +150,7 @@ const estilos = StyleSheet.create({
   etiqueta: { textAlign: 'center', fontSize: 12, fontFamily: fuentes.negrita, color: neutros.gris },
   resaltada: { color: colores.secundario, fontFamily: fuentes.extra },
   dona: { flexDirection: 'row', alignItems: 'center', gap: espacios.l },
-  centro: { alignItems: 'center', justifyContent: 'center', paddingHorizontal: 30 },
+  centro: { alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24 },
   centroTexto: { fontSize: 17, fontFamily: fuentes.extra, color: neutros.tinta },
   centroSub: { fontSize: 12, color: neutros.gris },
   leyenda: { flex: 1, gap: espacios.s },

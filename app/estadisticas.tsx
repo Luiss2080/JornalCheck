@@ -155,7 +155,7 @@ export default function Estadisticas() {
                   <Text style={estilos.vacio}>Sin marcas en el período.</Text>
                 ) : (
                   <Dona
-                    centro={formatearMonto(costo)}
+                    centro={formatearMonto(Math.round(costo)).replace(/,00$/, '')}
                     subcentro="total"
                     datos={datos.obras.map((o, i) => ({ etiqueta: o.obra, valor: o.monto, color: COLORES_PORCION[i % COLORES_PORCION.length], texto: `${formatearMonto(o.monto)} · ${porcentaje(o.monto, costo)} %` }))}
                   />
