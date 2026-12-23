@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { useSesion } from '../src/auth';
 import { SelectorFecha } from '../src/components/SelectorFecha';
@@ -17,7 +17,7 @@ import { formatearMonto, hoyISO } from '../src/lib/format';
 import { formatearDias } from '../src/lib/pago';
 import { colores } from '../src/theme';
 import { imagenes } from '../src/ui/imagenes';
-import { espacios, fuentes, neutros, radios } from '../src/ui/tokens';
+import { espacios, neutros } from '../src/ui/tokens';
 
 /** Planilla semanal (HU-05): total = jornales + extras − adelantos − arrastre; cerrar, PDF y CSV. */
 export default function Planilla() {
@@ -115,30 +115,30 @@ export default function Planilla() {
             onSiguiente={() => setReferencia((r) => sumarDias(r, 7))}
             sinSiguiente={esActual}
           />
-          <View style={estilos.totalFila}>
+          <View className="flex-row items-center gap-[12px]">
             <View style={{ flex: 1 }}>
-              <Text style={estilos.etiqueta}>Total a pagar</Text>
-              <Text style={estilos.grande} adjustsFontSizeToFit numberOfLines={1}>
+              <Text className="text-gris text-[13.5px] font-negrita">Total a pagar</Text>
+              <Text className="text-[38px] font-extra text-tinta" adjustsFontSizeToFit numberOfLines={1}>
                 {formatearMonto(total)}
               </Text>
             </View>
             {cierre ? <Insignia texto="Cerrada" tono="oscuro" icono="lock-closed" /> : <Insignia texto="Abierta" tono="marca" icono="lock-open" />}
           </View>
-          <View style={estilos.desglose}>
+          <View className="flex-row gap-[8px]">
             <Mini etiqueta="Jornales" valor={formatearMonto(totalJornales)} />
             <Mini etiqueta="Extras" valor={`+${formatearMonto(totalExtras)}`} />
             <Mini etiqueta="Adelantos" valor={`−${formatearMonto(totalDescuentos)}`} />
           </View>
           {cierre ? (
-            <Text style={estilos.nota}>
+            <Text className="text-gris text-[12.5px]">
               Cerrada el {fechaCorta((cierre.cerrada_en ?? desde).slice(0, 10))}
               {cierre.cerrada_por ? ` por ${cierre.cerrada_por}` : ''} · horas extra × {String(cierre.factor ?? factor).replace('.', ',')}. Una semana cerrada no se edita.
             </Text>
           ) : (
-            <Text style={estilos.nota}>Horas extra × {String(factor).replace('.', ',')} (se cambia en Ajustes; no altera semanas cerradas).</Text>
+            <Text className="text-gris text-[12.5px]">Horas extra × {String(factor).replace('.', ',')} (se cambia en Ajustes; no altera semanas cerradas).</Text>
           )}
           {filas && filas.length > 0 ? (
-            <View style={estilos.botones}>
+            <View className="flex-row gap-[8px]">
               <BotonDegradado texto="PDF" icono="document-text-outline" variante="contorno" onPress={() => void exportar('pdf')} cargando={trabajando === 'pdf'} style={{ flex: 1 }} />
               <BotonDegradado texto="CSV" icono="grid-outline" variante="contorno" onPress={() => void exportar('csv')} cargando={trabajando === 'csv'} style={{ flex: 1 }} />
             </View>
@@ -165,27 +165,27 @@ export default function Planilla() {
               return (
                 <View key={f.trabajador_id}>
                   {i > 0 ? <Separador /> : null}
-                  <Pressable accessibilityRole="button" accessibilityState={{ expanded: expandida }} accessibilityLabel={`${f.nombre}, a pagar ${formatearMonto(f.neto)}`} onPress={() => setAbierta(expandida ? null : f.trabajador_id)} style={estilos.fila}>
-                    <View style={estilos.inicial}>
-                      <Text style={estilos.inicialTexto}>{f.nombre.charAt(0)}</Text>
+                  <Pressable accessibilityRole="button" accessibilityState={{ expanded: expandida }} accessibilityLabel={`${f.nombre}, a pagar ${formatearMonto(f.neto)}`} onPress={() => setAbierta(expandida ? null : f.trabajador_id)} className="flex-row items-center gap-[12px] py-[12px]">
+                    <View className="w-[42px] h-[42px] rounded-icono bg-crema items-center justify-center">
+                      <Text className="font-extra text-secundario text-[17px]">{f.nombre.charAt(0)}</Text>
                     </View>
                     <View style={{ flex: 1 }}>
-                      <Text style={estilos.nombre} numberOfLines={1}>
+                      <Text className="font-extra text-tinta text-[15px]" numberOfLines={1}>
                         {f.nombre}
                       </Text>
-                      <Text style={estilos.detalle}>
+                      <Text className="text-gris text-[12.5px]">
                         {formatearDias(f.dias)} días{f.horasExtra ? ` · ${f.horasExtra} h extra` : ''}
                         {f.adelantos ? ` · −${formatearMonto(f.adelantos)}` : ''}
                       </Text>
                     </View>
                     <View style={{ alignItems: 'flex-end' }}>
-                      <Text style={estilos.neto}>{formatearMonto(f.neto)}</Text>
-                      {f.saldo > 0 ? <Text style={estilos.saldo}>debe {formatearMonto(f.saldo)}</Text> : null}
+                      <Text className="font-extra text-tinta text-[15.5px]">{formatearMonto(f.neto)}</Text>
+                      {f.saldo > 0 ? <Text className="text-[11.5px] text-peligro font-negrita">debe {formatearMonto(f.saldo)}</Text> : null}
                     </View>
                     <Ionicons name={expandida ? 'chevron-up' : 'chevron-down'} size={18} color={neutros.gris} />
                   </Pressable>
                   {expandida ? (
-                    <View style={estilos.calculo}>
+                    <View className="bg-[#FFFBEB] rounded-boton px-[12px] mb-[8px]">
                       <FilaDato etiqueta={`Jornales (${formatearDias(f.dias)} días)`} valor={formatearMonto(f.basico)} />
                       <FilaDato etiqueta={`Horas extra (${f.horasExtra} h)`} valor={`+${formatearMonto(f.extras)}`} />
                       <FilaDato etiqueta="Adelantos y descuentos" valor={`−${formatearMonto(f.adelantos)}`} />
@@ -206,31 +206,11 @@ export default function Planilla() {
 
 function Mini({ etiqueta, valor }: { etiqueta: string; valor: string }) {
   return (
-    <View style={estilos.mini}>
-      <Text style={estilos.miniEtiqueta}>{etiqueta}</Text>
-      <Text style={estilos.miniValor} numberOfLines={1} adjustsFontSizeToFit>
+    <View className="flex-1 bg-fondo-claro rounded-boton p-[10px]">
+      <Text className="text-[11.5px] text-gris">{etiqueta}</Text>
+      <Text className="text-[14px] font-extra text-tinta" numberOfLines={1} adjustsFontSizeToFit>
         {valor}
       </Text>
     </View>
   );
 }
-
-const estilos = StyleSheet.create({
-  totalFila: { flexDirection: 'row', alignItems: 'center', gap: espacios.m },
-  etiqueta: { color: neutros.gris, fontSize: 13.5, fontFamily: fuentes.negrita },
-  grande: { fontSize: 38, fontFamily: fuentes.extra, color: neutros.tinta },
-  desglose: { flexDirection: 'row', gap: espacios.s },
-  mini: { flex: 1, backgroundColor: neutros.fondoClaro, borderRadius: radios.boton, padding: 10 },
-  miniEtiqueta: { fontSize: 11.5, color: neutros.gris },
-  miniValor: { fontSize: 14, fontFamily: fuentes.extra, color: neutros.tinta },
-  nota: { color: neutros.gris, fontSize: 12.5 },
-  botones: { flexDirection: 'row', gap: espacios.s },
-  fila: { flexDirection: 'row', alignItems: 'center', gap: espacios.m, paddingVertical: espacios.m },
-  inicial: { width: 42, height: 42, borderRadius: 14, backgroundColor: colores.crema, alignItems: 'center', justifyContent: 'center' },
-  inicialTexto: { fontFamily: fuentes.extra, color: colores.secundario, fontSize: 17 },
-  nombre: { fontFamily: fuentes.extra, color: neutros.tinta, fontSize: 15 },
-  detalle: { color: neutros.gris, fontSize: 12.5 },
-  neto: { fontFamily: fuentes.extra, color: neutros.tinta, fontSize: 15.5 },
-  saldo: { fontSize: 11.5, color: colores.peligro, fontFamily: fuentes.negrita },
-  calculo: { backgroundColor: '#FFFBEB', borderRadius: radios.boton, paddingHorizontal: espacios.m, marginBottom: espacios.s },
-});
