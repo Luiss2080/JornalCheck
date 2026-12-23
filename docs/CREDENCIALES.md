@@ -33,3 +33,8 @@ vez que se abre la empresa.
 - **Crear cuenta** en el login registra un contratista nuevo con su propia empresa vacía.
 - El contratista crea capataces desde **Ajustes → Capataces**.
 - Para empezar de cero en la web, borra los datos del sitio `localhost:8086` en el navegador.
+
+## Límite de intentos
+
+Tras **5 contraseñas incorrectas seguidas** para un mismo usuario hay que esperar **60 segundos** («Demasiados
+intentos. Espera N s y vuelve a probar»). El contador se guarda en el teléfono y se limpia al entrar bien.
