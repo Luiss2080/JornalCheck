@@ -39,26 +39,26 @@
 
 ---
 
-## Inventario actual y qué hacer
+## Inventario actual (diciembre 2026): todas generadas e integradas
 
-| Archivo actual | Dónde se usa | Acción | Reemplazo |
-|---|---|---|---|
-| `assets/images/icon.png` (1024², casco plano) | `app.json` (ícono y adaptive), `src/components/Logo.tsx`, `app/index.tsx` | **Reemplazar** | `icon.png` nuevo (imagen 1) |
-| `assets/images/login-hero.png` (1080×900) | `app/login.tsx:16` (`Hero` con `proporcion={1080 / 900}`) | **Reemplazar** | `cabecera-login.png` (imagen 2) |
-| `assets/images/home-hero.png` (1080×620) | `src/components/Marco.tsx:12` (todas las secciones), `app/index.tsx` | **Reemplazar** | `cabecera-inicio.png` (imagen 4) |
-| — | `app/login.tsx`, debajo de `<Redes />` (línea 183) | **Nueva** | `pie-login.png` (imagen 3) |
-| `app.json` → `adaptiveIcon.foregroundImage` usa `icon.png` (con fondo, Android lo recorta) | Android | **Nueva** | `adaptive-icon.png` transparente (imagen 5) |
-| `assets/images/splash.png` (1284×2778) | `app.json` → `splash` | **Reemplazar** después del ícono, para que el casco coincida | `splash.png` nuevo (imagen 6) |
-| — | `app.json` → `web.favicon` | **Nueva** | `favicon.png` (imagen 7, derivado) |
-| — | Encabezado del PDF de la planilla semanal (`app/planilla.tsx`) | **Nueva** | `planilla-marca.png` (imagen 8) |
-| `assets/images/card-curve.png` | `src/components/Tarjeta.tsx` | **Mantener** | — |
-| `assets/images/vacio-obras.png`, `vacio-trabajadores.png`, `vacio-asistencia.png`, `vacio-adelantos.png`, `vacio-planilla.png` | `obras.tsx:83`, `trabajadores.tsx:41`, `asistencia.tsx:122/134`, `adelantos.tsx:81/113`, `planilla.tsx:128` | **Mantener** (ya forman una familia y respetan la paleta) | Opcional: plantilla de la imagen 9 si hace falta una nueva |
+Las imágenes están en `assets/images/<tipo>/` y se usan solo a través del catálogo `src/ui/imagenes.ts`
+(nunca con `require` sueltos en las pantallas). Cada una entró en su propio commit «Imagen: <nombre>».
 
-Cuando las imágenes estén listas, hay que tocar el código en commits aparte:
-- `login.tsx`: usar `cabecera-login.png` con `proporcion={1536 / 977}` y agregar `pie-login.png` al final.
-- `Marco.tsx` e `index.tsx`: usar `cabecera-inicio.png` con proporción `1536 / 685`.
-- `app.json`: apuntar a `adaptive-icon.png` (con `backgroundColor: "#B45309"`) y a `favicon.png`.
-- Borrar `login-hero.png` y `home-hero.png`.
+| Carpeta | Archivos | Dónde se usan |
+|---|---|---|
+| `marca/` | `icon.png`, `adaptive-icon.png` (fondo `#B45309`), `splash.png` (fondo `#D97706`), `favicon.png`, `planilla-marca.png` | `app.json` (ícono, Android, splash, web), logo del login e Inicio |
+| `cabeceras/` | `cabecera-login.png` (1536×977), `pie-login.png` (1536×466), `cabecera-inicio.png` (1536×685) | Login (arriba y pie), `EncabezadoApp` de todas las pantallas |
+| `decor/` | `card-curve.png` | Curva decorativa de la `Hoja` con resumen (Inicio, Ficha, Planilla, Adelantos) |
+| `vacios/` | `vacio-obras`, `vacio-trabajadores`, `vacio-asistencia`, `vacio-adelantos`, `vacio-planilla`, `vacio-cuadrillas`, `vacio-busqueda`, `vacio-fotos`, `vacio-usuarios` | Componente `Aviso` en cada estado vacío |
+| `oficios/` | `albanil`, `ayudante`, `armador`, `carpintero`, `electricista`, `plomero`, `pintor`, `operador` | Catálogo de oficios del formulario de trabajador, listas de Personal, Asistencia, Adelanto y Ficha |
+| `ilustraciones/` | `marcado-camara`, `firma-adelanto`, `respaldo`, `planilla-cerrada` | Evidencia de asistencia, firma del adelanto, pantalla de Respaldo y semana cerrada |
+
+Las imágenes nuevas de `vacios/`, `oficios/` e `ilustraciones/` siguen la plantilla de la sección 9 (objeto 3D
+suave, paleta ámbar y pizarra, fondo transparente, sin texto ni marcas). La cabecera de Inicio tenía bandas en el
+cielo y se suavizó con un desenfoque gaussiano en esa zona.
+
+Las imágenes viejas (`icon.png`, `splash.png`, `login-hero.png`, `home-hero.png` en la raíz de `assets/images/`)
+se borraron.
 
 ---
 
