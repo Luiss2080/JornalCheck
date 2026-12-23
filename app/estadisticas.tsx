@@ -143,7 +143,7 @@ export default function Estadisticas() {
                   valor: d.presentes + d.medio / 2,
                   resaltada: d.fecha === hoy,
                 }))}
-                formato={(n) => (r.dias > 14 ? '' : String(n))}
+                formato={(n) => (r.dias > 14 ? '' : String(n).replace('.', ','))}
               />
             </Hoja>
           </Seccion>

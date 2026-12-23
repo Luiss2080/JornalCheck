@@ -13,7 +13,7 @@ let contadorIds = 0;
 const nuevoId = (base: string) => `${base}-${++contadorIds}`;
 
 /** Barras verticales hechas con SVG que crecen desde abajo al aparecer. */
-export function GraficoBarras({ datos, alto = 120, formato = (n: number) => String(n) }: { datos: Barra[]; alto?: number; formato?: (n: number) => string }) {
+export function GraficoBarras({ datos, alto = 120, formato = (n: number) => String(n).replace('.', ',') }: { datos: Barra[]; alto?: number; formato?: (n: number) => string }) {
   const [ancho, setAncho] = useState(0);
   const [id] = useState(() => nuevoId('barra'));
   const p = useProgreso(datos.map((d) => d.valor).join(','));
@@ -78,7 +78,7 @@ export function Dona({ datos, centro, subcentro, tamano = 150 }: { datos: Porcio
       <View style={{ width: tamano, height: tamano }} accessible accessibilityLabel={`${centro} ${subcentro ?? ''}. ${datos.map((d) => `${d.etiqueta}: ${d.texto ?? d.valor}`).join(', ')}`}>
         <Svg width={tamano} height={tamano}>
           <Circle cx={tamano / 2} cy={tamano / 2} r={r} stroke={neutros.fondoClaro} strokeWidth={grosor} fill="none" />
-          <G rotation={-90} origin={`${tamano / 2}, ${tamano / 2}`}>
+          <G transform={`rotate(-90 ${tamano / 2} ${tamano / 2})`}>
             {total > 0
               ? datos.map((d, i) => {
                   const largo = (d.valor / total) * circ * p;
