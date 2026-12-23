@@ -42,6 +42,7 @@
           "recordAudioAndroid": false
         }
       ],
+      "expo-notifications",
       [
         "expo-location",
         {
