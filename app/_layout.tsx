@@ -8,8 +8,9 @@ import {
   useFonts,
 } from '@expo-google-fonts/nunito';
 import { Stack } from 'expo-router';
-import { SQLiteProvider } from 'expo-sqlite';
+import { SQLiteProvider, type SQLiteDatabase } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
+import { useCallback } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 
 import { SesionProvider, useSesion } from '../src/auth';
@@ -36,6 +37,10 @@ function Cargando() {
 function Raiz() {
   const { cargando, usuario, puede, bienvenida, preferencias } = useSesion();
   const { c } = useTema();
+  const empresa = usuario?.empresa;
+  // onInit estable: si cambia en cada render, SQLiteProvider cierra y reabre la base y la navegación vuelve al
+  // Inicio (pasaba al cambiar el tema, el tamaño del texto, los avisos o el perfil).
+  const prepararEsta = useCallback((db: SQLiteDatabase) => prepararEmpresa(db, empresa ?? ''), [empresa]);
   if (cargando) return <Cargando />;
 
   // Las pestañas de la barra inferior cambian con un fundido; el resto entra deslizando.
@@ -83,7 +88,7 @@ function Raiz() {
   // Cada empresa tiene su base: al cambiar de cuenta se abre la que corresponde.
   return (
     <EscalaTexto.Provider value={preferencias.texto}>
-      <SQLiteProvider key={archivo} databaseName={archivo} onInit={(db) => prepararEmpresa(db, usuario.empresa)}>
+      <SQLiteProvider key={archivo} databaseName={archivo} onInit={prepararEsta}>
         {pila}
       </SQLiteProvider>
     </EscalaTexto.Provider>
