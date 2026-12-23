@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useState, type ReactNode } from 'react';
-import { Animated, Easing, StyleSheet, View } from 'react-native';
+import { Animated, Easing, View } from 'react-native';
 
 import { colores } from '../../theme';
 import { fuentes, neutros, sombra } from '../../ui/tokens';
@@ -33,7 +33,7 @@ export function Acordeon({ titulo, icono, children, abierto, onAlternar, oscuro 
   }, [abierto, p, reducir]);
 
   return (
-    <View className="bg-white rounded-tarjeta" style={estilos.tarjeta}>
+    <View className="bg-white rounded-tarjeta" style={sombra}>
       <Pulsa onPress={onAlternar} accessibilityState={{ expanded: abierto }} accessibilityLabel={titulo} className="flex-row items-center gap-[12px] p-[12px]">
         <IconoMarca icono={icono} tamano={46} variante={oscuro ? 'oscuro' : 'marca'} />
         <Text className="flex-1 text-[15.5px] font-extra text-tinta">{titulo}</Text>
@@ -56,8 +56,5 @@ export function Acordeon({ titulo, icono, children, abierto, onAlternar, oscuro 
   );
 }
 
-const estilos = StyleSheet.create({
-  tarjeta: { ...sombra },
-});
 
 export const estilosAcordeon = { texto: { fontSize: 14, color: neutros.gris, lineHeight: 20 }, enlace: { color: colores.secundario, fontFamily: fuentes.extra } } as const;
