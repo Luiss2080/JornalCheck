@@ -6,7 +6,7 @@ import { Image, KeyboardAvoidingView, Platform, StyleSheet, View } from 'react-n
 import { useSesion } from '../src/auth';
 import { PanelFirma } from '../src/components/Firma';
 import { Text } from '../src/components/Texto';
-import { Aparece, Aviso, BotonDegradado, Buscador, Campo, Cargando, Chips, EncabezadoApp, Hoja, OpcionHoja, Pantalla, Separador, TituloSeccion, useDialogos } from '../src/components/ui';
+import { Aparece, Aviso, BotonDegradado, Buscador, Campo, Cargando, Chips, EncabezadoApp, Grilla, Hoja, OpcionHoja, Pantalla, Separador, TituloSeccion, useDialogos } from '../src/components/ui';
 import { crearAdelanto, listarTrabajadores, planillaQueContiene, MENSAJE_CERRADA, type Trabajador } from '../src/db/consultas';
 import { firmaValida, MENSAJE_SIN_FIRMA } from '../src/lib/firma';
 import { formatearMonto, hoyISO } from '../src/lib/format';
@@ -108,6 +108,9 @@ export default function NuevoAdelanto() {
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <Pantalla encabezado={encabezado} pie={<BotonDegradado texto={tipo === 'adelanto' ? 'Guardar adelanto firmado' : 'Guardar descuento'} icono="checkmark" onPress={guardar} cargando={guardando} />}>
+        {/* En tablet: tipo y trabajador a la izquierda, monto y firma a la derecha. */}
+        <Grilla alinear="inicio">
+        <View style={{ gap: espacios.l }}>
         <Aparece>
           <Hoja relleno={espacios.xl} style={{ gap: espacios.m }}>
             <TituloSeccion titulo="Tipo de movimiento" />
@@ -150,6 +153,8 @@ export default function NuevoAdelanto() {
           </Hoja>
         </Aparece>
 
+        </View>
+        <View style={{ gap: espacios.l }}>
         <Aparece indice={2}>
           <Hoja relleno={espacios.xl} style={{ gap: espacios.l }}>
             <TituloSeccion titulo="Monto y motivo" />
@@ -180,6 +185,8 @@ export default function NuevoAdelanto() {
             </Hoja>
           </Aparece>
         ) : null}
+        </View>
+        </Grilla>
       </Pantalla>
     </KeyboardAvoidingView>
   );
