@@ -1,18 +1,12 @@
-/** Archivos según la plataforma: fotos de asistencia, exportaciones y respaldos. */
+/** Archivos en el teléfono: fotos de asistencia, exportaciones y respaldos (en web se usa `archivos.web.ts`). */
 import * as DocumentPicker from 'expo-document-picker';
 import { Directory, File, Paths } from 'expo-file-system';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
-import { Platform } from 'react-native';
 
-const enWeb = Platform.OS === 'web';
-
-/**
- * Guarda la foto tomada con la cámara. En el teléfono se mueve a documentos/fotos (no se borra
- * con la caché); en el navegador la cámara devuelve un data URL que se guarda tal cual en la base.
- */
+/** Guarda la foto tomada con la cámara en documentos/fotos (no se borra con la caché). */
 export async function guardarFoto(uri: string): Promise<string> {
-  if (enWeb || uri.startsWith('data:')) return uri;
+  if (uri.startsWith('data:')) return uri;
   const carpeta = new Directory(Paths.document, 'fotos');
   if (!carpeta.exists) carpeta.create({ intermediates: true, idempotent: true });
   const destino = new File(carpeta, `marca-${Date.now()}.jpg`);
@@ -20,19 +14,8 @@ export async function guardarFoto(uri: string): Promise<string> {
   return destino.uri;
 }
 
-/** Descarga (web) o comparte (teléfono) un archivo de texto: CSV de la planilla o respaldo JSON. */
+/** Comparte un archivo de texto: CSV de la planilla o respaldo JSON. */
 export async function compartirTexto(nombre: string, contenido: string, tipo: string): Promise<void> {
-  if (enWeb) {
-    const url = URL.createObjectURL(new Blob([contenido], { type: `${tipo};charset=utf-8` }));
-    const enlace = document.createElement('a');
-    enlace.href = url;
-    enlace.download = nombre;
-    document.body.appendChild(enlace);
-    enlace.click();
-    enlace.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 2000);
-    return;
-  }
   const archivo = new File(Paths.cache, nombre);
   if (archivo.exists) archivo.delete();
   archivo.create();
@@ -41,12 +24,8 @@ export async function compartirTexto(nombre: string, contenido: string, tipo: st
   await Sharing.shareAsync(archivo.uri, { mimeType: tipo, dialogTitle: nombre });
 }
 
-/** PDF desde HTML: en el teléfono se genera el archivo y se comparte; en el navegador se abre la impresión (Guardar como PDF). */
+/** PDF desde HTML (expo-print): se genera el archivo y se comparte. */
 export async function compartirPdf(html: string, titulo: string): Promise<void> {
-  if (enWeb) {
-    await Print.printAsync({ html });
-    return;
-  }
   const { uri } = await Print.printToFileAsync({ html });
   if (!(await Sharing.isAvailableAsync())) throw new Error('Compartir no está disponible en este teléfono');
   await Sharing.shareAsync(uri, { mimeType: 'application/pdf', UTI: 'com.adobe.pdf', dialogTitle: titulo });
@@ -57,6 +36,5 @@ export async function elegirArchivoTexto(): Promise<{ nombre: string; texto: str
   const r = await DocumentPicker.getDocumentAsync({ type: ['application/json', 'text/plain', '*/*'], copyToCacheDirectory: true, multiple: false });
   if (r.canceled || !r.assets?.length) return null;
   const a = r.assets[0];
-  const texto = enWeb && a.file ? await a.file.text() : await new File(a.uri).text();
-  return { nombre: a.name, texto };
+  return { nombre: a.name, texto: await new File(a.uri).text() };
 }
