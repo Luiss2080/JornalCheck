@@ -13,10 +13,7 @@ export function useProgreso(clave: unknown, duracion = 900, retraso = 0): number
   const animado = useState(() => new Animated.Value(0))[0];
 
   useEffect(() => {
-    if (reducir) {
-      setValor(1);
-      return;
-    }
+    if (reducir) return;
     animado.setValue(0);
     const id = animado.addListener(({ value }) => setValor(value));
     const a = Animated.timing(animado, { toValue: 1, duration: duracion, delay: retraso, easing: Easing.out(Easing.cubic), useNativeDriver: false });

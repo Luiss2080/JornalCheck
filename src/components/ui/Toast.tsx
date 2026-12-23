@@ -15,18 +15,14 @@ export function Toast({ datos, onCerrar }: { datos: DatosToast | null; onCerrar:
   const { bottom } = useSafeAreaInsets();
   const reducir = useReducirMovimiento();
   const p = useState(() => new Animated.Value(0))[0];
-  const [visible, setVisible] = useState<DatosToast | null>(null);
+  const visible = datos;
 
   useEffect(() => {
     if (!datos) return;
-    setVisible(datos);
     p.setValue(reducir ? 1 : 0);
     if (!reducir) Animated.spring(p, { toValue: 1, useNativeDriver: Platform.OS !== 'web', bounciness: 8, speed: 14 }).start();
     const t = setTimeout(() => {
-      Animated.timing(p, { toValue: 0, duration: reducir ? 0 : 220, useNativeDriver: Platform.OS !== 'web' }).start(() => {
-        setVisible(null);
-        onCerrar();
-      });
+      Animated.timing(p, { toValue: 0, duration: reducir ? 0 : 220, useNativeDriver: Platform.OS !== 'web' }).start(() => onCerrar());
     }, 4000);
     return () => clearTimeout(t);
   }, [datos, onCerrar, p, reducir]);
@@ -49,7 +45,6 @@ export function Toast({ datos, onCerrar }: { datos: DatosToast | null; onCerrar:
             hitSlop={8}
             onPress={() => {
               visible.onAccion?.();
-              setVisible(null);
               onCerrar();
             }}
           >
