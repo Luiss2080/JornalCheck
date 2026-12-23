@@ -1,35 +1,42 @@
-import { Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
-import { useFocusEffect } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
-import { Alert, Pressable, StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
-import { BotonDegradado } from '../src/components/BotonDegradado';
-import { Campo } from '../src/components/Campo';
-import { BotonCabecera, Marco } from '../src/components/Marco';
-import { Tarjeta } from '../src/components/Tarjeta';
-import { Vacio } from '../src/components/Vacio';
-import { borrarObra, crearObra, listarObras, type Obra } from '../src/db/consultas';
+import {
+  Aparece,
+  Aviso,
+  BotonDegradado,
+  BotonRedondo,
+  Campo,
+  Cargando,
+  EncabezadoApp,
+  Hoja,
+  HojaApp,
+  Insignia,
+  OpcionHoja,
+  Pantalla,
+  Separador,
+  TituloSeccion,
+  useDialogos,
+} from '../src/components/ui';
+import { borrarObra, crearObra, editarObra, listarObras, type Obra } from '../src/db/consultas';
 import { hoyISO } from '../src/lib/format';
+import { validarNombre } from '../src/lib/validacion';
 import { imagenes } from '../src/ui/imagenes';
-import { colores, degradadoMarca } from '../src/theme';
-import { Text } from '../src/components/Texto';
+import { espacios } from '../src/ui/tokens';
+
+type Formulario = { id: number | null; nombre: string; direccion: string };
 
 export default function Obras() {
   const db = useSQLiteContext();
-  const [obras, setObras] = useState<Obra[]>([]);
-  const [nombre, setNombre] = useState('');
-  const [direccion, setDireccion] = useState('');
+  const { confirmar, avisar } = useDialogos();
+  const [obras, setObras] = useState<Obra[] | null>(null);
+  const [form, setForm] = useState<Formulario | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [mostrarForm, setMostrarForm] = useState(false);
-  const [cargado, setCargado] = useState(false);
+  const [guardando, setGuardando] = useState(false);
 
-  const cargar = useCallback(async () => {
-    setObras(await listarObras(db, hoyISO()));
-    setCargado(true);
-  }, [db]);
-
+  const cargar = useCallback(async () => setObras(await listarObras(db, hoyISO())), [db]);
   useFocusEffect(
     useCallback(() => {
       void cargar();
@@ -37,84 +44,89 @@ export default function Obras() {
   );
 
   async function guardar() {
-    if (!nombre.trim()) return setError('Completá este campo');
+    if (!form) return;
+    const e = validarNombre(form.nombre, { minimo: 3, maximo: 60 });
+    setError(e);
+    if (e) return;
+    setGuardando(true);
     try {
-      await crearObra(db, nombre.trim(), direccion.trim() || null);
-      setNombre('');
-      setDireccion('');
-      setError(null);
-      setMostrarForm(false);
+      if (form.id == null) await crearObra(db, form.nombre.trim(), form.direccion.trim() || null);
+      else await editarObra(db, form.id, form.nombre.trim(), form.direccion.trim() || null);
+      setForm(null);
       await cargar();
-    } catch (e) {
-      console.error(e);
+    } catch {
       setError('No se pudo guardar. Intentá de nuevo');
+    } finally {
+      setGuardando(false);
     }
   }
 
-  function confirmarBorrado(obra: Obra) {
-    Alert.alert(`¿Borrar «${obra.nombre}»?`, 'No se puede deshacer. La asistencia ya marcada se conserva sin obra.', [
-      { text: 'Cancelar', style: 'cancel' },
-      {
-        text: 'Borrar',
-        style: 'destructive',
-        onPress: () => {
-          borrarObra(db, obra.id).then(cargar, () => Alert.alert('No se pudo borrar. Intentá de nuevo'));
-        },
-      },
-    ]);
+  async function borrar() {
+    if (!form?.id) return;
+    const ok = await confirmar({
+      titulo: `¿Borrar «${form.nombre}»?`,
+      mensaje: 'Las asistencias ya marcadas se conservan (quedan sin obra) y las cuadrillas quedan sin obra asignada. ¿Seguro que querés borrarla? Esta acción no se puede deshacer.',
+      icono: 'trash-outline',
+      textoAceptar: 'Borrar',
+      peligro: true,
+    });
+    if (!ok) return;
+    await borrarObra(db, form.id);
+    setForm(null);
+    await cargar();
+    void avisar({ titulo: 'Obra borrada', tipo: 'exito' });
   }
 
-  return (
-    <Marco
+  const encabezado = (
+    <EncabezadoApp
       titulo="Obras"
-      subtitulo={cargado ? `${obras.length} ${obras.length === 1 ? 'obra' : 'obras'} registradas` : ' '}
-      activa="obras"
-      acciones={<BotonCabecera icono={mostrarForm ? 'close' : 'add'} etiqueta={mostrarForm ? 'Cancelar' : 'Agregar obra'} onPress={() => setMostrarForm((v) => !v)} />}
-    >
-      {mostrarForm ? (
-        <Tarjeta estilo={estilos.form}>
-          <Text style={estilos.titulo}>Nueva obra</Text>
-          <Campo etiqueta="Nombre de la obra" icono="business" value={nombre} onChangeText={setNombre} error={error} autoCapitalize="sentences" />
-          <Campo etiqueta="Dirección (opcional)" icono="location" value={direccion} onChangeText={setDireccion} autoCapitalize="sentences" />
-          <BotonDegradado titulo="Guardar obra" icono="checkmark" onPress={guardar} />
-        </Tarjeta>
-      ) : null}
+      subtitulo={obras ? `${obras.length} ${obras.length === 1 ? 'obra' : 'obras'} registradas` : 'Cargando…'}
+      onAtras={() => (router.canGoBack() ? router.back() : router.replace('/'))}
+      acciones={<BotonRedondo icono="add" etiqueta="Agregar obra" onPress={() => setForm({ id: null, nombre: '', direccion: '' })} />}
+    />
+  );
 
-      {cargado && obras.length === 0 && !mostrarForm ? (
-        <Vacio
-          imagen={imagenes.vacios.obras}
-          titulo="Todavía no hay obras"
-          texto="Agregá tu primera obra para marcar la asistencia de la cuadrilla."
-          accion={{ titulo: 'Agregar obra', onPress: () => setMostrarForm(true) }}
-        />
-      ) : null}
+  return (
+    <Pantalla encabezado={encabezado}>
+      {!obras ? (
+        <Cargando />
+      ) : obras.length === 0 ? (
+        <Aviso titulo="Todavía no hay obras" mensaje="Agregá tu primera obra para marcar la asistencia de la cuadrilla." imagen={imagenes.vacios.obras} accion="Agregar obra" iconoAccion="add" onAccion={() => setForm({ id: null, nombre: '', direccion: '' })} />
+      ) : (
+        <>
+          <Aparece>
+            <Hoja relleno={espacios.m}>
+              {obras.map((o, i) => (
+                <View key={o.id}>
+                  {i > 0 ? <Separador /> : null}
+                  <OpcionHoja
+                    icono="business"
+                    texto={o.nombre}
+                    detalle={`${o.direccion ?? 'Sin dirección'} · ${o.cuadrillas} ${o.cuadrillas === 1 ? 'cuadrilla' : 'cuadrillas'}`}
+                    derecha={<Insignia texto={`${o.presentes} hoy`} tono={o.presentes ? 'exito' : 'neutro'} icono="people" />}
+                    onPress={() => setForm({ id: o.id, nombre: o.nombre, direccion: o.direccion ?? '' })}
+                  />
+                </View>
+              ))}
+            </Hoja>
+          </Aparece>
+          <Aparece indice={1} style={{ gap: espacios.m }}>
+            <TituloSeccion titulo="Cuadrillas" subtitulo="Asigná cada cuadrilla a su obra" accion="Ver cuadrillas" onAccion={() => router.push('/cuadrillas')} />
+            <BotonDegradado texto="Agregar obra" icono="add" variante="contorno" onPress={() => setForm({ id: null, nombre: '', direccion: '' })} />
+          </Aparece>
+        </>
+      )}
 
-      {obras.map((obra) => (
-        <Tarjeta key={obra.id} estilo={estilos.fila}>
-          <LinearGradient colors={degradadoMarca} start={{ x: 0, y: 1 }} end={{ x: 1, y: 0 }} style={estilos.icono}>
-            <Ionicons name="business" size={24} color={colores.blanco} />
-          </LinearGradient>
-          <View style={{ flex: 1 }}>
-            <Text style={estilos.nombre}>{obra.nombre}</Text>
-            {obra.direccion ? <Text style={estilos.sub}>{obra.direccion}</Text> : null}
-            <Text style={estilos.presentes}>{obra.presentes} presentes hoy</Text>
+      <HojaApp visible={!!form} titulo={form?.id == null ? 'Nueva obra' : 'Editar obra'} subtitulo="Nombre y dirección" onCerrar={() => setForm(null)}>
+        {form ? (
+          <View style={{ gap: espacios.l, paddingTop: espacios.m }}>
+            <Campo etiqueta="Nombre de la obra" icono="business" placeholder="Ej.: Edificio Mirador Norte" value={form.nombre} onChangeText={(t) => setForm({ ...form, nombre: t })} error={error} autoCapitalize="sentences" />
+            <Campo etiqueta="Dirección (opcional)" icono="location" placeholder="Ej.: Av. Banzer, 4.º anillo" value={form.direccion} onChangeText={(t) => setForm({ ...form, direccion: t })} />
+            <BotonDegradado texto={form.id == null ? 'Agregar obra' : 'Guardar cambios'} icono="checkmark" onPress={guardar} cargando={guardando} />
+            {form.id != null ? <BotonDegradado texto="Borrar obra" icono="trash-outline" variante="peligro" onPress={borrar} /> : null}
           </View>
-          <Pressable accessibilityRole="button" accessibilityLabel={`Borrar ${obra.nombre}`} onPress={() => confirmarBorrado(obra)} style={estilos.borrar} hitSlop={8}>
-            <Ionicons name="trash-outline" size={22} color={colores.peligro} />
-          </Pressable>
-        </Tarjeta>
-      ))}
-    </Marco>
+        ) : null}
+      </HojaApp>
+    </Pantalla>
   );
 }
-
-const estilos = StyleSheet.create({
-  form: { padding: 16, gap: 12 },
-  titulo: { fontSize: 18, fontFamily: 'Nunito_800ExtraBold', color: colores.texto },
-  fila: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, minHeight: 76 },
-  icono: { width: 48, height: 48, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
-  nombre: { fontSize: 16, fontFamily: 'Nunito_700Bold', color: colores.texto },
-  sub: { fontSize: 13, color: colores.textoSuave },
-  presentes: { fontSize: 12, color: colores.exito, fontFamily: 'Nunito_700Bold', marginTop: 2 },
-  borrar: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-});
