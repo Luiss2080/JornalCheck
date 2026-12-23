@@ -56,7 +56,7 @@ export default function Login() {
 
   return (
     <KeyboardAvoidingView className="flex-1 bg-fondo-claro" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={estilos.scroll} bounces={false} showsVerticalScrollIndicator={false}>
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerClassName="grow" bounces={false} showsVerticalScrollIndicator={false}>
         <View className="overflow-hidden max-h-[330px]">
           <ImagenAncha source={imagenes.cabeceraLogin} proporcion={proporciones.cabeceraLogin} />
           <View className="absolute left-[20px] gap-[2px]" style={{ top: top + espacios.xl }}>
@@ -152,7 +152,6 @@ export default function Login() {
 const halo = { textShadowColor: 'rgba(255,255,255,0.9)', textShadowRadius: 8, textShadowOffset: { width: 0, height: 0 } } as const;
 
 const estilos = StyleSheet.create({
-  scroll: { flexGrow: 1 },
   logo: { width: 68, height: 68, borderRadius: 18, borderWidth: 3, borderColor: colores.blanco },
   nombre: { ...halo },
   eslogan: { ...halo },
