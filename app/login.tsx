@@ -141,6 +141,7 @@ export default function Login() {
           <Ionicons name="cloud-offline-outline" size={14} color={neutros.gris} />
           <Text style={estilos.pieTexto}>Funciona sin internet · Tus datos quedan en este teléfono</Text>
         </View>
+        <ImagenAncha source={imagenes.pieLogin} proporcion={proporciones.pieLogin} style={estilos.pieImagen} accessibilityIgnoresInvertColors />
       </ScrollView>
     </KeyboardAvoidingView>
   );
@@ -150,7 +151,7 @@ const halo = { textShadowColor: 'rgba(255,255,255,0.9)', textShadowRadius: 8, te
 
 const estilos = StyleSheet.create({
   raiz: { flex: 1, backgroundColor: neutros.fondoClaro },
-  scroll: { flexGrow: 1, paddingBottom: espacios.xl },
+  scroll: { flexGrow: 1 },
   cabecera: { overflow: 'hidden', maxHeight: 330 },
   marca: { position: 'absolute', left: espacios.xl, gap: 2 },
   logo: { width: 68, height: 68, borderRadius: 18, borderWidth: 3, borderColor: colores.blanco },
@@ -173,4 +174,5 @@ const estilos = StyleSheet.create({
   registroTexto: { color: neutros.gris, fontSize: 14 },
   pie: { flexDirection: 'row', gap: 6, alignItems: 'center', justifyContent: 'center', marginTop: espacios.l, paddingHorizontal: espacios.l },
   pieTexto: { color: neutros.gris, fontSize: 12 },
+  pieImagen: { marginTop: espacios.m, opacity: 0.95 },
 });
