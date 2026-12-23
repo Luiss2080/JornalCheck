@@ -161,7 +161,7 @@ const estilos = StyleSheet.create({
   nombreAcento: { color: colores.secundario },
   eslogan: { color: colores.oscuro, fontSize: 13.5, fontFamily: fuentes.negrita, maxWidth: 210, ...halo },
   // La hoja se monta sobre la cabecera (margen en una vista envolvente, con zIndex para web).
-  contenedorHoja: { marginTop: -34, marginHorizontal: espacios.l, zIndex: 1 },
+  contenedorHoja: { marginTop: -34, zIndex: 1, width: '100%', maxWidth: 592, alignSelf: 'center', paddingHorizontal: espacios.l },
   hoja: { gap: espacios.l },
   opciones: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: espacios.s },
   recordar: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 40 },
