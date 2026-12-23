@@ -64,7 +64,7 @@ export function EncabezadoApp({ titulo, subtitulo, imagen = imagenes.cabeceraIni
       <FondoDegradado colores={degradados.boton} />
       <ImagenFondo source={imagen} />
       <FondoDegradado colores={degradados.velo} direccion="vertical" />
-      <View style={estilos.fila}>
+      <View style={[estilos.fila, estilos.centrado]}>
         {onAtras ? <BotonRedondo icono="chevron-back" etiqueta="Volver" onPress={onAtras} /> : null}
         {izquierda}
         <View style={estilos.textos}>
@@ -84,7 +84,7 @@ export function EncabezadoApp({ titulo, subtitulo, imagen = imagenes.cabeceraIni
         </View>
         {acciones ? <View style={estilos.acciones}>{acciones}</View> : null}
       </View>
-      {children}
+      <View style={estilos.centrado}>{children}</View>
     </View>
   );
 }
@@ -92,6 +92,7 @@ export function EncabezadoApp({ titulo, subtitulo, imagen = imagenes.cabeceraIni
 const estilos = StyleSheet.create({
   cabecera: { paddingHorizontal: espacios.xl, overflow: 'hidden', backgroundColor: colores.secundario },
   fila: { flexDirection: 'row', alignItems: 'center' },
+  centrado: { width: '100%', maxWidth: 960, alignSelf: 'center' },
   textos: { flex: 1, marginHorizontal: espacios.m },
   titulo: { color: colores.blanco, fontSize: 22, fontFamily: fuentes.extra, textShadowColor: 'rgba(0,0,0,0.35)', textShadowRadius: 6 },
   tituloGrande: { fontSize: 28 },

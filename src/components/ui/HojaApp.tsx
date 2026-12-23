@@ -137,6 +137,9 @@ const estilos = StyleSheet.create({
   contenedor: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(15,23,42,0.45)' },
   hoja: {
     maxHeight: '88%',
+    width: '100%',
+    maxWidth: 640,
+    alignSelf: 'center',
     backgroundColor: neutros.blanco,
     borderTopLeftRadius: radios.tarjeta,
     borderTopRightRadius: radios.tarjeta,

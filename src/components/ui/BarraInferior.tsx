@@ -70,7 +70,7 @@ export function BarraInferior({ activa }: { activa: string }) {
 }
 
 const estilos = StyleSheet.create({
-  contenedor: { marginHorizontal: 12, height: ALTO_TOTAL_BARRA },
+  contenedor: { height: ALTO_TOTAL_BARRA, width: '100%', maxWidth: 560, alignSelf: 'center' },
   fondo: {
     position: 'absolute',
     left: 0,
