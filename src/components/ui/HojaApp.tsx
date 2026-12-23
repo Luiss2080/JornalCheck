@@ -1,12 +1,13 @@
 import { Ionicons } from '@expo/vector-icons';
-import type { ReactNode } from 'react';
-import { Image, Modal, Pressable, ScrollView, StyleSheet, View, type ImageSourcePropType } from 'react-native';
+import { useEffect, useState, type ReactNode } from 'react';
+import { Animated, Image, Modal, Platform, Pressable, ScrollView, StyleSheet, View, type ImageSourcePropType } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { colores } from '../../theme';
 import { espacios, fuentes, neutros, radios } from '../../ui/tokens';
 import { Text } from '../Texto';
 import { IconoMarca } from './IconoMarca';
+import { useReducirMovimiento } from './movimiento';
 import { Pulsa } from './Pulsa';
 
 export type OpcionHojaDatos = {
@@ -84,11 +85,23 @@ type Props = {
 /** Hoja inferior con opciones o contenido (equivale a `HojaApp`). Tocar fuera o «Cancelar» la cierra. */
 export function HojaApp({ visible, titulo, subtitulo, opciones = [], onCerrar, children }: Props) {
   const { bottom } = useSafeAreaInsets();
+  const reducir = useReducirMovimiento();
+  const subida = useState(() => new Animated.Value(0))[0];
+  useEffect(() => {
+    if (!visible) return;
+    if (reducir) {
+      subida.setValue(1);
+      return;
+    }
+    subida.setValue(0);
+    // Hoja con resorte, como en CrucePass.
+    Animated.spring(subida, { toValue: 1, useNativeDriver: Platform.OS !== 'web', bounciness: 7, speed: 13 }).start();
+  }, [visible, reducir, subida]);
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onCerrar}>
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onCerrar}>
       <View style={estilos.contenedor}>
         <Pressable style={StyleSheet.absoluteFill} onPress={onCerrar} accessibilityLabel="Cerrar" accessibilityRole="button" />
-        <View style={[estilos.hoja, { paddingBottom: bottom + espacios.l }]}>
+        <Animated.View style={[estilos.hoja, { paddingBottom: bottom + espacios.l, transform: [{ translateY: subida.interpolate({ inputRange: [0, 1], outputRange: [420, 0] }) }] }]}>
           <View style={estilos.asa} />
           <Text accessibilityRole="header" style={estilos.titulo}>
             {titulo}
@@ -114,7 +127,7 @@ export function HojaApp({ visible, titulo, subtitulo, opciones = [], onCerrar, c
           <Pressable accessibilityRole="button" onPress={onCerrar} style={estilos.cancelar}>
             <Text style={estilos.textoCancelar}>Cancelar</Text>
           </Pressable>
-        </View>
+        </Animated.View>
       </View>
     </Modal>
   );
