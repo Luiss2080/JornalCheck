@@ -1,115 +1,23 @@
-import { Ionicons } from '@expo/vector-icons';
-import { router, useFocusEffect } from 'expo-router';
-import { useSQLiteContext } from 'expo-sqlite';
-import { useCallback, useState } from 'react';
+import { router } from 'expo-router';
 import { Image, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 
 import { useSesion } from '../src/auth';
+import { Atajo, DatoChip, Estadistica } from '../src/components/inicio/Piezas';
+import { INICIALES, useResumenInicio } from '../src/components/inicio/useResumenInicio';
 import { Text } from '../src/components/Texto';
 import { AccesoRapido, Aparece, Avatar, Aviso, BotonRedondo, Cargando, Contador, EncabezadoApp, Esqueleto, GraficoBarras, Grilla, Hoja, IconoMarca, Insignia, OpcionHoja, ListaHojas, Pantalla, Pulsa, Separador, TituloSeccion, useDialogos } from '../src/components/ui';
-import { leerAjuste } from '../src/db/ajustes';
-import { calcularPlanilla, planillaCerrada } from '../src/db/consultas';
-import { contarNoLeidos, generarAvisos, listarFavoritos, tiposVisibles, type Favorito } from '../src/db/extras';
-import { fechaCorta, rangoSemana, saludo, sumarDias } from '../src/lib/fechas';
-import { formatearMonto, hoyISO } from '../src/lib/format';
+import { fechaCorta, rangoSemana, saludo } from '../src/lib/fechas';
+import { formatearMonto } from '../src/lib/format';
 import { formatearDias } from '../src/lib/pago';
 import { colores } from '../src/theme';
 import { ESTADOS } from '../src/ui/estados';
 import { imagenes, imagenOficio } from '../src/ui/imagenes';
 import { espacios, sombra } from '../src/ui/tokens';
-import { useTema } from '../src/ui/tema';
-
-type Pendiente = { id: number; nombre: string; obra: string | null; miembros: number; marcados: number };
-type Ultima = { id: number; nombre: string; fecha: string; hora: string | null; estado: string; foto_uri: string | null; sin_ubicacion: number };
-type Resumen = {
-  empresa: string;
-  trabajadores: number;
-  presentes: number;
-  marcadosHoy: number;
-  adelantos: number;
-  dias: number;
-  aPagar: number;
-  cerrada: boolean;
-  porDia: number[];
-  pendientes: Pendiente[];
-  ultimas: Ultima[];
-  avisos: number;
-  favoritos: Favorito[];
-};
-
-const INICIALES = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
 
 export default function Inicio() {
-  const db = useSQLiteContext();
-  const { usuario, salir, puede, nombreRol, preferencias } = useSesion();
+  const { usuario, salir, puede, nombreRol } = useSesion();
   const { confirmar } = useDialogos();
-  const [datos, setDatos] = useState<Resumen | null>(null);
-  const [error, setError] = useState(false);
-  const [refrescando, setRefrescando] = useState(false);
-
-  const yo = usuario?.id;
-  const cargar = useCallback(async () => {
-    setError(false);
-    try {
-      const { desde, hasta } = rangoSemana();
-      const hoy = hoyISO();
-      const numero = async (sql: string, ...params: string[]) => (await db.getFirstAsync<{ n: number }>(sql, ...params))?.n ?? 0;
-      const [empresa, trabajadores, presentes, marcadosHoy, adelantos, dias, cerrada, filasDia, pendientes, ultimas] = await Promise.all([
-        leerAjuste(db, 'empresa_nombre'),
-        numero('SELECT COUNT(*) AS n FROM trabajadores WHERE activo = 1'),
-        numero("SELECT COUNT(*) AS n FROM asistencias WHERE fecha = ? AND estado IN ('presente','medio_dia')", hoy),
-        numero('SELECT COUNT(*) AS n FROM asistencias WHERE fecha = ?', hoy),
-        numero('SELECT COALESCE(SUM(monto), 0) AS n FROM adelantos WHERE fecha BETWEEN ? AND ?', desde, hasta),
-        numero("SELECT COALESCE(SUM(CASE estado WHEN 'presente' THEN 1 WHEN 'medio_dia' THEN 0.5 ELSE 0 END), 0) AS n FROM asistencias WHERE fecha BETWEEN ? AND ?", desde, hasta),
-        planillaCerrada(db, desde),
-        db.getAllAsync<{ fecha: string; n: number }>(
-          "SELECT fecha, COUNT(*) AS n FROM asistencias WHERE fecha BETWEEN ? AND ? AND estado IN ('presente','medio_dia') GROUP BY fecha",
-          desde,
-          hasta,
-        ),
-        db.getAllAsync<Pendiente>(
-          `SELECT c.id, c.nombre, o.nombre AS obra,
-             (SELECT COUNT(*) FROM trabajadores t WHERE t.cuadrilla_id = c.id AND t.activo = 1) AS miembros,
-             (SELECT COUNT(*) FROM asistencias a JOIN trabajadores t ON t.id = a.trabajador_id WHERE t.cuadrilla_id = c.id AND t.activo = 1 AND a.fecha = ?) AS marcados
-           FROM cuadrillas c LEFT JOIN obras o ON o.id = c.obra_id ORDER BY c.nombre COLLATE NOCASE`,
-          hoy,
-        ),
-        db.getAllAsync<Ultima>(
-          `SELECT a.id, t.nombre, a.fecha, a.hora, a.estado, a.foto_uri, a.sin_ubicacion FROM asistencias a
-           JOIN trabajadores t ON t.id = a.trabajador_id ORDER BY a.fecha DESC, a.hora DESC, a.id DESC LIMIT 4`,
-        ),
-      ]);
-      const tipos = tiposVisibles(preferencias.avisosApagados, puede('ver_planilla'));
-      await generarAvisos(db, { contratista: puede('ver_planilla') });
-      const [avisos, favoritos] = await Promise.all([contarNoLeidos(db, tipos, yo), listarFavoritos(db)]);
-      const aPagar = cerrada ? cerrada.planilla.total : (await calcularPlanilla(db, desde, hasta)).reduce((s, f) => s + f.neto, 0);
-      const porDia = INICIALES.map((_, i) => filasDia.find((f) => f.fecha === sumarDias(desde, i))?.n ?? 0);
-      setDatos({
-        empresa: empresa ?? 'Mi empresa',
-        trabajadores,
-        presentes,
-        marcadosHoy,
-        adelantos,
-        dias,
-        aPagar: Math.round(aPagar * 100) / 100,
-        cerrada: !!cerrada,
-        porDia,
-        pendientes: pendientes.filter((p) => p.miembros > 0),
-        ultimas,
-        avisos,
-        favoritos: favoritos.filter((f) => f.activo).slice(0, 8),
-      });
-    } catch (e) {
-      console.error(e);
-      setError(true);
-    }
-  }, [db, preferencias.avisosApagados, puede, yo]);
-
-  useFocusEffect(
-    useCallback(() => {
-      void cargar();
-    }, [cargar]),
-  );
+  const { datos, error, refrescando, setRefrescando, cargar } = useResumenInicio();
 
   if (!usuario) return null;
   const semana = rangoSemana();
@@ -335,50 +243,6 @@ export default function Inicio() {
         </>
       )}
     </Pantalla>
-  );
-}
-
-function DatoChip({ icono, etiqueta, valor }: { icono: keyof typeof Ionicons.glyphMap; etiqueta: string; valor: string }) {
-  const { c } = useTema();
-  return (
-    <View className="flex-1 flex-row items-center gap-[8px] bg-fondo-claro dark:bg-noche-fondo rounded-pildora py-[10px] px-[14px]" accessible accessibilityLabel={`${etiqueta}: ${valor}`}>
-      <Ionicons name={icono} size={20} color={c.marca} />
-      <View style={{ flexShrink: 1 }}>
-        <Text className="text-[12px] text-gris dark:text-noche-gris" numberOfLines={1}>
-          {etiqueta}
-        </Text>
-        <Text className="text-[14.5px] font-extra text-tinta dark:text-noche-tinta" numberOfLines={1}>
-          {valor}
-        </Text>
-      </View>
-    </View>
-  );
-}
-
-function Estadistica({ icono, valor, etiqueta, oscuro }: { icono: keyof typeof Ionicons.glyphMap; valor: string; etiqueta: string; oscuro?: boolean }) {
-  return (
-    <View className="flex-1 flex-row items-center gap-[12px]" accessible accessibilityLabel={`${valor} ${etiqueta}`}>
-      <IconoMarca icono={icono} tamano={44} variante={oscuro ? 'oscuro' : 'marca'} />
-      <View style={{ flexShrink: 1 }}>
-        <Text className="text-[20px] font-extra text-tinta dark:text-noche-tinta" numberOfLines={1} adjustsFontSizeToFit>
-          {valor}
-        </Text>
-        <Text className="text-[13px] text-gris dark:text-noche-gris" numberOfLines={1}>
-          {etiqueta}
-        </Text>
-      </View>
-    </View>
-  );
-}
-
-function Atajo({ icono, texto, onPress }: { icono: keyof typeof Ionicons.glyphMap; texto: string; onPress: () => void }) {
-  return (
-    <Pulsa accessibilityLabel={texto} onPress={onPress} className="flex-1 items-center gap-[6px]">
-      <IconoMarca icono={icono} tamano={42} variante="suave" />
-      <Text className="text-[12.5px] font-negrita text-tinta dark:text-noche-tinta" numberOfLines={1}>
-        {texto}
-      </Text>
-    </Pulsa>
   );
 }
 
