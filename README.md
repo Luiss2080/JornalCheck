@@ -4,7 +4,7 @@
 
 # JornalCheck
 
-**Asistencia con foto y ubicación, adelantos firmados y planilla semanal.**
+**Asistencia diaria, horas extra, adelantos y planilla semanal para cuadrillas de obra, sin internet.**
 
 <p>
 <img src="https://img.shields.io/badge/Expo-000020?style=for-the-badge&logo=expo" alt="Expo"/>
@@ -14,7 +14,7 @@
 <img src="https://img.shields.io/badge/Licencia-MIT-green?style=for-the-badge" alt="Licencia-MIT"/>
 </p>
 
-[💡 Propuesta](#-propuesta) · [🚀 Características](#-características) · [🧰 Stack](#-stack) · [📂 Estructura](#-estructura) · [🔧 Configuración](#-configuración) · [🧪 Pruebas](#-pruebas) · [🤝 Contribuir](#-contribuir) · [📄 Licencia](#-licencia)
+[💡 Propuesta](#-propuesta) · [📱 Capturas](#-capturas) · [🚀 Características](#-características) · [🧰 Stack](#-stack) · [📂 Estructura](#-estructura) · [🔧 Configuración](#-configuración) · [🧪 Pruebas](#-pruebas) · [🤝 Contribuir](#-contribuir) · [📄 Licencia](#-licencia)
 
 </div>
 
@@ -22,22 +22,46 @@
 
 ## 💡 Propuesta
 
-Asistencia con foto y ubicación, adelantos firmados y planilla semanal.
+Asistencia con foto y ubicación, adelantos firmados y planilla semanal. La foto, la ubicación y la firma son parte de la propuesta y todavía no están programadas (ver [Planificado](#planificado)).
 
-**Para:** Contratistas y agroempresas · **Estado:** en desarrollo (base programada, sin probar en teléfono)
+**Para:** Contratistas y agroempresas · **Estado:** en desarrollo (flujo principal programado y probado en navegador, sin probar en teléfono)
+
+## 📱 Capturas
+
+Capturas reales de la **versión web** de la app (390 × 844), con datos de ejemplo ficticios.
+
+<table>
+ <tr>
+  <td align="center" valign="top"><img src="docs/screenshots/acceso.png" width="240" alt="Pantalla para crear el acceso con usuario y contraseña"><br><sub>Acceso local con contraseña</sub></td>
+  <td align="center" valign="top"><img src="docs/screenshots/inicio.png" width="240" alt="Inicio con el total a pagar de la semana y accesos rápidos"><br><sub>Inicio: total a pagar y presentes de hoy</sub></td>
+  <td align="center" valign="top"><img src="docs/screenshots/obras.png" width="240" alt="Lista de dos obras registradas"><br><sub>Obras</sub></td>
+  <td align="center" valign="top"><img src="docs/screenshots/trabajadores.png" width="240" alt="Lista de cuatro trabajadores con su jornal diario"><br><sub>Personal y jornal diario</sub></td>
+ </tr>
+ <tr>
+  <td align="center" valign="top"><img src="docs/screenshots/asistencia.png" width="240" alt="Asistencia del día con presente, medio día, falta y horas extra"><br><sub>Asistencia diaria con horas extra</sub></td>
+  <td align="center" valign="top"><img src="docs/screenshots/adelantos.png" width="240" alt="Formulario e historial de adelantos y descuentos"><br><sub>Adelantos y descuentos</sub></td>
+  <td align="center" valign="top"><img src="docs/screenshots/planilla.png" width="240" alt="Planilla semanal con total, botones de PDF y CSV y detalle por trabajador"><br><sub>Planilla semanal</sub></td>
+  <td align="center" valign="top"><img src="docs/screenshots/ajustes.png" width="240" alt="Ajustes del factor de horas extra y de la contraseña"><br><sub>Ajustes</sub></td>
+ </tr>
+</table>
 
 ## 🚀 Características
 
 ### Ya programado
-- Lista y alta, pantalla de detalle y formularios: trabajadores con asistencias, adelantos y saldo por pagar.
+- Acceso local con usuario y contraseña (guardada con hash) e inicio con el resumen de la semana.
+- Obras: alta, listado y borrado, con los presentes del día.
+- Trabajadores: alta, edición, baja y borrado, con teléfono y jornal diario.
+- Asistencia diaria por obra: presente, medio día o falta, y horas extra por trabajador.
+- Adelantos y descuentos por trabajador, con nota e historial.
+- Planilla semanal: días, horas extra, ganado, adelantos y total a pagar; cierre de la semana y exportación a PDF y CSV.
+- Ajustes: factor de pago de las horas extra y cambio de contraseña.
 - Base de datos local SQLite y validaciones con pruebas.
 
 ### Planificado
-- [ ] Trabajadores y cuadrillas
-- [ ] Asistencia con foto y ubicación
-- [ ] Horas extra
-- [ ] Adelantos con firma
-- [ ] Planilla semanal
+- [ ] Agrupar trabajadores en cuadrillas (el alta de trabajadores ya está)
+- [ ] Foto y ubicación en la asistencia (la asistencia diaria ya está)
+- [ ] Firma en los adelantos (el registro de adelantos ya está)
+- [ ] Prueba completa en un teléfono
 
 ## 🧰 Stack
 
@@ -46,6 +70,7 @@ Asistencia con foto y ubicación, adelantos firmados y planilla semanal.
 | App | React Native + Expo (TypeScript) |
 | Navegación | Expo Router |
 | Datos | SQLite local (expo-sqlite) |
+| Planilla | PDF (expo-print), CSV y hoja de compartir (expo-sharing) |
 | Pruebas | Jest |
 
 ## 🗺️ Roadmap
