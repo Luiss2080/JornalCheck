@@ -11,6 +11,8 @@ export const ESTADOS_REPORTE: Record<EstadoReporte, { texto: string; tono: 'marc
   resuelto: { texto: 'Resuelto', tono: 'exito' },
 };
 export const TEMAS_REPORTE = ['Asistencia', 'Adelantos', 'Planilla', 'Personal', 'La app', 'Otro'] as const;
+/** Temas de una sugerencia (una idea para mejorar, no un problema). */
+export const TEMAS_SUGERENCIA = ['Una idea', 'Una duda', 'La app'] as const;
 export const DETALLE_MIN = 10;
 
 export type Reporte = { id: number; tema: string; detalle: string; estado: EstadoReporte; respuesta: string | null; creado_por: string | null; creado_en: string; actualizado_en: string };
@@ -65,4 +67,9 @@ export async function cambiarEstadoReporte(db: SQLiteDatabase, id: number, estad
     },
     ahora,
   );
+}
+
+/** Borra un reporte (solo quien gestiona la empresa). */
+export async function borrarReporte(db: SQLiteDatabase, id: number): Promise<void> {
+  await db.runAsync('DELETE FROM reportes WHERE id = ?', id);
 }
