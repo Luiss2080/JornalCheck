@@ -60,6 +60,7 @@ function Raiz() {
         <Stack.Screen name="estadisticas" />
         <Stack.Screen name="favoritos" />
         <Stack.Screen name="ayuda" />
+        <Stack.Screen name="reclamos" />
         <Stack.Screen name="perfil" />
         <Stack.Screen name="preferencias" />
         <Stack.Screen name="legal" />
