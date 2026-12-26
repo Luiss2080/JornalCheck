@@ -1,43 +1,62 @@
 <div align="center">
-
-<img src="docs/assets/logo.svg" alt="JornalCheck" width="96" height="96"/>
-
-# JornalCheck
-
-**Asistencia con foto y ubicación, adelantos firmados y planilla semanal.**
-
-<p>
-<img src="https://img.shields.io/badge/Expo-000020?style=for-the-badge&logo=expo" alt="Expo"/>
-<img src="https://img.shields.io/badge/React_Native-20232A?style=for-the-badge&logo=react" alt="React_Native"/>
-<img src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript" alt="TypeScript"/>
-<img src="https://img.shields.io/badge/SQLite-003B57?style=for-the-badge&logo=sqlite" alt="SQLite"/>
-<img src="https://img.shields.io/badge/Licencia-MIT-green?style=for-the-badge" alt="Licencia-MIT"/>
-</p>
-
-[Propuesta](#propuesta) · [Características](#características) · [Stack](#stack) · [Documentos](#documentos) · [Estructura](#estructura) · [Configuración](#configuración) · [Pruebas](#pruebas) · [Contribuir](#contribuir) · [Licencia](#licencia)
-
+  <img src="docs/assets/logo.svg" width="96" alt="Logo de JornalCheck" />
+  <h1>JornalCheck</h1>
+  <p><b>Asistencia con foto y ubicación, adelantos firmados y planilla semanal para cuadrillas de obra, sin internet.</b></p>
+  <img src="https://img.shields.io/badge/estado-en%20desarrollo-orange?style=for-the-badge" alt="estado en desarrollo" />
+  <img src="https://img.shields.io/badge/Expo-58-000020?style=for-the-badge&logo=expo&logoColor=white" alt="Expo 58" />
+  <img src="https://img.shields.io/badge/React%20Native-0.88-20232A?style=for-the-badge&logo=react&logoColor=61DAFB" alt="React Native 0.88" />
+  <img src="https://img.shields.io/badge/TypeScript-6-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript 6" />
+  <img src="https://img.shields.io/badge/NativeWind-4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white" alt="NativeWind 4" />
+  <img src="https://img.shields.io/badge/SQLite-local-003B57?style=for-the-badge&logo=sqlite&logoColor=white" alt="SQLite local" />
+  <img src="https://img.shields.io/github/actions/workflow/status/Luiss2080/JornalCheck/ci.yml?branch=main&style=for-the-badge&label=CI" alt="Estado de CI" />
+  <img src="https://img.shields.io/badge/licencia-MIT-green?style=for-the-badge" alt="licencia MIT" />
+  <img src="https://img.shields.io/github/last-commit/Luiss2080/JornalCheck?style=for-the-badge&color=0ea5e9" alt="Último commit" />
+  <p>
+    <a href="#-inicio-rápido">Inicio rápido</a> ·
+    <a href="#-características">Características</a> ·
+    <a href="#️-arquitectura">Arquitectura</a> ·
+    <a href="#-pruebas">Pruebas</a> ·
+    <a href="#-lo-que-todavía-no-existe">Limitaciones</a> ·
+    <a href="#-contribuir">Contribuir</a>
+  </p>
 </div>
 
----
+**JornalCheck** es una app móvil para Android e iOS que funciona sin conexión: los datos quedan en el teléfono.
 
-## Propuesta
+**Para:** contratistas y agroempresas · **Estado:** funcional y probado en el navegador (celular y tablet, también sin conexión); falta la prueba en un teléfono Android real y el piloto con clientes.
 
-Asistencia con foto y ubicación, adelantos firmados y planilla semanal.
+## 🎬 Vista rápida
 
-**Para:** Contratistas y agroempresas · **Estado:** funcional y probado en el navegador (celular y tablet, también
-sin conexión); falta la prueba en un teléfono Android real y el piloto con clientes.
+Capturas reales de la app en el navegador, a tamaño de celular, con datos de ejemplo ficticios.
 
-<p align="center">
-<img src="docs/capturas/celular-inicio-desplazado.png" alt="Inicio" width="200"/>
-<img src="docs/capturas/celular-inicio-oscuro.png" alt="Inicio en tema oscuro" width="200"/>
-<img src="docs/capturas/celular-asistencia-oscuro.png" alt="Asistencia en tema oscuro" width="200"/>
-</p>
-<p align="center">
-<img src="docs/capturas/tablet-nuevo-trabajador.png" alt="Nuevo trabajador en tablet" width="300"/>
-<img src="docs/capturas/tablet-nuevo-trabajador-oscuro.png" alt="Nuevo trabajador en tablet, tema oscuro" width="300"/>
-</p>
+<table>
+ <tr>
+  <td align="center" valign="top"><img src="docs/capturas/celular-inicio-desplazado.png" width="190" alt="Inicio"><br><sub>Inicio</sub></td>
+  <td align="center" valign="top"><img src="docs/capturas/celular-inicio-oscuro.png" width="190" alt="Inicio, tema oscuro"><br><sub>Inicio, tema oscuro</sub></td>
+  <td align="center" valign="top"><img src="docs/capturas/celular-asistencia-oscuro.png" width="190" alt="Asistencia diaria"><br><sub>Asistencia diaria</sub></td>
+  <td align="center" valign="top"><img src="docs/capturas/celular-planilla-oscuro.png" width="190" alt="Planilla semanal"><br><sub>Planilla semanal</sub></td>
+  <td align="center" valign="top"><img src="docs/capturas/celular-avisos-oscuro.png" width="190" alt="Avisos"><br><sub>Avisos</sub></td>
+ </tr>
+</table>
 
-## Características
+En tablet:
+
+<table>
+ <tr>
+  <td align="center" valign="top"><img src="docs/capturas/tablet-nuevo-trabajador.png" width="420" alt="Nuevo trabajador"><br><sub>Nuevo trabajador</sub></td>
+  <td align="center" valign="top"><img src="docs/capturas/tablet-nuevo-adelanto.png" width="420" alt="Nuevo adelanto"><br><sub>Nuevo adelanto</sub></td>
+ </tr>
+ <tr>
+  <td align="center" valign="top"><img src="docs/capturas/tablet-ajustes.png" width="420" alt="Ajustes"><br><sub>Ajustes</sub></td>
+  <td align="center" valign="top"><img src="docs/capturas/tablet-perfil.png" width="420" alt="Perfil"><br><sub>Perfil</sub></td>
+ </tr>
+</table>
+
+```text
+Obras y trabajadores → asistencia diaria → adelantos → planilla semanal → PDF o CSV
+```
+
+## ✨ Características
 
 - **Cuentas locales** de contratista y capataz (contraseña con sal y hash, límite de 5 intentos), acceso rápido
   de prueba en desarrollo.
@@ -54,7 +73,14 @@ sin conexión); falta la prueba en un teléfono Android real y el piloto con cli
 - **Respaldo** en un archivo JSON con las fotos incluidas, y restauración.
 - **Responsive**: en tablet las listas y los formularios se reparten en dos columnas.
 
-## Stack
+## 🏗️ Arquitectura
+
+```mermaid
+flowchart LR
+    P["Pantallas<br/>app/ (Expo Router)"] --> C["Componentes y reglas<br/>src/components y src/lib"]
+    C --> D["Consultas y migraciones<br/>src/db"]
+    D --> S[("SQLite<br/>en el dispositivo")]
+```
 
 | Capa | Tecnología |
 |---|---|
@@ -65,54 +91,76 @@ sin conexión); falta la prueba en un teléfono Android real y el piloto con cli
 | Íconos | @expo/vector-icons (Ionicons, FontAwesome 6) |
 | Pruebas | Jest (jest-expo) con SQLite en memoria |
 
-## Documentos
+<details>
+<summary>Estructura de carpetas</summary>
 
-[Propuesta](docs/PROPUESTA.md) · [Especificación base](docs/SPEC.md) · [Plan](docs/PLAN.md) · [Planning](docs/PLANNING.md) · [Roadmap](docs/ROADMAP.md) · [Backlog](docs/BACKLOG.md) · [Estado del código](docs/ESTADO.md) · [Auditoría y cumplimiento](docs/AUDITORIA.md) · [Credenciales de prueba](docs/CREDENCIALES.md)
-
-## Estructura
-
-```
+```text
 JornalCheck/
-├── app/        # Pantallas y rutas
+├── app/        # Pantallas y rutas (Expo Router)
 ├── src/        # Base de datos, componentes y lógica
-├── docs/       # Propuesta, planes y estado
+├── docs/       # Propuesta, planes, capturas y estado
 └── .github/    # CI y plantillas
 ```
 
-## Configuración
+</details>
 
-Requisitos: Node.js 20+ y Expo Go o un emulador.
+## 🚀 Inicio rápido
+
+| Requisito | Versión |
+|---|---|
+| Node.js | 20 o superior |
+| Teléfono o emulador | Expo Go, o un emulador de Android o iOS |
+
+1. Clona el repositorio e instala las dependencias.
+   ```bash
+   git clone https://github.com/Luiss2080/JornalCheck.git
+   cd JornalCheck
+   npm install
+   ```
+2. Levanta la app y escanea el código QR con Expo Go. La base local se crea sola en el primer arranque.
+   ```bash
+   npx expo start
+   ```
+3. O mírala en el navegador.
+   ```bash
+   npx expo start --web --port 8086
+   ```
+
+Cuentas de prueba (solo en desarrollo): [docs/CREDENCIALES.md](docs/CREDENCIALES.md).
+
+## 🧪 Pruebas
 
 ```bash
-git clone https://github.com/Luiss2080/JornalCheck.git
-cd JornalCheck
-npm install
-npx expo start                      # teléfono con Expo Go o build de desarrollo
-npx expo start --web --port 8086    # vista rápida en el navegador
-```
-
-Cuentas de prueba (solo en desarrollo): `contratista`, `capataz` y `nuevo`, con la contraseña `obra2026`.
-
-## Pruebas
-
-```bash
-npm test            # reglas, consultas sobre SQLite en memoria, migraciones, respaldo y tema
+npm test
 npx tsc --noEmit
-npx expo lint
+npm run lint
 ```
 
-## Contribuir
+Las pruebas cubren las reglas, las consultas sobre SQLite en memoria, las migraciones, el respaldo y el tema.
 
-Leé la [guía de contribución](CONTRIBUTING.md) y el [código de conducta](CODE_OF_CONDUCT.md). Seguridad: [SECURITY.md](SECURITY.md). Ayuda: [SUPPORT.md](SUPPORT.md).
+## 🔒 Seguridad
 
-## Licencia
+- Los datos se guardan solo en el dispositivo (SQLite): no hay servidor ni cuentas en la nube.
+- Las contraseñas locales se guardan con sal y hash. Protegen la entrada a la app, pero no reemplazan el bloqueo del teléfono.
+- El respaldo se hace a mano: si se pierde el teléfono sin haber guardado uno, se pierden los datos.
+- Los problemas de seguridad se informan según la [política de seguridad](SECURITY.md).
 
-Licencia MIT. Ver [LICENSE](LICENSE).
+## 🚧 Lo que todavía no existe
 
----
+- Prueba completa en un teléfono Android real.
+- Piloto con clientes.
+- Sincronización entre dispositivos: no hay servidor.
+
+📋 [Propuesta](docs/PROPUESTA.md) · [Especificación base](docs/SPEC.md) · [Plan](docs/PLAN.md) · [Planning](docs/PLANNING.md) · [Roadmap](docs/ROADMAP.md) · [Backlog](docs/BACKLOG.md) · [Estado del código](docs/ESTADO.md) · [Auditoría](docs/AUDITORIA.md)
+
+## 🤝 Contribuir
+
+¡Las contribuciones son bienvenidas! Lee la [guía de contribución](CONTRIBUTING.md) y el [código de conducta](CODE_OF_CONDUCT.md) antes de abrir un pull request. Para errores o ideas abre un [issue](../../issues/new); los problemas de seguridad se informan según la [política de seguridad](SECURITY.md). Ayuda en [SUPPORT.md](SUPPORT.md) y cambios en el [CHANGELOG](CHANGELOG.md).
+
+## 📄 Licencia
+
+Distribuido bajo la licencia **MIT**. Ver [LICENSE](LICENSE).
 
 <div align="center">
-
-Hecho por [Luiss2080](https://github.com/Luiss2080)
-
+  <sub>Hecho por Luiss2080 · JornalCheck</sub>
 </div>
