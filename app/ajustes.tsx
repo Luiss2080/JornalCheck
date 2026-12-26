@@ -132,6 +132,8 @@ export default function Ajustes() {
           <Separador />
           <OpcionHoja icono="help-buoy" texto="Centro de ayuda" detalle="Preguntas frecuentes y reportes" onPress={() => router.push('/ayuda')} />
           <Separador />
+          <OpcionHoja icono="chatbubbles" texto="Reclamos y sugerencias" detalle="Reporta un problema o manda una idea" onPress={() => router.push('/reclamos')} />
+          <Separador />
           <OpcionHoja icono="document-text" texto="Términos y privacidad" onPress={() => router.push('/legal')} />
         </Hoja>
       </Aparece>
