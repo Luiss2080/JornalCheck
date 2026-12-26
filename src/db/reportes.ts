@@ -63,7 +63,7 @@ export async function cambiarEstadoReporte(db: SQLiteDatabase, id: number, estad
       tipo: 'reporte',
       titulo: `Tu reporte pasó a «${ESTADOS_REPORTE[estado].texto}»`,
       mensaje: `${fila.tema}${respuesta?.trim() ? ` · ${respuesta.trim()}` : ''}`,
-      ruta: '/ayuda',
+      ruta: '/reclamos',
     },
     ahora,
   );

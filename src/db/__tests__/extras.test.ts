@@ -6,6 +6,7 @@ import {
   alternarFavorito,
   asistenciaPorDia,
   borrarAviso,
+  borrarReporte,
   cambiarEstadoReporte,
   contarNoLeidos,
   costoPorObra,
@@ -184,8 +185,10 @@ describe('reportes', () => {
     expect((await listarReportes(db))[0]).toMatchObject({ id, estado: 'abierto', creado_por: 'Marcos' });
     await cambiarEstadoReporte(db, id, 'resuelto', 'Ya se corrigió la marca', VIERNES);
     expect((await listarReportes(db))[0]).toMatchObject({ estado: 'resuelto', respuesta: 'Ya se corrigió la marca' });
-    expect(await listarAvisos(db, ['reporte'])).toEqual([expect.objectContaining({ titulo: 'Tu reporte pasó a «Resuelto»', ruta: '/ayuda' })]);
+    expect(await listarAvisos(db, ['reporte'])).toEqual([expect.objectContaining({ titulo: 'Tu reporte pasó a «Resuelto»', ruta: '/reclamos' })]);
     await expect(cambiarEstadoReporte(db, 999, 'resuelto')).rejects.toThrow('no existe');
+    await borrarReporte(db, id);
+    expect(await listarReportes(db)).toEqual([]);
   });
 });
 
