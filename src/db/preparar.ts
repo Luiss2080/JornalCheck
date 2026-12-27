@@ -4,16 +4,17 @@ import { crearUsuario, buscarUsuario, contarUsuarios } from './cuentas';
 import { sembrarDemo } from './demo';
 import { claveBase, DB_NAME, enSerie, migrarBaseDeDatos, migrarCuentas } from './index';
 import { CUENTAS_DEMO } from '../lib/demo';
+import { MODO_DEMO } from '../modoDemo';
 
 /**
  * Prepara la base de cuentas al abrir la app: migra, importa el acceso de versiones anteriores
- * (un solo usuario guardado en la base de datos) y, en desarrollo, crea las cuentas de demostración.
+ * (un solo usuario guardado en la base de datos) y, en modo demostración, crea las cuentas de demostración.
  */
 export function prepararCuentas(db: SQLiteDatabase): Promise<void> {
   return enSerie(`preparar:${claveBase(db)}`, async () => {
     await migrarCuentas(db);
     if ((await contarUsuarios(db)) === 0) await importarAccesoAnterior(db);
-    if (__DEV__) {
+    if (MODO_DEMO) {
       for (const c of CUENTAS_DEMO) {
         if (!(await buscarUsuario(db, c.usuario))) await crearUsuario(db, c);
       }
