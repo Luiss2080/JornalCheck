@@ -27,30 +27,51 @@
 
 ## 🎬 Vista rápida
 
-Capturas reales de la app en el navegador, a tamaño de celular, con datos de ejemplo ficticios.
+<p align="center">
+  <img src="docs/screenshots/inicio.png" width="38%" alt="Pantalla de inicio de JornalCheck con el total a pagar de la semana en Bs, presentes de hoy, accesos a obras, cuadrillas y adelantos, y la asistencia de hoy por cuadrilla" />
+</p>
+
+<sub>Capturas reales de la app en su versión web de Expo (`npx expo start --web`), a 390×844 con doble densidad y datos de demostración ficticios.</sub>
+
+| Asistencia con foto y ubicación | Planilla semanal |
+|---|---|
+| <img src="docs/screenshots/asistencia.png" width="300" alt="Asistencia diaria con filtros por cuadrilla y obra, evidencia de foto de la cuadrilla y botón para marcar trabajadores" /> | <img src="docs/screenshots/planilla.png" width="300" alt="Planilla semanal con total a pagar en Bs, jornales, extras, adelantos, botones PDF y CSV y detalle por trabajador" /> |
+| **Adelantos firmados** | **Personal y cuadrillas** |
+| <img src="docs/screenshots/adelantos.png" width="300" alt="Adelantos con el total de la semana en Bs, botón para registrar adelanto y lista de movimientos con su firma" /> | <img src="docs/screenshots/trabajadores.png" width="300" alt="Personal con buscador, filtros por cuadrilla y lista de trabajadores con oficio y jornal diario en Bs" /> |
+| **Estadísticas** | **Avisos** |
+| <img src="docs/screenshots/estadisticas.png" width="300" alt="Estadísticas de la semana con jornales, porcentaje de asistencia, horas extra, asistencia por día y costo por obra" /> | <img src="docs/screenshots/avisos.png" width="300" alt="Avisos con filtros por tipo y lista de recordatorios de asistencia y adelantos registrados" /> |
+
+**Más pantallas del celular (390×844)**
+
+| Acceso | Ajustes | Centro de ayuda |
+|---|---|---|
+| <img src="docs/screenshots/movil-acceso.png" width="260" alt="Inicio de sesión con usuario, contraseña, recordarme y acceso rápido de prueba por rol" /> | <img src="docs/screenshots/movil-ajustes.png" width="260" alt="Ajustes con perfil, preferencias, cambio de contraseña y datos de la empresa" /> | <img src="docs/screenshots/movil-ayuda.png" width="260" alt="Centro de ayuda con preguntas frecuentes desplegables" /> |
+
+**En modo oscuro**
 
 <table>
  <tr>
-  <td align="center" valign="top"><img src="docs/capturas/celular-inicio-desplazado.png" width="190" alt="Inicio"><br><sub>Inicio</sub></td>
-  <td align="center" valign="top"><img src="docs/capturas/celular-inicio-oscuro.png" width="190" alt="Inicio, tema oscuro"><br><sub>Inicio, tema oscuro</sub></td>
-  <td align="center" valign="top"><img src="docs/capturas/celular-asistencia-oscuro.png" width="190" alt="Asistencia diaria"><br><sub>Asistencia diaria</sub></td>
-  <td align="center" valign="top"><img src="docs/capturas/celular-planilla-oscuro.png" width="190" alt="Planilla semanal"><br><sub>Planilla semanal</sub></td>
-  <td align="center" valign="top"><img src="docs/capturas/celular-avisos-oscuro.png" width="190" alt="Avisos"><br><sub>Avisos</sub></td>
+  <td align="center" valign="top"><img src="docs/capturas/celular-inicio-oscuro.png" width="190" alt="Inicio, tema oscuro"><br><sub>Inicio</sub></td>
+  <td align="center" valign="top"><img src="docs/capturas/celular-asistencia-oscuro.png" width="190" alt="Asistencia diaria, tema oscuro"><br><sub>Asistencia diaria</sub></td>
+  <td align="center" valign="top"><img src="docs/capturas/celular-planilla-oscuro.png" width="190" alt="Planilla semanal, tema oscuro"><br><sub>Planilla semanal</sub></td>
+  <td align="center" valign="top"><img src="docs/capturas/celular-avisos-oscuro.png" width="190" alt="Avisos, tema oscuro"><br><sub>Avisos</sub></td>
  </tr>
 </table>
 
-En tablet:
+**En tablet**
 
 <table>
  <tr>
-  <td align="center" valign="top"><img src="docs/capturas/tablet-nuevo-trabajador.png" width="420" alt="Nuevo trabajador"><br><sub>Nuevo trabajador</sub></td>
-  <td align="center" valign="top"><img src="docs/capturas/tablet-nuevo-adelanto.png" width="420" alt="Nuevo adelanto"><br><sub>Nuevo adelanto</sub></td>
+  <td align="center" valign="top"><img src="docs/capturas/tablet-nuevo-trabajador.png" width="420" alt="Nuevo trabajador en tablet"><br><sub>Nuevo trabajador</sub></td>
+  <td align="center" valign="top"><img src="docs/capturas/tablet-nuevo-adelanto.png" width="420" alt="Nuevo adelanto en tablet"><br><sub>Nuevo adelanto</sub></td>
  </tr>
  <tr>
-  <td align="center" valign="top"><img src="docs/capturas/tablet-ajustes.png" width="420" alt="Ajustes"><br><sub>Ajustes</sub></td>
-  <td align="center" valign="top"><img src="docs/capturas/tablet-perfil.png" width="420" alt="Perfil"><br><sub>Perfil</sub></td>
+  <td align="center" valign="top"><img src="docs/capturas/tablet-ajustes.png" width="420" alt="Ajustes en tablet"><br><sub>Ajustes</sub></td>
+  <td align="center" valign="top"><img src="docs/capturas/tablet-perfil.png" width="420" alt="Perfil en tablet"><br><sub>Perfil</sub></td>
  </tr>
 </table>
+
+Flujo principal:
 
 ```text
 Obras y trabajadores → asistencia diaria → adelantos → planilla semanal → PDF o CSV
@@ -121,10 +142,11 @@ JornalCheck/
    ```bash
    npx expo start
    ```
-3. O mírala en el navegador.
+3. O mírala en el navegador (tarda en el primer arranque mientras compila).
    ```bash
    npx expo start --web --port 8086
    ```
+4. Para generar el APK de Android en local: `npm run build:apk` (requiere EAS CLI y el SDK de Android).
 
 Cuentas de prueba (solo en desarrollo): [docs/CREDENCIALES.md](docs/CREDENCIALES.md).
 
@@ -132,11 +154,11 @@ Cuentas de prueba (solo en desarrollo): [docs/CREDENCIALES.md](docs/CREDENCIALES
 
 ```bash
 npm test
-npx tsc --noEmit
+npm run typecheck
 npm run lint
 ```
 
-Las pruebas cubren las reglas, las consultas sobre SQLite en memoria, las migraciones, el respaldo y el tema.
+**116 pruebas en 20 suites** pasan con Jest (`npm test`); `npm run typecheck` y `npm run lint` terminan sin errores. Las pruebas cubren las reglas, las consultas sobre SQLite en memoria, las migraciones, el respaldo y el tema.
 
 ## 🔒 Seguridad
 
