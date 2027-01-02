@@ -28,7 +28,7 @@
 ## 🎬 Vista rápida
 
 <p align="center">
-  <img src="docs/screenshots/inicio.png" width="38%" alt="Pantalla de inicio de JornalCheck con el total a pagar de la semana en Bs, presentes de hoy, accesos a obras, cuadrillas y adelantos, y la asistencia de hoy por cuadrilla" />
+  <img src="docs/screenshots/vista-rapida.png" width="85%" alt="Inicio, asistencia, planilla semanal y obras de JornalCheck, con el total a pagar en Bs y la asistencia por cuadrilla" />
 </p>
 
 <sub>Capturas reales de la app en su versión web de Expo (`npx expo start --web`), a 390×844 con doble densidad y datos de demostración ficticios.</sub>
